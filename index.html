@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detrás del Mostrador</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #12281f;
+  --bg-2: #1b3a2d;
+  --paper: #f6efdc;
+  --ink: #17261f;
+  --text: #efe8d4;
+  --muted: #a9b9ae;
+  --gold: #e8a317;
+  --line: #2f5646;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "DM Mono", ui-monospace, "Courier New", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: var(--body); font-size: 18px; line-height: 1.55;
+}
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; }
+.brand { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; }
+.top nav { display: flex; gap: 22px; font-size: 15px; }
+.top nav a { text-decoration: none; color: var(--muted); }
+.top nav a:hover { color: var(--text); }
+.hero { padding: 64px 0 72px; }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: start; }
+h1 {
+  font-family: var(--display); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(54px, 8.4vw, 112px); line-height: .9; letter-spacing: .005em;
+  margin: 0 0 24px; text-wrap: balance;
+}
+h1 em { font-style: normal; color: var(--gold); }
+.lead { max-width: 34em; color: var(--text); margin: 0 0 16px; }
+.fact { max-width: 34em; color: var(--muted); font-size: 15px; margin: 24px 0 0; padding-top: 16px; border-top: 1px solid var(--line); }
+.fact a { color: var(--text); }
+.ticket {
+  background: var(--paper); color: var(--ink); font-family: var(--mono);
+  padding: 26px 24px 30px; transform: rotate(-1deg);
+  box-shadow: 0 18px 0 -8px rgba(0,0,0,.18);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 97% 100%, 94% calc(100% - 10px), 91% 100%, 88% calc(100% - 10px), 85% 100%, 82% calc(100% - 10px), 79% 100%, 76% calc(100% - 10px), 73% 100%, 70% calc(100% - 10px), 67% 100%, 64% calc(100% - 10px), 61% 100%, 58% calc(100% - 10px), 55% 100%, 52% calc(100% - 10px), 49% 100%, 46% calc(100% - 10px), 43% 100%, 40% calc(100% - 10px), 37% 100%, 34% calc(100% - 10px), 31% 100%, 28% calc(100% - 10px), 25% 100%, 22% calc(100% - 10px), 19% 100%, 16% calc(100% - 10px), 13% 100%, 10% calc(100% - 10px), 7% 100%, 4% calc(100% - 10px), 1% 100%, 0 calc(100% - 10px));
+}
+.ticket h2 { font-family: var(--mono); font-weight: 500; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 4px; }
+.ticket .sub { font-size: 13px; margin: 0 0 18px; color: #4a5a52; }
+.rule { border: 0; border-top: 2px dashed #9aa79f; margin: 16px 0; }
+.field { display: grid; grid-template-columns: 1fr 120px; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 14px; }
+.field input {
+  font: 500 16px var(--mono); width: 100%; padding: 8px 10px; text-align: right;
+  background: #fffaf0; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 2px;
+}
+.row { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; padding: 3px 0; }
+.row b { font-weight: 500; font-variant-numeric: tabular-nums; text-align: right; }
+.row.big { font-size: 15px; padding-top: 8px; }
+.row.big b { font-size: 24px; font-weight: 500; }
+.note { font-size: 12.5px; color: #4a5a52; margin: 12px 0 0; }
+.warn { color: #9b2c1a; }
+section { padding: 72px 0; border-top: 1px solid var(--line); }
+h2.sec { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(36px, 5vw, 60px); line-height: .95; margin: 0 0 32px; text-wrap: balance; }
+.split { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; }
+.defs { margin: 0; display: grid; gap: 0; }
+.defs div { padding: 20px 0; border-top: 1px solid var(--line); }
+.defs div:first-child { border-top: 0; padding-top: 0; }
+.defs dt { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 28px; line-height: 1; margin-bottom: 6px; }
+.defs dd { margin: 0; color: var(--muted); max-width: 38em; }
+.plain { max-width: 36em; color: var(--muted); margin: 0; }
+.canal { background: var(--bg-2); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 40px; }
+.btn {
+  display: inline-block; text-decoration: none; font-weight: 600; font-size: 17px;
+  padding: 14px 24px; border: 2px solid var(--gold); border-radius: 2px;
+}
+.btn.main { background: var(--gold); color: #1b1405; }
+.btn.main:hover { background: #f2b53a; }
+.btn.alt { color: var(--text); }
+.btn.alt:hover { background: rgba(232,163,23,.12); }
+.sched { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.sched li { display: grid; grid-template-columns: 76px 64px 1fr; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.sched .d { font-family: var(--mono); font-size: 14px; color: var(--gold); }
+.sched .n { font-family: var(--mono); font-size: 14px; color: var(--muted); }
+.sched .t { font-size: 17px; }
+.small { font-size: 14px; color: var(--muted); margin: 16px 0 0; max-width: 44em; }
+.contact .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: end; }
+.num { font-family: var(--mono); font-size: 15px; color: var(--muted); margin: 14px 0 0; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+@media (max-width: 860px) {
+  .hero .wrap, .split, .contact .wrap { grid-template-columns: 1fr; gap: 36px; }
+  .top nav { display: none; }
+  .ticket { transform: none; }
+  section { padding: 52px 0; }
+  .hero { padding: 40px 0 52px; }
+  .sched li { grid-template-columns: 60px 1fr; }
+  .sched .n { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">Detrás del Mostrador</div>
+    <nav aria-label="Secciones">
+      <a href="#que-recibis">Qué recibís</a>
+      <a href="#canal">Canal y redes</a>
+      <a href="#contacto">Escribinos</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <h1>Cuánto ganás <em>de verdad</em> en cada producto</h1>
+      <p class="lead">Ordenamos los números de comercios de barrio en Mendoza: precios, margen, stock y fiado. Una vez por mes te llevamos el reporte para que sepas qué mirar primero.</p>
+      <p class="lead">Probá con un producto tuyo. Si el mayorista sube, el ticket te dice a cuánto subir el precio.</p>
+      <p class="fact">Los comercios independientes explican cerca del 35% de las ventas de consumo masivo en Argentina, según <a href="https://mercado.com.ar/negocios/nielseniq-el-canal-tradicional-ya-explica-35-de-las-ventas-de-consumo-masivo">NielsenIQ (junio de 2026)</a>.</p>
+    </div>
+
+    <form class="ticket" id="calc" aria-labelledby="calc-t" onsubmit="return false">
+      <h2 id="calc-t">Ticket de suba de precios</h2>
+      <p class="sub">Con tus números, en pesos.</p>
+      <div class="field"><label for="costo">Lo que te cuesta hoy</label><input id="costo" type="number" inputmode="decimal" min="0" step="any" value="1200"></div>
+      <div class="field"><label for="precio">Lo que cobrás hoy</label><input id="precio" type="number" inputmode="decimal" min="0" step="any" value="1650"></div>
+      <div class="field"><label for="suba">Suba del mayorista (%)</label><input id="suba" type="number" inputmode="decimal" min="0" step="any" value="8"></div>
+      <hr class="rule">
+      <div class="row"><span>Margen hoy</span><b id="m-hoy">-</b></div>
+      <div class="row"><span>Costo nuevo</span><b id="c-nuevo">-</b></div>
+      <div class="row"><span>Margen si no tocás el precio</span><b id="m-sin">-</b></div>
+      <hr class="rule">
+      <div class="row big"><span>Precio para mantener tu % de margen</span><b id="p-pct">-</b></div>
+      <div class="row"><span>Suba de precio que implica</span><b id="p-pct-s">-</b></div>
+      <div class="row"><span>Precio para ganar los mismos pesos</span><b id="p-pes">-</b></div>
+      <p class="note" id="nota">Precios redondeados a $10. El margen es antes de impuestos y de otros gastos del local.</p>
+    </form>
+  </div>
+</div>
+
+<section id="que-recibis">
+  <div class="wrap split">
+    <h2 class="sec">Qué recibe tu comercio</h2>
+    <dl class="defs">
+      <div>
+        <dt>Una planilla que se calcula sola</dt>
+        <dd>Anotás ventas, gastos, stock y fiado. La planilla te muestra ventas del mes, margen, resultado, productos para reponer y cuánto te deben. Se abre en Excel o en Google Sheets, sin costo.</dd>
+      </div>
+      <div>
+        <dt>Un reporte cada mes</dt>
+        <dd>Gráficos, la comparación con el mes anterior y una lista corta de lo que conviene cambiar: qué producto deja poco margen, cuánto fiado se acumuló, qué se está por terminar.</dd>
+      </div>
+      <div>
+        <dt>Tips cortos en el canal</dt>
+        <dd>Videos de 25 segundos sobre cosas que pasan en un mostrador: actualizar precios con inflación, negociar con el mayorista, ordenar la góndola, manejar el fiado.</dd>
+      </div>
+      <div>
+        <dt>Datos tuyos, bien cuidados</dt>
+        <dd>No publicamos nada de tu comercio sin tu permiso. Lo que cargás en la planilla se usa para tu reporte y nada más.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<section class="canal" id="canal">
+  <div class="wrap">
+    <h2 class="sec">Los tips están en el canal</h2>
+    <p class="plain" style="margin-bottom:28px">Diez videos, uno por tema, lunes, miércoles y viernes a las 19. Suscribite y no te perdés ninguno.</p>
+    <div class="cta-row">
+      <a class="btn main" href="https://www.youtube.com/@detrasdelmostrador_ar?sub_confirmation=1">Suscribite en YouTube</a>
+      <a class="btn alt" href="https://www.instagram.com/detrasdelmostrador_ar/">Seguinos en Instagram</a>
+    </div>
+    <ol class="sched" aria-label="Calendario previsto de los diez tips">
+      <li><span class="d">mié 2/12</span><span class="n">Tip 1</span><span class="t">Precios con inflación: cómo actualizarlos sin perder clientes</span></li>
+      <li><span class="d">vie 4/12</span><span class="n">Tip 2</span><span class="t">Cómo negociar con el mayorista y comprar mejor</span></li>
+      <li><span class="d">lun 7/12</span><span class="n">Tip 3</span><span class="t">Cómo ordenar la góndola para vender más</span></li>
+      <li><span class="d">mié 9/12</span><span class="n">Tip 4</span><span class="t">Fiado en el comercio: cómo manejarlo sin perder plata</span></li>
+      <li><span class="d">vie 11/12</span><span class="n">Tip 5</span><span class="t">Control de stock en un comercio de barrio</span></li>
+      <li><span class="d">lun 14/12</span><span class="n">Tip 6</span><span class="t">QR y tarjeta: cuánto te cuesta cobrar y cómo no perder margen</span></li>
+      <li><span class="d">mié 16/12</span><span class="n">Tip 7</span><span class="t">Atención al cliente: cómo hacer que vuelvan</span></li>
+      <li><span class="d">vie 18/12</span><span class="n">Tip 8</span><span class="t">Cómo calcular tu margen real por producto</span></li>
+      <li><span class="d">lun 21/12</span><span class="n">Tip 9</span><span class="t">Cómo armar la vidriera de tu comercio</span></li>
+      <li><span class="d">mié 23/12</span><span class="n">Tip 10</span><span class="t">Promos y combos que dejan ganancia</span></li>
+    </ol>
+    <p class="small">Fechas previstas. Si una cambia, el canal siempre tiene la última versión.</p>
+  </div>
+</section>
+
+<section class="contact" id="contacto">
+  <div class="wrap">
+    <div>
+      <h2 class="sec">Contanos de tu comercio</h2>
+      <p class="plain">Escribinos por WhatsApp con el rubro y la zona. Te respondemos y vemos si la planilla y el reporte mensual te sirven.</p>
+    </div>
+    <div>
+      <a class="btn main" href="https://wa.me/5492616975549?text=Hola%2C%20quiero%20saber%20m%C3%A1s%20sobre%20Detr%C3%A1s%20del%20Mostrador">Escribir por WhatsApp</a>
+      <p class="num">+54 9 261 697-5549</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Detrás del Mostrador · Mendoza, Argentina</span>
+    <span>YouTube e Instagram: @detrasdelmostrador_ar</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var money = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+  var pct = new Intl.NumberFormat("es-AR", { style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var r10 = function (n) { return Math.round(n / 10) * 10; };
+  function calc() {
+    var c = parseFloat($("costo").value), p = parseFloat($("precio").value), s = parseFloat($("suba").value);
+    var ids = ["m-hoy", "c-nuevo", "m-sin", "p-pct", "p-pct-s", "p-pes"];
+    var nota = $("nota");
+    function blank(msg) { ids.forEach(function (i) { $(i).textContent = "-"; }); nota.textContent = msg; nota.className = "note warn"; }
+    if (!(c > 0) || !(p > 0) || isNaN(s) || s < 0) { return blank("Completá costo, precio y la suba con números positivos."); }
+    if (p <= c) { return blank("Hoy cobrás igual o menos de lo que te cuesta. Primero subí el precio."); }
+    var m = (p - c) / p, cn = c * (1 + s / 100);
+    var pNuevo = cn / (1 - m), pPesos = p + (cn - c);
+    $("m-hoy").textContent = money.format(p - c) + " · " + pct.format(m);
+    $("c-nuevo").textContent = money.format(cn);
+    var mSin = (p - cn) / p;
+    $("m-sin").textContent = mSin > 0 ? money.format(p - cn) + " · " + pct.format(mSin) : "perdés plata";
+    $("p-pct").textContent = money.format(r10(pNuevo));
+    $("p-pct-s").textContent = pct.format(r10(pNuevo) / p - 1);
+    $("p-pes").textContent = money.format(r10(pPesos));
+    nota.textContent = "Precios redondeados a $10. El margen es antes de impuestos y de otros gastos del local.";
+    nota.className = "note";
+  }
+  ["costo", "precio", "suba"].forEach(function (id) { $(id).addEventListener("input", calc); });
+  calc();
+})();
+</script>
+</body>
+</html>
