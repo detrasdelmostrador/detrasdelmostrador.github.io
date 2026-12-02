@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12281f">
+<meta name="description" content="Caja, clientes y reportes de tu comercio, desde la compu o el celular.">
+<title>Mostrador · Gestión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="side" aria-label="Menú">
+    <a class="brand" href="../">Detrás del<br>Mostrador</a>
+    <p class="shop" id="shopName">Mi comercio</p>
+    <nav class="tabs" aria-label="Secciones">
+      <a href="#inicio" data-view="inicio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg><span>Inicio</span></a>
+      <a href="#caja" data-view="caja"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18v12H3zM3 8l2-4h14l2 4M8 13h8"/></svg><span>Caja</span></a>
+      <a href="#reportes" data-view="reportes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reportes</span></a>
+      <a href="#clientes" data-view="clientes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 3a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/></svg><span>Clientes</span></a>
+    </nav>
+    <div class="side-foot">
+      <button class="link" type="button" data-action="ajustes">Ajustes<span class="hide-m"> y copia</span></button>
+    </div>
+  </aside>
+
+  <main class="content" id="main" tabindex="-1">
+    <!-- INICIO -->
+    <section class="view" id="v-inicio" aria-labelledby="t-inicio">
+      <header class="vhead">
+        <div>
+          <p class="kicker" id="hoyFecha"></p>
+          <h1 id="t-inicio">Inicio</h1>
+        </div>
+        <div class="quick">
+          <button class="btn main" type="button" data-action="nuevo" data-tipo="venta">+ Venta</button>
+          <button class="btn" type="button" data-action="nuevo" data-tipo="gasto">+ Gasto</button>
+        </div>
+      </header>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="card">
+          <h2 class="ctitle">Ventas de los últimos 7 días</h2>
+          <div class="bars" id="bars7"></div>
+        </div>
+        <div class="card">
+          <h2 class="ctitle">Para mirar hoy</h2>
+          <ul class="alerts" id="alerts"></ul>
+        </div>
+      </div>
+      <div class="card">
+        <div class="crow"><h2 class="ctitle">Últimos movimientos</h2><a class="link" href="#caja">Ver caja</a></div>
+        <ul class="list" id="ultimos"></ul>
+      </div>
+    </section>
+
+    <!-- CAJA -->
+    <section class="view" id="v-caja" aria-labelledby="t-caja" hidden>
+      <header class="vhead">
+        <div>
+          <p class="kicker">Lo que entra y sale</p>
+          <h1 id="t-caja">Caja</h1>
+        </div>
+        <div class="quick">
+          <button class="btn main" type="button" data-action="nuevo" data-tipo="venta">+ Venta</button>
+          <button class="btn" type="button" data-action="nuevo" data-tipo="gasto">+ Gasto</button>
+          <button class="btn" type="button" data-action="nuevo" data-tipo="retiro">Retiro</button>
+        </div>
+      </header>
+      <div class="daybar">
+        <button class="icon" type="button" data-action="dia" data-d="-1" aria-label="Día anterior">‹</button>
+        <input type="date" id="cajaDia" aria-label="Día">
+        <button class="icon" type="button" data-action="dia" data-d="1" aria-label="Día siguiente">›</button>
+        <button class="link" type="button" data-action="dia" data-d="0">Hoy</button>
+      </div>
+      <div class="grid2 caja-grid">
+        <div class="card ticket" id="arqueo"></div>
+        <div class="card">
+          <div class="crow"><h2 class="ctitle">Movimientos del día</h2>
+            <select id="filtroTipo" aria-label="Filtrar por tipo">
+              <option value="">Todos</option><option value="venta">Ventas</option><option value="gasto">Gastos</option>
+              <option value="cobro">Cobros de fiado</option><option value="retiro">Retiros</option><option value="ingreso">Ingresos</option>
+            </select>
+          </div>
+          <ul class="list" id="movsDia"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTES -->
+    <section class="view" id="v-reportes" aria-labelledby="t-reportes" hidden>
+      <header class="vhead">
+        <div>
+          <p class="kicker">Cómo viene el negocio</p>
+          <h1 id="t-reportes">Reportes</h1>
+        </div>
+        <div class="quick">
+          <select id="periodo" aria-label="Período">
+            <option value="7">Últimos 7 días</option>
+            <option value="30" selected>Últimos 30 días</option>
+            <option value="mes">Este mes</option>
+            <option value="mesant">Mes anterior</option>
+          </select>
+          <button class="btn" type="button" data-action="csv">Bajar planilla</button>
+        </div>
+      </header>
+      <div class="kpis" id="repKpis"></div>
+      <div class="card">
+        <h2 class="ctitle">Ventas y gastos por día</h2>
+        <div class="legend"><span class="sw v"></span>Ventas <span class="sw g"></span>Gastos</div>
+        <div class="chart" id="repChart"></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h2 class="ctitle">Cómo te pagan</h2><div id="repMedios"></div></div>
+        <div class="card"><h2 class="ctitle">En qué se va la plata</h2><div id="repGastos"></div></div>
+      </div>
+      <div class="card"><h2 class="ctitle">Lectura del período</h2><ul class="reading" id="repLectura"></ul></div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section class="view" id="v-clientes" aria-labelledby="t-clientes" hidden>
+      <header class="vhead">
+        <div>
+          <p class="kicker">Fiado y cuenta corriente</p>
+          <h1 id="t-clientes">Clientes</h1>
+        </div>
+        <div class="quick">
+          <button class="btn main" type="button" data-action="cliente">+ Cliente</button>
+        </div>
+      </header>
+      <div class="kpis" id="cliKpis"></div>
+      <div class="card">
+        <div class="crow">
+          <input type="search" id="buscarCli" placeholder="Buscar cliente…" aria-label="Buscar cliente">
+          <select id="ordenCli" aria-label="Ordenar">
+            <option value="deuda">Más deuda primero</option>
+            <option value="nombre">Por nombre</option>
+            <option value="viejo">Deuda más vieja</option>
+          </select>
+        </div>
+        <ul class="list clist" id="listaCli"></ul>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Formulario de movimiento -->
+<dialog id="dlgMov" aria-labelledby="dlgMovT">
+  <form method="dialog" id="formMov">
+    <h2 id="dlgMovT">Nuevo movimiento</h2>
+    <div class="seg" role="radiogroup" aria-label="Tipo" id="segTipo"></div>
+    <label class="amount">Monto
+      <input name="monto" id="inMonto" inputmode="decimal" autocomplete="off" placeholder="0" required>
+    </label>
+    <div class="f-medio">
+      <span class="lbl">Medio</span>
+      <div class="seg wrap" role="radiogroup" aria-label="Medio de pago" id="segMedio"></div>
+    </div>
+    <label class="f-cliente">Cliente
+      <select name="cliente" id="inCliente"></select>
+    </label>
+    <label class="f-cat">Categoría
+      <select name="categoria" id="inCat"></select>
+    </label>
+    <label>Nota <span class="opt">(opcional)</span>
+      <input name="nota" id="inNota" maxlength="80" autocomplete="off">
+    </label>
+    <label>Fecha
+      <input type="datetime-local" name="fecha" id="inFecha">
+    </label>
+    <p class="ferr" id="movErr" role="alert"></p>
+    <div class="factions">
+      <button class="btn danger" type="button" id="btnBorrar" hidden>Borrar</button>
+      <span></span>
+      <button class="btn" type="button" value="cancel" data-close>Cancelar</button>
+      <button class="btn main" type="submit" value="ok">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Formulario de cliente -->
+<dialog id="dlgCli" aria-labelledby="dlgCliT">
+  <form method="dialog" id="formCli">
+    <h2 id="dlgCliT">Nuevo cliente</h2>
+    <label>Nombre <input name="nombre" required maxlength="60" autocomplete="off"></label>
+    <label>Teléfono <span class="opt">(para avisarle por WhatsApp)</span> <input name="tel" inputmode="tel" maxlength="20" autocomplete="off"></label>
+    <label>Límite de fiado <span class="opt">(opcional)</span> <input name="limite" inputmode="decimal" autocomplete="off" placeholder="Sin límite"></label>
+    <label>Nota <span class="opt">(opcional)</span> <input name="nota" maxlength="80" autocomplete="off"></label>
+    <div class="factions">
+      <button class="btn danger" type="button" id="btnBorrarCli" hidden>Borrar</button>
+      <span></span>
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn main" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Ficha de cliente -->
+<dialog id="dlgFicha" class="wide" aria-labelledby="fichaT">
+  <div class="ficha" id="ficha"></div>
+</dialog>
+
+<!-- Arqueo / cierre -->
+<dialog id="dlgCierre" aria-labelledby="cierreT">
+  <form method="dialog" id="formCierre">
+    <h2 id="cierreT">Abrir o cerrar la caja</h2>
+    <label>Efectivo al abrir <input name="inicial" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+    <label>Efectivo contado al cerrar <span class="opt">(dejalo vacío si todavía no cerraste)</span><input name="contado" inputmode="decimal" autocomplete="off"></label>
+    <div class="factions">
+      <span></span><span></span>
+      <button class="btn" type="button" data-close>Cancelar</button>
+      <button class="btn main" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Ajustes -->
+<dialog id="dlgAjustes" aria-labelledby="ajT">
+  <form method="dialog" id="formAjustes">
+    <h2 id="ajT">Ajustes</h2>
+    <label>Nombre del comercio <input name="nombre" maxlength="40" autocomplete="off"></label>
+    <label>Categorías de gasto <span class="opt">(separadas por coma)</span><input name="cats" autocomplete="off"></label>
+    <div class="note-box">
+      <p>Tus datos se guardan solo en este dispositivo y en este navegador. Bajá una copia seguido y guardala en tu Drive o mandátela por WhatsApp.</p>
+      <div class="row-btns">
+        <button class="btn" type="button" data-action="backup">Bajar copia</button>
+        <label class="btn filebtn">Cargar copia<input type="file" accept="application/json,.json" id="inRestore" hidden></label>
+      </div>
+      <div class="row-btns">
+        <button class="btn" type="button" data-action="demo">Cargar datos de ejemplo</button>
+        <button class="btn danger" type="button" data-action="reset">Borrar todo</button>
+      </div>
+    </div>
+    <div class="factions">
+      <span></span><span></span>
+      <button class="btn" type="button" data-close>Cerrar</button>
+      <button class="btn main" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirmación -->
+<dialog id="dlgConfirm" aria-labelledby="cfT">
+  <form method="dialog">
+    <h2 id="cfT">¿Seguro?</h2>
+    <p id="cfMsg"></p>
+    <div class="factions">
+      <span></span><span></span>
+      <button class="btn" value="no">Cancelar</button>
+      <button class="btn danger" value="si">Sí, seguir</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
