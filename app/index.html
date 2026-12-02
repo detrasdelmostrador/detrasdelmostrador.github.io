@@ -6,6 +6,14 @@
 <meta name="theme-color" content="#12281f">
 <meta name="description" content="Caja, clientes y reportes de tu comercio, desde la compu o el celular.">
 <title>Mostrador · Gestión</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mostrador">
+<meta name="application-name" content="Mostrador">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -40,6 +48,12 @@
           <button class="btn" type="button" data-action="nuevo" data-tipo="gasto">+ Gasto</button>
         </div>
       </header>
+      <div class="install" id="installBox" hidden>
+        <img src="icons/icon-192.png" alt="" width="48" height="48">
+        <div><b>Tenela en tu celular</b><span>Como una app, con ícono propio y sin internet.</span></div>
+        <button class="btn main sm" type="button" data-action="instalar">Instalar</button>
+        <button class="icon x" type="button" data-action="noinstalar" aria-label="Ahora no">×</button>
+      </div>
       <div class="kpis" id="kpis"></div>
       <div class="grid2">
         <div class="card">
@@ -223,6 +237,7 @@
     <h2 id="ajT">Ajustes</h2>
     <label>Nombre del comercio <input name="nombre" maxlength="40" autocomplete="off"></label>
     <label>Categorías de gasto <span class="opt">(separadas por coma)</span><input name="cats" autocomplete="off"></label>
+    <button class="btn wide-btn" type="button" data-action="instalar" id="btnInstAj">📲 Instalar en el celular</button>
     <div class="note-box">
       <p>Tus datos se guardan solo en este dispositivo y en este navegador. Bajá una copia seguido y guardala en tu Drive o mandátela por WhatsApp.</p>
       <div class="row-btns">
@@ -238,6 +253,40 @@
       <span></span><span></span>
       <button class="btn" type="button" data-close>Cerrar</button>
       <button class="btn main" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Instalar en el celular -->
+<dialog id="dlgInstalar" aria-labelledby="instT">
+  <form method="dialog">
+    <h2 id="instT">Instalar en el celular</h2>
+    <div id="instIOS" hidden>
+      <p>En el iPhone se instala desde <b>Safari</b>:</p>
+      <ol class="pasos">
+        <li>Tocá el botón <b>Compartir</b> <span class="kbd" aria-hidden="true">⬆︎</span> . Si no lo ves, tocá primero los tres puntitos <span class="kbd" aria-hidden="true">···</span>.</li>
+        <li>Bajá y tocá <b>Agregar a inicio</b>.</li>
+        <li>Tocá <b>Agregar</b>. Listo: aparece el ícono <b>Mostrador</b> en tu pantalla.</li>
+      </ol>
+      <p class="opt">Si abriste esto desde Instagram, WhatsApp o Chrome, primero abrilo en Safari.</p>
+    </div>
+    <div id="instAndroid" hidden>
+      <p>En Android se instala desde <b>Chrome</b>:</p>
+      <ol class="pasos">
+        <li>Tocá los <b>tres puntitos</b> <span class="kbd" aria-hidden="true">⋮</span> arriba a la derecha.</li>
+        <li>Tocá <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.</li>
+        <li>Confirmá con <b>Instalar</b>. Listo: aparece el ícono <b>Mostrador</b>.</li>
+      </ol>
+    </div>
+    <div id="instPC" hidden>
+      <p>Abrí esta dirección en el navegador de tu celular y tocá <b>Instalar</b>:</p>
+      <p class="url">detrasdelmostrador.github.io/app</p>
+      <p class="opt">En la compu también la podés instalar: buscá el ícono de instalar al final de la barra de direcciones de Chrome o Edge.</p>
+    </div>
+    <p class="opt">Una vez instalada, abre sin internet. Tus datos quedan guardados en el teléfono: bajá una copia seguido desde Ajustes.</p>
+    <div class="factions">
+      <span></span><span></span><span></span>
+      <button class="btn main" type="button" data-close>Entendido</button>
     </div>
   </form>
 </dialog>

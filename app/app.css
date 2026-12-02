@@ -221,6 +221,21 @@ dialog label input, dialog label select { width: 100%; font-weight: 400; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* ---------- Instalar en el celular ---------- */
+.install {
+  display: grid; grid-template-columns: 48px 1fr auto auto; align-items: center; gap: 12px;
+  background: var(--bg); color: var(--text); border-radius: 8px; padding: 12px 10px 12px 12px; margin-bottom: 16px;
+}
+.install img { border-radius: 11px; display: block; }
+.install b { display: block; font-size: 16px; }
+.install span { display: block; color: var(--muted); font-size: 13.5px; line-height: 1.3; }
+.install .btn.main { background: var(--gold); border-color: var(--gold); color: var(--bg); font-weight: 600; }
+.install .x { background: none; border: 0; color: var(--muted); font-size: 24px; width: 36px; height: 36px; cursor: pointer; }
+.wide-btn { width: 100%; margin: 4px 0 14px; }
+.pasos { padding-left: 22px; margin: 8px 0 14px; display: grid; gap: 8px; }
+.kbd { display: inline-block; min-width: 1.6em; text-align: center; border: 1px solid var(--rule); border-radius: 4px; background: var(--paper); padding: 0 4px; }
+.url { font-family: var(--mono); background: var(--paper); border: 1px dashed var(--rule); padding: 10px; border-radius: 4px; text-align: center; word-break: break-all; }
+
 /* ---------- Tablet ---------- */
 @media (max-width: 1000px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -247,7 +262,12 @@ dialog label input, dialog label select { width: 100%; font-weight: 400; }
     position: absolute; right: 0; bottom: env(safe-area-inset-bottom); width: 20%; height: var(--tabbar);
   }
   .side-foot .link::before { content: "⚙"; font-size: 20px; line-height: 22px; }
-  .content { padding: 18px 16px calc(var(--tabbar) + 28px + env(safe-area-inset-bottom)); }
+  .standalone .tabs a, .standalone .side-foot .link { -webkit-user-select: none; user-select: none; }
+  .content { padding: calc(18px + env(safe-area-inset-top)) 16px calc(var(--tabbar) + 28px + env(safe-area-inset-bottom)); }
+  .install { grid-template-columns: 40px 1fr auto; gap: 10px; }
+  .install img { width: 40px; height: 40px; }
+  .install .btn.main { grid-column: 2 / 4; }
+  .install .x { grid-row: 1; grid-column: 3; }
   .vhead { align-items: start; }
   .vhead .quick { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
   .vhead .quick .btn, .vhead .quick select { width: 100%; }

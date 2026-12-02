@@ -659,5 +659,57 @@
   window.addEventListener('hashchange', route);
   window.addEventListener('storage', (e) => { if (e.key === KEY) { S = load(); render(); } });
 
+    // ---------- App en el celular (instalable y sin internet) ----------
+  const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ua = navigator.userAgent;
+  const esIOS = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const esAndroid = /android/i.test(ua);
+  let promptInstalar = null;
+
+  function mostrarInstalar() {
+    let noMas = false;
+    try { noMas = localStorage.getItem('ddm-no-instalar') === '1'; } catch {}
+    const movil = esIOS || esAndroid;
+    $('#installBox').hidden = instalada() || noMas || !(promptInstalar || movil);
+    $('#btnInstAj').hidden = instalada();
+  }
+  async function instalar() {
+    if (promptInstalar) {
+      promptInstalar.prompt();
+      const r = await promptInstalar.userChoice.catch(() => null);
+      promptInstalar = null;
+      if (r && r.outcome === 'accepted') toast('¡Listo! Buscá el ícono Mostrador en tu pantalla.');
+      mostrarInstalar();
+      return;
+    }
+    $('#instIOS').hidden = !esIOS;
+    $('#instAndroid').hidden = !(esAndroid && !esIOS);
+    $('#instPC').hidden = esIOS || esAndroid;
+    if ($('#dlgAjustes').open) $('#dlgAjustes').close();
+    $('#dlgInstalar').showModal();
+  }
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); promptInstalar = e; mostrarInstalar(); });
+  window.addEventListener('appinstalled', () => { promptInstalar = null; mostrarInstalar(); });
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-action="instalar"], [data-action="noinstalar"]');
+    if (!t) return;
+    if (t.dataset.action === 'instalar') instalar();
+    else { try { localStorage.setItem('ddm-no-instalar', '1'); } catch {} mostrarInstalar(); }
+  });
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+  // Pedirle al teléfono que no borre los datos para liberar espacio
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  if (instalada()) document.documentElement.classList.add('standalone');
+  mostrarInstalar();
+
+  // Atajo del ícono: "Nueva venta"
+  const q = new URLSearchParams(location.search).get('nuevo');
+  if (q && TIPOS[q]) {
+    history.replaceState(null, '', location.pathname + location.hash);
+    setTimeout(() => abrirMov({ tipo: q }), 50);
+  }
+
   route();
 })();

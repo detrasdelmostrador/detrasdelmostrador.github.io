@@ -1,0 +1,24 @@
+{
+  "id": "/app/",
+  "name": "Mostrador · Gestión del comercio",
+  "short_name": "Mostrador",
+  "description": "Caja, fiado, clientes y reportes de tu comercio. Funciona sin internet.",
+  "lang": "es-AR",
+  "start_url": "/app/#inicio",
+  "scope": "/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12281f",
+  "theme_color": "#12281f",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nueva venta", "short_name": "Venta", "url": "/app/?nuevo=venta#inicio", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Caja de hoy", "short_name": "Caja", "url": "/app/#caja", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
