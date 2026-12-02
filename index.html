@@ -37,6 +37,11 @@ a { color: inherit; }
 .top nav { display: flex; gap: 22px; font-size: 15px; }
 .top nav a { text-decoration: none; color: var(--muted); }
 .top nav a:hover { color: var(--text); }
+.top nav { margin-left: auto; }
+.app-link { text-decoration: none; font-weight: 600; font-size: 15px; padding: 8px 14px; border: 2px solid var(--gold); border-radius: 2px; color: var(--gold); white-space: nowrap; }
+.app-link:hover { background: var(--gold); color: #1b1405; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 22px 0 0; }
+.hero-cta small { color: var(--muted); font-size: 14px; }
 .hero { padding: 64px 0 72px; }
 .hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 56px; align-items: start; }
 h1 {
@@ -119,6 +124,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <a href="#canal">Canal y redes</a>
       <a href="#contacto">Escribinos</a>
     </nav>
+    <a class="app-link" href="app/">Abrir la app</a>
   </div>
 </header>
 
@@ -129,6 +135,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <h1>Cuánto ganás <em>de verdad</em> en cada producto</h1>
       <p class="lead">Ordenamos los números de comercios de barrio en Mendoza: precios, margen, stock y fiado. Una vez por mes te llevamos el reporte para que sepas qué mirar primero.</p>
       <p class="lead">Probá con un producto tuyo. Si el mayorista sube, el ticket te dice a cuánto subir el precio.</p>
+      <p class="hero-cta"><a class="btn main" href="app/">Probá la app de caja y fiado</a> <small>Gratis, desde la compu o el celu.</small></p>
       <p class="fact">Los comercios independientes explican cerca del 35% de las ventas de consumo masivo en Argentina, según <a href="https://mercado.com.ar/negocios/nielseniq-el-canal-tradicional-ya-explica-35-de-las-ventas-de-consumo-masivo">NielsenIQ (junio de 2026)</a>.</p>
     </div>
 
