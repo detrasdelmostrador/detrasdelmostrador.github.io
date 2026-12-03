@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Panel de comercios · Detrás del Mostrador</title>
+<meta name="theme-color" content="#12281f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../app/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi Panel">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="../app/icons/favicon-32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,21 +16,35 @@
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../app/app.css">
 <link rel="stylesheet" href="../app/nube.css">
-<link rel="stylesheet" href="panel.css">
+<link rel="stylesheet" href="panel.css?v=2">
 </head>
 <body class="panel">
 <header class="ph">
   <div class="ph-in">
     <a class="ph-brand" href="../">Detrás del Mostrador</a>
     <span class="ph-tag">Panel del dueño</span>
+    <nav class="ptabs" aria-label="Secciones">
+      <a href="#plan" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Tablero</span></a>
+      <a href="#calle" data-tab="calle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M3 9h18v11H3zM9 20v-6h6v6"/></svg><span>Fichas</span></a>
+      <a href="#servicios" data-tab="servicios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12l-8 8-9-9V3h8zM7.5 7.5h.01"/></svg><span>Servicios</span></a>
+      <a href="#abonos" data-tab="abonos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 10h18M7 15h3"/></svg><span>Abonos</span></a>
+    </nav>
     <span class="ph-sp"></span>
     <span class="ph-user" id="pUser"></span>
     <button class="link inv" type="button" id="pSalir" hidden>Salir</button>
   </div>
 </header>
-<main class="pm" id="pMain">
+<main class="pm" id="pCalle"></main>
+<main class="pm" id="pMain" hidden>
   <p class="pm-load">Cargando…</p>
 </main>
+<dialog id="dlgPlan">
+  <form method="dialog">
+    <h2>Plan para mandar</h2>
+    <pre class="plan-txt" id="planTxt"></pre>
+    <div class="factions"><span></span><button class="btn" type="button" id="planCopiar">Copiar</button><a class="btn main" id="planWa" target="_blank" rel="noopener">Mandar por WhatsApp</a><button class="btn" type="submit">Cerrar</button></div>
+  </form>
+</dialog>
 
 <dialog id="dlgCom" class="wide"><div class="ficha" id="comBody"></div></dialog>
 <dialog id="dlgPago">
@@ -53,6 +72,26 @@
 
 <script src="../app/nube-config.js"></script>
 <script src="../app/nube-api.js"></script>
-<script src="panel.js"></script>
+<script src="panel.js?v=2"></script>
+<script src="calle.js?v=2"></script>
+<script>
+  // Secciones del panel
+  (() => {
+    const ir = () => {
+      const r = (location.hash || '#plan').slice(1) || 'plan';
+      const tab = r.split('/')[0];
+      document.querySelectorAll('.ptabs a').forEach((a) => a.setAttribute('aria-current', a.dataset.tab === (tab === 'calle' ? 'calle' : tab) ? 'page' : 'false'));
+      const abonos = tab === 'abonos';
+      document.getElementById('pMain').hidden = !abonos;
+      document.getElementById('pCalle').hidden = abonos;
+      if (abonos) window.DDMPanel.mostrar(); else window.DDMCalle.mostrar(r);
+      if (!r.includes('/')) scrollTo(0, 0);
+    };
+    addEventListener('hashchange', ir);
+    if (new URLSearchParams(location.search).get('demo') === '1' && !location.hash) location.hash = 'abonos';
+    ir();
+    if ('serviceWorker' in navigator && location.protocol !== 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  })();
+</script>
 </body>
 </html>

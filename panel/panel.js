@@ -268,5 +268,6 @@
     api._db.guardar(db);
   }
 
-  iniciar();
+  let arrancado = false;
+  window.DDMPanel = { mostrar() { if (!arrancado) { arrancado = true; iniciar(); } else if (lista.length) pintar(); } };
 })();

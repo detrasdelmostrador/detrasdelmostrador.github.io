@@ -1,0 +1,20 @@
+{
+  "name": "Mi Panel · Detrás del Mostrador",
+  "short_name": "Mi Panel",
+  "description": "Fichas de comercios, fotos, diagnóstico, plan y tablero de Detrás del Mostrador.",
+  "start_url": "./#plan",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#12281f",
+  "theme_color": "#12281f",
+  "lang": "es-AR",
+  "icons": [
+    { "src": "../app/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../app/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "../app/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nueva ficha", "url": "./#calle/nueva" },
+    { "name": "Fichas", "url": "./#calle" }
+  ]
+}
