@@ -7,11 +7,19 @@ window.DDM_NUBE = {
   // El precio de cada comercio lo elegís vos en el panel, según el servicio que contrate.
   // Esta lista es solo para elegir rápido; el precio se puede cambiar a mano para cada cliente.
   servicios: [
-    { nombre: 'Precios al Día',           precio: 70000 },
-    { nombre: 'Redes Básico',             precio: 150000 },
-    { nombre: 'Redes Completo',           precio: 250000 },
-    { nombre: 'Combo Básico + Precios',   precio: 190000 },
-    { nombre: 'Plan Empresa',             precio: 0 },
+    { nombre: 'Plan Barrio',            precio: 15000,  detalle: 'App de gestión: caja, fiado, stock, compras, proveedores y reportes. Anda sin internet. Precio de lanzamiento.' },
+    { nombre: 'Precios al Día',         precio: 70000,  detalle: 'Precios y carteles actualizados el día que llega la factura, con el margen que elige el dueño.' },
+    { nombre: 'Compras inteligentes',   precio: 60000,  detalle: 'A qué proveedor conviene comprar cada producto y plan de compras semanal.' },
+    { nombre: 'Redes Básico',           precio: 150000, detalle: 'Instagram y TikTok del local con posts y promos.' },
+    { nombre: 'Redes Completo',         precio: 250000, detalle: 'Redes con videos, promos y seguimiento de resultados.' },
+    { nombre: 'Combo Básico + Precios', precio: 190000, detalle: 'Redes Básico + Precios al Día.' },
+    { nombre: 'Plan Empresa',           precio: 0,      detalle: 'Sucursales, usuarios, proveedores, recepción e inventario con IA. A medida.' },
+  ],
+  // Sin abono (para mostrar en la calle)
+  sueltos: [
+    { nombre: 'Arranque en redes',   precio: 180000, detalle: 'Pago único: armado de perfiles y primeras publicaciones.' },
+    { nombre: 'Precios por factura', precio: 15000,  detalle: 'Por factura, sin abono.' },
+    { nombre: 'Trabajos sueltos',    precio: 15000,  detalle: 'Desde: carteles, armado de perfil, una promo puntual.' },
   ],
   diasPrueba: 14,
   diasGracia: 3,           // días que sigue andando después de vencer, por si el pago tarda
