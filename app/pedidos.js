@@ -16,6 +16,8 @@
   const MEDIOS_PD = ['efectivo', 'transferencia'];
 
   function waNum(tel) {
+    // Con + adelante es un número de otro país (turistas): va tal cual.
+    if (/^\s*\+/.test(tel || '')) return String(tel).replace(/\D/g, '');
     let n = String(tel || '').replace(/\D/g, '');
     if (!n) return '';
     n = n.replace(/^0/, '');
@@ -25,8 +27,15 @@
   function waListo(p) {
     const n = waNum(p.tel);
     if (!n) return '';
-    const s = saldo(p);
-    const txt = `Hola ${p.cliente}! Tu pedido ya está listo: ${p.detalle}.` + (s > 0 ? ` Te queda por pagar ${money(s)}.` : ' Ya está todo pago.') + ` ¡Gracias! ${D.S.cfg.nombre || ''}`.trim();
+    const s = saldo(p), shop = D.S.cfg.nombre || '';
+    const loc = { pt: 'pt-BR', en: 'en-GB' }[p.idioma] || 'es-AR';
+    const cuando = fromKey(p.entrega).toLocaleDateString(loc, { weekday: 'short', day: 'numeric', month: 'short' }) + (p.hora ? ` ${p.hora}` : '');
+    const M = {
+      es: { ped: `Hola ${p.cliente}! Tu pedido ya está listo: ${p.detalle}.`, res: `Hola ${p.cliente}! Tu reserva está confirmada: ${p.detalle}, ${cuando}.`, debe: ` Te queda por pagar ${money(s)}.`, ok: ' Ya está todo pago.', fin: '¡Gracias!' },
+      pt: { ped: `Olá ${p.cliente}! Seu pedido está pronto: ${p.detalle}.`, res: `Olá ${p.cliente}! Sua reserva está confirmada: ${p.detalle}, ${cuando}.`, debe: ` Falta pagar ${money(s)} (pesos argentinos).`, ok: ' Está tudo pago.', fin: 'Obrigado!' },
+      en: { ped: `Hi ${p.cliente}! Your order is ready: ${p.detalle}.`, res: `Hi ${p.cliente}! Your booking is confirmed: ${p.detalle}, ${cuando}.`, debe: ` Balance due: ${money(s)} (Argentine pesos).`, ok: ' Fully paid.', fin: 'Thank you!' },
+    }[p.idioma || 'es'];
+    const txt = `${p.tipo === 'reserva' ? M.res : M.ped}${s > 0 ? M.debe : M.ok} ${M.fin} ${shop}`.trim();
     return `https://wa.me/${n}?text=${encodeURIComponent(txt)}`;
   }
 
@@ -62,7 +71,7 @@
   function item(p, hoy) {
     const entregado = p.estado === 'entregado', s = saldo(p);
     const tag = entregado ? ['venta', 'Entregado'] : p.entrega < hoy ? ['gasto', 'Atrasado'] : p.entrega === hoy ? ['cobro', 'Hoy'] : ['cobro', 'Pendiente'];
-    const det = [fechaCorta(p.entrega), p.detalle, !entregado && s > 0 ? `resta ${money(s)}` : s > 0 ? `debe ${money(s)}` : 'pagado'].map(esc).join(' · ');
+    const det = [fechaCorta(p.entrega) + (p.hora ? ` ${p.hora}` : ''), p.tipo === 'reserva' ? 'Reserva' : '', p.detalle, !entregado && s > 0 ? `resta ${money(s)}` : s > 0 ? `debe ${money(s)}` : 'pagado'].filter(Boolean).map(esc).join(' · ');
     const wa = !entregado ? waListo(p) : '';
     return `<li><button class="mov" type="button" data-pd="${p.id}">
         <span class="tag ${tag[0]}">${tag[1]}</span>
@@ -70,12 +79,17 @@
         <span class="amt">${money(p.total)}</span>
       </button>
       ${entregado ? '' : `<div class="crow tight" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:2px 0 12px">
-        ${wa ? `<a class="btn sm" href="${wa}" target="_blank" rel="noopener">Avisar que está listo</a>` : ''}
-        <button class="btn sm main" type="button" data-pdentregar="${p.id}">Entregar${s > 0 ? ' y cobrar' : ''}</button></div>`}</li>`;
+        ${wa ? `<a class="btn sm" href="${wa}" target="_blank" rel="noopener">${p.tipo === 'reserva' ? 'Confirmar por WhatsApp' : 'Avisar que está listo'}</a>` : ''}
+        <button class="btn sm main" type="button" data-pdentregar="${p.id}">${p.tipo === 'reserva' ? 'Cumplida' : 'Entregar'}${s > 0 ? ' y cobrar' : ''}</button></div>`}</li>`;
   }
 
   // ---------- Formulario ----------
-  let edit = null, medio = 'efectivo';
+  let edit = null, medio = 'efectivo', tipo = 'pedido';
+  function segTipo() {
+    $('#pdTipo').innerHTML = [['pedido', 'Pedido'], ['reserva', 'Reserva']].map(([k, t]) => `<button type="button" role="radio" aria-checked="${k === tipo}" data-pdtipo="${k}">${t}</button>`).join('');
+    $('#pdFechaLbl').textContent = tipo === 'reserva' ? 'Fecha de la reserva' : 'Fecha de entrega';
+    $('#formPedido').detalle.placeholder = tipo === 'reserva' ? 'Ej. 2 bicis día completo, o cabaña 3 noches' : 'Ej. torta de chocolate para 20, con nombre';
+  }
   function segMedio(id, val, attr) {
     $(id).innerHTML = MEDIOS_PD.map((k) => `<button type="button" role="radio" aria-checked="${k === val}" ${attr}="${k}">${D.MEDIOS[k]}</button>`).join('');
   }
@@ -86,7 +100,8 @@
     $('#pdBorrar').hidden = !edit;
     $('#dlClisPd').innerHTML = [...new Set([...D.S.clientes.map((c) => c.nombre), ...lista().map((p) => p.cliente)])].sort()
       .map((n) => `<option value="${esc(n)}"></option>`).join('');
-    medio = 'efectivo';
+    medio = 'efectivo'; tipo = edit?.tipo || 'pedido';
+    f.idioma.value = edit?.idioma || 'es'; f.hora.value = edit?.hora || '';
     if (edit) {
       f.cliente.value = edit.cliente; f.tel.value = edit.tel || ''; f.detalle.value = edit.detalle;
       f.total.value = String(edit.total); f.entrega.value = edit.entrega;
@@ -98,6 +113,7 @@
       $('#pdInfo').textContent = 'La seña entra a la caja como venta del día.';
     }
     segMedio('#pdMedio', medio, 'data-pdmedio');
+    segTipo();
     $('#dlgPedido').showModal();
     setTimeout(() => f.cliente.focus(), 30);
   }
@@ -109,12 +125,12 @@
     if (!(sena >= 0)) { toast('La seña no es un número.'); return; }
     if (!f.entrega.value) { toast('Elegí la fecha de entrega.'); return; }
     const p = edit || { id: uid(), creado: new Date().toISOString(), estado: 'pendiente', cobrado: 0 };
-    Object.assign(p, { cliente: f.cliente.value.trim(), tel: f.tel.value.trim(), detalle: f.detalle.value.trim(), total, entrega: f.entrega.value });
+    Object.assign(p, { cliente: f.cliente.value.trim(), tel: f.tel.value.trim(), detalle: f.detalle.value.trim(), total, entrega: f.entrega.value, tipo, hora: f.hora.value, idioma: f.idioma.value });
     if (sena > 0) cobrar(p, sena, medio, edit ? 'Pago pedido' : 'Seña');
     if (!edit) lista().push(p);
     D.save();
     $('#dlgPedido').close();
-    toast(edit ? 'Pedido guardado.' : `Pedido de ${p.cliente} anotado${sena > 0 ? `, seña de ${money(sena)} en la caja` : ''}.`);
+    toast(edit ? 'Guardado.' : `${tipo === 'reserva' ? 'Reserva' : 'Pedido'} de ${p.cliente} anotado${sena > 0 ? `, seña de ${money(sena)} en la caja` : ''}.`);
     D.render();
   }
   async function borrar() {
@@ -169,6 +185,7 @@
     if (!t) return;
     if (t.dataset.pd) { abrir(t.dataset.pd); return; }
     if (t.dataset.pdentregar) { abrirEntrega(t.dataset.pdentregar); return; }
+    if (t.dataset.pdtipo) { tipo = t.dataset.pdtipo; segTipo(); return; }
     if (t.dataset.pdmedio) { medio = t.dataset.pdmedio; segMedio('#pdMedio', medio, 'data-pdmedio'); return; }
     if (t.dataset.enmedio) { entMedio = t.dataset.enmedio; segMedio('#enMedio', entMedio, 'data-enmedio'); return; }
     if (t.dataset.action === 'pd-nuevo') abrir();
