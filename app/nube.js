@@ -15,7 +15,9 @@
   const fecha = (iso) => new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
   const leerLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
   const cache = { get: () => { try { return JSON.parse(localStorage.getItem(KC)); } catch { return null; } }, set: (c) => { try { localStorage.setItem(KC, JSON.stringify(c)); } catch {} } };
-  const plan = (c) => (C.planes && C.planes[c?.plan || 'barrio']) || { nombre: 'Barrio', precio: 0 };
+  // El servicio y el precio de cada comercio los pone Detrás del Mostrador desde el panel
+  const abono = (c) => ({ nombre: (c && c.servicio) || '', precio: Number(c && c.precio) || 0 });
+  const tieneAbono = (c) => abono(c).precio > 0;
 
   let comercio = null;
   let email = '';
@@ -119,7 +121,6 @@
   const msgErr = (e) => { const t = String(e && e.message || e); return /fetch|network|conexi/i.test(t) ? 'No hay internet. Probá de nuevo en un rato.' : t; };
 
   function pantallaEmail(err = '') {
-    const p = plan({ plan: 'barrio' });
     mostrar(`
       <h1>Tu negocio, ordenado</h1>
       <p class="gate-sub">Entrá con tu email. Te mandamos un código de 6 números, sin contraseñas.</p>
@@ -130,7 +131,7 @@
       </form>
       <ul class="gate-pts">
         <li><b>${C.diasPrueba || 14} días gratis</b>, sin tarjeta.</li>
-        <li>Después, plan ${esc(p.nombre)} a <b>${money(p.precio)} por mes</b> con Mercado Pago.</li>
+        <li>Después, un <b>abono mensual según el servicio</b> que elijas. Pagás con Mercado Pago, transferencia o efectivo.</li>
         <li>Tus datos quedan guardados en la nube aunque pierdas el celular.</li>
       </ul>
       ${modo === 'demo' ? '<p class="gate-demo">Modo prueba: no se manda ningún email. Poné cualquier código de 6 números.</p>' : ''}`);
@@ -199,16 +200,20 @@
   const waAyuda = (txt) => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`;
 
   function pantallaBloqueo() {
-    const p = plan(comercio);
+    const p = abono(comercio);
     const fin = comercio.pago_hasta || comercio.prueba_hasta;
+    const conPrecio = p.precio > 0;
     mostrar(`
       <h1>${comercio.pago_hasta ? 'Se venció tu abono' : 'Terminó tu prueba gratis'}</h1>
       <p class="gate-sub">${esc(comercio.nombre)} · venció el ${fecha(fin)}. Tus datos están guardados y no se pierde nada: apenas pagues, la app vuelve a abrir.</p>
-      <div class="gate-plan"><span>Plan ${esc(p.nombre)}</span><b>${money(p.precio)}<small>/mes</small></b><p>${esc(p.detalle || '')}</p></div>
+      ${conPrecio
+        ? `<div class="gate-plan"><span>${esc(p.nombre || 'Tu abono')}</span><b>${money(p.precio)}<small>/mes</small></b></div>
       <button class="btn main big" type="button" id="bPagar">Pagar con Mercado Pago</button>
-      <a class="btn big" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Quiero pagar el abono de la app en efectivo o por transferencia.`)}" target="_blank" rel="noopener">Pagar en efectivo o transferencia</a>
+      <a class="btn big" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Quiero pagar el abono de la app en efectivo o por transferencia.`)}" target="_blank" rel="noopener">Pagar en efectivo o transferencia</a>`
+        : `<div class="gate-plan"><span>Elegí tu servicio</span><p>El abono depende de lo que necesites: solo la app, precios al día, redes o un combo. Escribinos y lo armamos juntos.</p></div>
+      <a class="btn main big" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Terminó mi prueba de la app y quiero elegir un servicio.`)}" target="_blank" rel="noopener">Elegir mi servicio por WhatsApp</a>`}
       <div class="gate-foot"><button class="link" type="button" id="bCopia">Bajar una copia de mis datos</button><button class="link" type="button" id="bSalir">Salir</button></div>`);
-    $('#bPagar').onclick = (e) => irAPagar(e.currentTarget);
+    if (conPrecio) $('#bPagar').onclick = (e) => irAPagar(e.currentTarget);
     $('#bCopia').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem(KEY) || '{}'], { type: 'application/json' })); a.download = 'copia-mostrador.json'; a.click(); };
     $('#bSalir').onclick = salir;
   }
@@ -227,7 +232,7 @@
     if (est === 'prueba' || est === 'gracia' || (est === 'activo' && d <= 5 && !comercio.mp_preapproval)) {
       const txt = est === 'prueba' ? `Prueba gratis: te ${d === 1 ? 'queda 1 día' : `quedan ${d} días`}.` : est === 'gracia' ? 'Tu abono venció. Pagalo para no perder el acceso.' : `Tu abono vence en ${d} días.`;
       banner.className = 'nube-banner' + (est === 'gracia' || d <= 3 ? ' urge' : '');
-      banner.innerHTML = `<span>${txt}</span><button class="btn sm main" type="button" data-nube="pagar">Activar abono</button>`;
+      banner.innerHTML = `<span>${txt}</span>${tieneAbono(comercio) ? '<button class="btn sm main" type="button" data-nube="pagar">Activar abono</button>' : `<a class="btn sm main" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Estoy probando la app y quiero elegir un servicio.`)}" target="_blank" rel="noopener">Elegir servicio</a>`}`;
       banner.hidden = false;
     } else banner.hidden = true;
     pintarCuenta();
@@ -239,20 +244,20 @@
   document.body.appendChild(dlg);
   function pintarCuenta() {
     if (!comercio) return;
-    const est = estadoDe(comercio), p = plan(comercio);
+    const est = estadoDe(comercio), p = abono(comercio);
     const etiqueta = { prueba: 'Prueba gratis', activo: 'Al día', gracia: 'Vencido (días de gracia)', vencido: 'Vencido' }[est];
     const hasta = est === 'prueba' ? comercio.prueba_hasta : comercio.pago_hasta;
     dlg.innerHTML = `<form method="dialog">
       <h2>Mi cuenta</h2>
       <div class="cuenta-top"><b>${esc(comercio.nombre)}</b><span>${esc(email || comercio.email || '')}</span></div>
       <dl class="cuenta-dl">
-        <dt>Plan</dt><dd>${esc(p.nombre)} · ${money(p.precio)}/mes</dd>
+        <dt>Servicio</dt><dd>${p.precio > 0 ? `${esc(p.nombre || 'Abono mensual')} · ${money(p.precio)}/mes` : 'A definir: escribinos y lo elegimos juntos'}</dd>
         <dt>Estado</dt><dd><span class="pill ${est}">${etiqueta}</span>${hasta ? ` hasta el ${fecha(hasta)}` : ''}</dd>
         <dt>Pago</dt><dd>${comercio.mp_preapproval ? 'Débito automático con Mercado Pago' : 'Sin débito automático'}</dd>
       </dl>
       <p class="nube-estado" id="nubeEstado"></p>
       <div class="row-btns">
-        ${comercio.mp_preapproval && est === 'activo' ? '' : '<button class="btn main" type="button" data-nube="pagar">Pagar con Mercado Pago</button>'}
+        ${(comercio.mp_preapproval && est === 'activo') || !tieneAbono(comercio) ? '' : '<button class="btn main" type="button" data-nube="pagar">Pagar con Mercado Pago</button>'}
         <button class="btn" type="button" data-nube="subir">Guardar copia ahora</button>
       </div>
       <p class="cuenta-ayuda">¿Dudas o querés pagar en efectivo? <a href="${waAyuda(`Hola, soy de ${comercio.nombre}. Tengo una consulta sobre la app.`)}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</p>

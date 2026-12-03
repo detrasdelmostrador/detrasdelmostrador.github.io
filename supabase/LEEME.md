@@ -18,7 +18,7 @@ Para ver cómo queda sin configurar nada:
 ## 2. Mercado Pago (cobro mensual)
 1. https://www.mercadopago.com.ar/developers → **Tus integraciones → Crear aplicación** (Suscripciones).
 2. Copiar el **Access Token de producción** (APP_USR-…). Es secreto: va solo en Supabase, nunca en la página.
-3. En Supabase: **Edge Functions → Secrets**: `MP_ACCESS_TOKEN`, `PRECIO_BARRIO` (ej. 15000), `APP_URL`.
+3. En Supabase: **Edge Functions → Secrets**: `MP_ACCESS_TOKEN` y `APP_URL` (el precio de cada comercio lo elegís en el panel).
 4. Desplegar las funciones `mp-suscribir` y `mp-webhook` (esta última con `--no-verify-jwt`).
 5. En Mercado Pago → **Webhooks**: URL `https://<proyecto>.supabase.co/functions/v1/mp-webhook`, evento *Planes y suscripciones*.
 
@@ -26,5 +26,6 @@ Para ver cómo queda sin configurar nada:
 - Cada comercio entra con su email y un código de 6 números. La prueba gratis la pone el servidor.
 - Los datos siguen guardándose en el celular (anda sin internet) y se suben a la nube unos segundos después de cada cambio.
 - Si no paga, la app muestra la pantalla de pago (con 3 días de gracia). Los datos no se borran.
+- El precio depende del servicio de cada cliente: en el panel, ficha del comercio → **Servicio y abono**.
 - Pagos en efectivo o transferencia: en el panel, botón **Cobrar**.
 - Cada comercio solo ve lo suyo. El panel solo muestra números de los comercios que aceptaron compartirlos.

@@ -38,6 +38,17 @@
     <div class="factions"><span></span><button class="btn" type="button" data-close>Cancelar</button><button class="btn main" type="submit">Registrar</button></div>
   </form>
 </dialog>
+<dialog id="dlgAbono">
+  <form method="dialog" id="formAbono">
+    <h2>Servicio y abono</h2>
+    <p class="opt" id="abonoDe"></p>
+    <label>Servicio<select name="serv" id="selServ"></select></label>
+    <label>Nombre que ve el cliente<input name="servicio" maxlength="80" placeholder="Ej. Precios al Día + app"></label>
+    <label>Precio por mes<input name="precio" inputmode="numeric" placeholder="$ 0"></label>
+    <label>Plan de la app<select name="plan"><option value="barrio">Barrio</option><option value="empresa">Empresa</option></select></label>
+    <div class="factions"><span></span><button class="btn" type="button" data-close>Cancelar</button><button class="btn main" type="submit">Guardar</button></div>
+  </form>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="../app/nube-config.js"></script>
