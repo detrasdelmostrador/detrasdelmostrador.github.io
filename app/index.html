@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=2">
+<link rel="stylesheet" href="app.css?v=3">
 <link rel="stylesheet" href="nube.css?v=4">
 </head>
 <body>
@@ -32,6 +32,7 @@
       <a href="#compras" data-view="compras"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 4h4l2.5 11h11L21 7H7M9 20a1 1 0 1 0 0-.01M18 20a1 1 0 1 0 0-.01"/></svg><span>Compras</span></a>
       <a href="#proveedores" data-view="proveedores" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17V7h11v10M13 10h5l4 4v3h-9M6 20a2 2 0 1 0 0-.01M17 20a2 2 0 1 0 0-.01"/></svg><span>Proveedores</span></a>
       <a href="#pedidos" data-view="pedidos" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg><span>Pedidos</span></a>
+      <a href="#turistas" data-view="turistas" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3C9.5 5.5 8.2 8.5 8.2 12s1.3 6.5 3.8 9"/></svg><span>Turistas</span></a>
       <a href="#clientes" data-view="clientes" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 3a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/></svg><span>Clientes</span></a>
       <a href="#reportes" data-view="reportes" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reportes</span></a>
       <button type="button" class="tab-mas" data-action="mas" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Más</span></button>
@@ -241,11 +242,58 @@
         <ul class="list clist" id="pvLista"></ul>
       </div>
     </section>
+    <!-- TURISTAS -->
+    <section class="view" id="v-turistas" aria-labelledby="t-turistas" hidden>
+      <header class="vhead">
+        <div>
+          <p class="kicker">Dólares, reales y carta en otros idiomas</p>
+          <h1 id="t-turistas">Turistas</h1>
+        </div>
+        <div class="quick">
+          <button class="btn main" type="button" data-action="tu-qr">QR de la carta</button>
+          <button class="btn" type="button" data-action="tu-compartir">Compartir carta</button>
+        </div>
+      </header>
+      <div class="kpis" id="tuKpis"></div>
+      <div class="grid2">
+        <div class="card">
+          <h2 class="ctitle">Cambio del día</h2>
+          <form id="formCambio">
+            <p class="hint" id="tuCambioInfo"></p>
+            <div class="tu-cambio">
+              <label>1 dólar (US$)<input name="usd" inputmode="decimal" autocomplete="off" placeholder="$"></label>
+              <label>1 real (R$)<input name="brl" inputmode="decimal" autocomplete="off" placeholder="$"></label>
+              <label>1 euro (€)<input name="eur" inputmode="decimal" autocomplete="off" placeholder="$"></label>
+            </div>
+            <button class="btn main" type="submit">Guardar cambio de hoy</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2 class="ctitle">Cobrar en otra moneda</h2>
+          <form id="formCobroExt">
+            <label class="amount">Total en pesos<input name="total" inputmode="decimal" autocomplete="off" placeholder="0"></label>
+            <span class="lbl">Te paga con</span>
+            <div class="seg" role="radiogroup" aria-label="Moneda" id="tuMon"></div>
+            <label>Cuánto te da<input name="pago" inputmode="decimal" autocomplete="off" placeholder="Ej. 20"></label>
+            <p class="hint" id="tuCalc"></p>
+            <label>Nota <span class="opt">(opcional)</span><input name="nota" maxlength="40" autocomplete="off" placeholder="Ej. alquiler de bici"></label>
+            <button class="btn main" type="submit">Guardar venta</button>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <h2 class="ctitle">Carta para turistas</h2>
+        <p class="hint">Marcá qué productos o servicios mostrar y, si querés, cómo se dicen en inglés y portugués. El turista escanea el QR y ve los precios en su idioma y en su moneda.</p>
+        <div class="crow"><input type="search" id="tuBuscar" placeholder="Buscar producto…" aria-label="Buscar producto"><button class="link" type="button" data-action="tu-ver">Ver carta</button></div>
+        <p class="opt small" id="tuCartaN"></p>
+        <ul class="list" id="tuCarta"></ul>
+      </div>
+    </section>
     <!-- PEDIDOS -->
     <section class="view" id="v-pedidos" aria-labelledby="t-pedidos" hidden>
       <header class="vhead">
         <div>
-          <p class="kicker">Pedidos con seña</p>
+          <p class="kicker">Pedidos y reservas con seña</p>
           <h1 id="t-pedidos">Pedidos</h1>
         </div>
         <div class="quick">
@@ -566,22 +614,40 @@
 <dialog id="dlgPedido" aria-labelledby="pdT">
   <form method="dialog" id="formPedido">
     <h2 id="pdT">Nuevo pedido</h2>
+    <div class="seg" role="radiogroup" aria-label="Tipo" id="pdTipo"></div>
     <label>Cliente<input name="cliente" list="dlClisPd" maxlength="60" autocomplete="off" required></label>
     <datalist id="dlClisPd"></datalist>
-    <label>WhatsApp <span class="opt">(opcional)</span><input name="tel" inputmode="tel" maxlength="30" autocomplete="off" placeholder="261 555-1234"></label>
+    <label>WhatsApp <span class="opt">(opcional; de otro país con +, ej. +55 11 9999-1234)</span><input name="tel" inputmode="tel" maxlength="30" autocomplete="off" placeholder="261 555-1234"></label>
     <label>Qué pidió<textarea name="detalle" rows="3" maxlength="400" required placeholder="Ej. torta de chocolate para 20, con nombre"></textarea></label>
     <div class="grid2">
       <label class="amount">Total <input name="total" inputmode="decimal" autocomplete="off" required></label>
       <label class="amount">Seña <input name="sena" inputmode="decimal" autocomplete="off" placeholder="0"></label>
     </div>
     <div class="seg" role="radiogroup" aria-label="Cómo pagó la seña" id="pdMedio"></div>
-    <label>Fecha de entrega<input name="entrega" type="date" required></label>
+    <div class="grid2">
+      <label><span id="pdFechaLbl">Fecha de entrega</span><input name="entrega" type="date" required></label>
+      <label>Hora <span class="opt">(opcional)</span><input name="hora" type="time"></label>
+    </div>
+    <label>Idioma del mensaje de WhatsApp<select name="idioma"><option value="es">Español</option><option value="pt">Português</option><option value="en">English</option></select></label>
     <p class="hint" id="pdInfo"></p>
     <div class="factions">
       <button class="btn danger" type="button" data-action="pd-borrar" id="pdBorrar" hidden>Borrar</button><span></span>
       <button class="btn" type="button" data-close>Cancelar</button>
       <button class="btn main" type="submit">Guardar</button>
     </div>
+  </form>
+</dialog>
+
+<!-- QR de la carta -->
+<dialog id="dlgQR" aria-labelledby="qrT">
+  <form method="dialog">
+  <h2 id="qrT">QR de la carta</h2>
+  <div id="qrBox" class="qr-box"></div>
+  <p class="hint" id="qrAviso"></p>
+  <div class="factions"><span></span><span></span>
+    <a class="btn" id="qrLink" href="#" target="_blank" rel="noopener">Abrir carta</a>
+    <button class="btn main" type="button" data-close>Listo</button>
+  </div>
   </form>
 </dialog>
 
@@ -657,7 +723,8 @@
 <!-- Más (celular) -->
 <dialog id="dlgMas" aria-label="Más secciones">
   <div class="mas">
-    <a href="#pedidos" data-close>📦 Pedidos con seña</a>
+    <a href="#pedidos" data-close>📦 Pedidos y reservas</a>
+    <a href="#turistas" data-close>🌎 Turistas: dólares, reales y carta</a>
     <a href="#proveedores" data-close>🚚 Proveedores</a>
     <a href="#clientes" data-close>👥 Clientes y fiado</a>
     <a href="#reportes" data-close>📊 Reportes</a>
@@ -684,7 +751,8 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js?v=2"></script>
 <script src="stock.js?v=3"></script>
-<script src="pedidos.js?v=1"></script>
+<script src="pedidos.js?v=2"></script>
+<script src="turista.js?v=1"></script>
 <script src="nube-config.js?v=4"></script>
 <script src="nube-api.js?v=4"></script>
 <script src="nube.js?v=4"></script>

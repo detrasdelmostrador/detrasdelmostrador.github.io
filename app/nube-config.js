@@ -9,6 +9,7 @@ window.DDM_NUBE = {
   servicios: [
     { nombre: 'Plan Emprende',          precio: 9900,   detalle: 'Para quien vende por Instagram o WhatsApp sin local: pedidos con seña, caja, clientes y cuánto ganás.' },
     { nombre: 'Plan Barrio',            precio: 15000,  detalle: 'App de gestión: caja, fiado, stock, compras, proveedores y reportes. Anda sin internet. Precio de lanzamiento.' },
+    { nombre: 'Módulo Turista',         precio: 5000,   detalle: 'Se suma a cualquier plan: cobro en dólares, reales y euros con el cambio del día, carta en portugués e inglés con QR, y reservas con seña.' },
     { nombre: 'Precios al Día',         precio: 70000,  detalle: 'Precios y carteles actualizados el día que llega la factura, con el margen que elige el dueño.' },
     { nombre: 'Compras inteligentes',   precio: 60000,  detalle: 'A qué proveedor conviene comprar cada producto y plan de compras semanal.' },
     { nombre: 'Redes Básico',           precio: 150000, detalle: 'Instagram y TikTok del local con posts y promos.' },

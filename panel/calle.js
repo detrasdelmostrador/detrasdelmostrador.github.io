@@ -48,6 +48,7 @@
     { k: 'redes', q: '¿Usa redes o WhatsApp para vender?', ops: ['Sí, seguido', 'Tiene pero no publica', 'No'], mal: [1, 2], serv: 'Redes Básico', acc: ['Armar perfil de WhatsApp Business con catálogo', 'Publicar 3 veces por semana ofertas y novedades'] },
     { k: 'pedidos', q: '¿Toma pedidos por WhatsApp o Instagram?', ops: ['No', 'Sí, los anota', 'Sí, se le mezclan'], mal: [2], serv: 'Plan Emprende', acc: ['Anotar cada pedido con seña y fecha de entrega en la app', 'Avisar por WhatsApp cuando el pedido está listo'] },
     { k: 'merma', q: '¿Cuánta mercadería tira o se le pudre?', ops: ['Casi nada', 'Algo', 'Mucha'], mal: [1, 2], serv: 'Plan Barrio', acc: ['Anotar la merma del día en la app', 'Ver en Reportes cuánta plata se pierde y comprar menos de eso'] },
+    { k: 'turistas', q: '¿Le compran turistas extranjeros?', ops: ['No', 'A veces', 'Muchos'], mal: [1, 2], serv: 'Módulo Turista', acc: ['Cargar el cambio del día y cobrar en dólares o reales sin hacer cuentas', 'Imprimir el QR de la carta en portugués e inglés para la vidriera'] },
     { k: 'cobro', q: '¿Acepta transferencia, QR o tarjeta?', ops: ['Sí', 'Solo algunas', 'Solo efectivo'], mal: [1, 2], serv: null, acc: ['Sumar cobro con QR (Mercado Pago o Cuenta DNI)'] },
   ];
   const PEDIR = [
@@ -250,7 +251,7 @@
     });
   }
   let actual = null;
-  const RUBROS = ['Almacén', 'Kiosco', 'Despensa', 'Verdulería', 'Minimarket', 'Dietética', 'Carnicería', 'Panadería', 'Otro'];
+  const RUBROS = ['Almacén', 'Kiosco', 'Despensa', 'Verdulería', 'Minimarket', 'Dietética', 'Carnicería', 'Panadería', 'Emprendedor (redes)', 'Turismo (bicis, cabañas, guías)', 'Otro'];
   const PASOS = ['Volver a visitar', 'Mandar presentación', 'Mandar propuesta', 'Instalar la app', 'Pedir fotos y facturas', 'Cobrar el abono', 'Medir el después'];
   const CUANDO = [['Mañana', 1], ['En 2 días', 2], ['En 1 semana', 7], ['En 30 días', 30]];
   const enDias = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
