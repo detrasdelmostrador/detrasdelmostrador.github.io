@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detrás del Mostrador · Tu comercio, en orden</title>
+<meta name="description" content="Una app para comercios de barrio: caja, fiado, stock, compras y reportes en el celular. Probala 14 días gratis.">
+<meta property="og:title" content="Tu comercio, en orden · Detrás del Mostrador">
+<meta property="og:description" content="Caja, fiado, stock y compras en tu celular. Funciona sin internet. Probala 14 días gratis.">
+<meta property="og:image" content="https://detrasdelmostrador.github.io/presentacion/01.png">
+<meta name="theme-color" content="#12281F">
+<link rel="icon" href="../app/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Instrument+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#12281F;--verde2:#1D3A2E;--crema:#F6EFDC;--crema2:#FFF9EA;--oro:#E8A317;--rojo:#C2412D;--tinta:#12281F}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#0B1A14}
+body{font-family:"Instrument Sans",system-ui,sans-serif;color:var(--tinta);padding:16px 16px 40px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.slide{width:min(100%,540px);aspect-ratio:1080/1350;container-type:inline-size;position:relative;overflow:hidden;border-radius:14px;background:var(--crema);display:flex;flex-direction:column;padding:7cqw 7.4cqw}
+body.render{padding:0;gap:0;background:none}
+body.render .slide{width:1080px;border-radius:0}
+body.render .web-only{display:none}
+.oscuro{background:var(--verde);color:var(--crema)}
+.marca{font-family:"DM Mono",monospace;font-size:2.4cqw;letter-spacing:.18em;text-transform:uppercase;display:flex;align-items:center;gap:1.6cqw;opacity:.85}
+.marca i{width:2.2cqw;height:2.2cqw;background:var(--oro);border-radius:50%;display:inline-block}
+.num{position:absolute;right:7.4cqw;top:7cqw;font-family:"DM Mono",monospace;font-size:2.4cqw;opacity:.6}
+h1,h2{font-family:"Big Shoulders Display",sans-serif;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:-.005em}
+h1{font-size:14.5cqw;margin-top:auto}
+h2{font-size:11.6cqw;margin-top:6cqw}
+.oro{color:var(--oro)}
+p.lead{font-size:4.1cqw;line-height:1.3;margin-top:4cqw;max-width:88%}
+.pie{margin-top:auto;font-family:"DM Mono",monospace;font-size:2.6cqw;opacity:.75;display:flex;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:2cqw;margin-top:5cqw}
+.chip{background:var(--crema2);border:.3cqw solid #E3D9BF;border-radius:10cqw;padding:2cqw 3.6cqw;font-size:3.6cqw;font-weight:600}
+.oscuro .chip{background:var(--verde2);border-color:#2F5444;color:var(--crema)}
+.lista{list-style:none;margin-top:7cqw;display:flex;flex-direction:column;gap:5.4cqw}
+.lista li{display:flex;gap:3.6cqw;align-items:flex-start;font-size:5cqw;line-height:1.2}
+.lista b{font-weight:700}
+.ico{flex:none;width:11cqw;height:11cqw;border-radius:2.8cqw;background:var(--verde);color:var(--oro);display:flex;align-items:center;justify-content:center;font-size:5.8cqw}
+.oscuro .ico{background:var(--oro);color:var(--verde)}
+.lista small{display:block;font-size:3.9cqw;opacity:.72;margin-top:.6cqw}
+.dos{display:flex;gap:5cqw;margin-top:auto;align-items:flex-end}
+.tel{width:46cqw;flex:none;border-radius:5cqw;border:1.6cqw solid var(--verde);overflow:hidden;background:#fff;box-shadow:0 3cqw 6cqw rgba(0,0,0,.18);transform:rotate(-2deg);margin-bottom:-14cqw}
+.tel img{display:block;width:100%}
+.pasos{display:flex;flex-direction:column;gap:3.6cqw;margin-top:7cqw;margin-bottom:5cqw}
+.paso{display:flex;gap:3.6cqw;align-items:center;background:var(--crema2);border:.3cqw solid #E3D9BF;border-radius:3cqw;padding:4.2cqw 4.6cqw}
+.paso .n{font-family:"Big Shoulders Display";font-weight:900;font-size:11cqw;color:var(--oro);width:7cqw;text-align:center;line-height:1}
+.paso div{font-size:4.6cqw;line-height:1.25}
+.paso b{display:block;font-size:5.4cqw}
+.precio{margin-top:auto;background:var(--verde);color:var(--crema);border-radius:3.4cqw;padding:4.4cqw 5cqw;display:flex;justify-content:space-between;align-items:center;gap:3cqw}
+.precio .g{font-family:"Big Shoulders Display";font-weight:900;font-size:9cqw;line-height:.95;text-transform:uppercase;color:var(--oro)}
+.precio .d{font-size:3.4cqw;line-height:1.35;text-align:right}
+.precio .d b{font-size:4.6cqw}
+.cta{margin-top:auto;display:flex;flex-direction:column;gap:3cqw}
+.boton{display:flex;align-items:center;gap:3.4cqw;background:var(--oro);color:var(--verde);border-radius:3.4cqw;padding:4.4cqw 5cqw;text-decoration:none}
+.boton.sec{background:var(--verde2);color:var(--crema);border:.3cqw solid #2F5444}
+.boton .t{font-size:3.2cqw;font-family:"DM Mono",monospace;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+.boton .v{font-family:"Big Shoulders Display";font-weight:800;font-size:7.4cqw;line-height:1}
+.boton .e{font-size:7cqw}
+.web-only{width:min(100%,540px);color:var(--crema);font-size:15px;line-height:1.5;text-align:center;opacity:.85}
+.web-only a{color:var(--oro)}
+.web-top{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.web-top a{background:var(--oro);color:var(--verde);text-decoration:none;font-weight:700;padding:12px 18px;border-radius:12px;opacity:1}
+.web-top a.s{background:transparent;color:var(--crema);border:1px solid #2F5444}
+</style>
+</head>
+<body>
+
+<!-- 1. Portada -->
+<section class="slide oscuro">
+  <div class="marca"><i></i>Detrás del Mostrador</div>
+  <span class="num">1/7</span>
+  <h1>¿Sabés cuánto te queda <span class="oro">al final del día?</span></h1>
+  <p class="lead">Una app para comercios de barrio que te ordena los números desde el celular.</p>
+  <div class="chips"><span class="chip">Almacén</span><span class="chip">Kiosco</span><span class="chip">Despensa</span><span class="chip">Verdulería</span></div>
+  <div class="pie" style="margin-top:6cqw"><span>Mendoza</span><span>Deslizá →</span></div>
+</section>
+
+<!-- 2. Quiénes somos -->
+<section class="slide">
+  <div class="marca"><i></i>Detrás del Mostrador</div>
+  <span class="num">2/7</span>
+  <h2>Somos Detrás <span style="color:var(--oro)">del Mostrador</span></h2>
+  <p class="lead">Un emprendimiento de Mendoza que ayuda a los comercios de barrio a saber cuánto ganan de verdad.</p>
+  <ul class="lista">
+    <li><span class="ico">📲</span><div><b>Una app para tu negocio</b><small>Caja, fiado, stock y compras en el celular.</small></div></li>
+    <li><span class="ico">📊</span><div><b>Un reporte cada mes</b><small>Qué vendiste, cuánto ganaste y qué conviene cambiar.</small></div></li>
+    <li><span class="ico">🎬</span><div><b>Tips cortos en video</b><small>Precios, fiado, stock y mayorista, en YouTube, Instagram y TikTok.</small></div></li>
+  </ul>
+  <div class="pie"><span>Hecho en Mendoza</span><span>Seguí →</span></div>
+</section>
+
+<!-- 3. Problema -->
+<section class="slide">
+  <div class="marca"><i></i>Detrás del Mostrador</div>
+  <span class="num">3/7</span>
+  <h2>Vendés todo el día, pero…</h2>
+  <ul class="lista">
+    <li><span class="ico">📒</span><div><b>El fiado está en un cuaderno</b><small>y no sabés bien quién debe ni cuánto.</small></div></li>
+    <li><span class="ico">📈</span><div><b>El mayorista sube todo</b><small>y remarcás a ojo, sin saber si ganás.</small></div></li>
+    <li><span class="ico">📦</span><div><b>Te quedás sin mercadería</b><small>o comprás de más y se te vence.</small></div></li>
+    <li><span class="ico">💵</span><div><b>La caja no te cierra</b><small>y no sabés cuánto te quedó de verdad.</small></div></li>
+  </ul>
+  <div class="pie"><span>¿Te pasa?</span><span>Seguí →</span></div>
+</section>
+
+<!-- 3. Solución -->
+<section class="slide oscuro">
+  <div class="marca"><i></i>Detrás del Mostrador</div>
+  <span class="num">4/7</span>
+  <h2>Todo tu negocio <span class="oro">en el celu</span></h2>
+  <div class="dos">
+    <ul class="lista" style="margin-top:0;gap:3.4cqw;flex:1;padding-bottom:4cqw">
+      <li><span class="ico">✓</span><div><b>Caja</b><small>Ventas y gastos del día</small></div></li>
+      <li><span class="ico">✓</span><div><b>Fiado</b><small>Quién debe y cuánto</small></div></li>
+      <li><span class="ico">✓</span><div><b>Stock</b><small>Te avisa qué falta</small></div></li>
+      <li><span class="ico">✓</span><div><b>Compras</b><small>Proveedores y mercadería</small></div></li>
+      <li><span class="ico">✓</span><div><b>Reportes</b><small>Cuánto ganaste</small></div></li>
+    </ul>
+    <div class="tel"><img src="app.png" alt="Pantalla de inicio de la app con las ventas del día"></div>
+  </div>
+</section>
+
+<!-- 4. Lo que te ahorra -->
+<section class="slide">
+  <div class="marca"><i></i>Detrás del Mostrador</div>
+  <span class="num">5/7</span>
+  <h2>Te ahorra <span style="color:var(--oro)">tiempo</span> y plata</h2>
+  <ul class="lista">
+    <li><span class="ico">🏷️</span><div><b>¿Subió el mayorista?</b><small>Te dice a cuánto remarcar para no perder.</small></div></li>
+    <li><span class="ico">📷</span><div><b>Sacale una foto a la factura</b><small>y la carga sola, con inteligencia artificial.</small></div></li>
+    <li><span class="ico">💬</span><div><b>Pedidos por WhatsApp</b><small>Armás el pedido al proveedor y lo mandás en un toque.</small></div></li>
+    <li><span class="ico">📶</span><div><b>Anda sin internet</b><small>Se instala como una app y no se traba.</small></div></li>
+  </ul>
+  <div class="pie"><span>Fácil de usar</span><span>Seguí →</span></div>
+</section>
+
+<!-- 5. Cómo empezar -->
+<section class="slide">
+  <div class="marca"><i></i>Detrás del Mostrador</div>
+  <span class="num">6/7</span>
+  <h2>Empezar es fácil</h2>
+  <div class="pasos">
+    <div class="paso"><span class="n">1</span><div><b>Abrí el link</b>desde tu celular</div></div>
+    <div class="paso"><span class="n">2</span><div><b>Instalala</b>queda en tu pantalla como una app</div></div>
+    <div class="paso"><span class="n">3</span><div><b>Cargá tu primera venta</b>y listo: ya ves cómo va el día</div></div>
+  </div>
+  <div class="precio">
+    <div class="g">14 días<br>gratis</div>
+    <div class="d">Después, <b>$15.000 por mes</b><br>Sin contrato. Tus datos son tuyos.</div>
+  </div>
+</section>
+
+<!-- 6. Contacto -->
+<section class="slide oscuro">
+  <div class="marca"><i></i>Detrás del Mostrador</div>
+  <span class="num">7/7</span>
+  <h2>¿Lo probamos <span class="oro">en tu comercio?</span></h2>
+  <p class="lead">Te ayudamos a arrancar, sin compromiso. Escribinos y te mostramos la app con tu negocio.</p>
+  <div class="cta">
+    <a class="boton" href="https://wa.me/5492616975549?text=Hola%2C%20quiero%20probar%20la%20app%20de%20Detr%C3%A1s%20del%20Mostrador"><span class="e">💬</span><div><div class="t">WhatsApp</div><div class="v">261 697-5549</div></div></a>
+    <a class="boton sec" href="https://detrasdelmostrador.github.io/"><span class="e">🌐</span><div><div class="t">Conocenos</div><div class="v" style="font-size:6.2cqw">detrasdelmostrador.github.io</div></div></a>
+  </div>
+  <div class="pie" style="margin-top:5cqw"><span>@detrasdelmostrador_ar</span><span>Mendoza</span></div>
+</section>
+
+<div class="web-only">
+  <div class="web-top">
+    <a href="https://wa.me/5492616975549?text=Hola%2C%20quiero%20probar%20la%20app%20de%20Detr%C3%A1s%20del%20Mostrador">Escribinos por WhatsApp</a>
+    <a class="s" href="https://detrasdelmostrador.github.io/app/">Probar la app</a>
+    <a class="s" href="https://detrasdelmostrador.github.io/">Ver el sitio</a>
+  </div>
+  <p style="margin-top:14px"><a href="presentacion-detras-del-mostrador.pdf" download>Descargar en PDF</a></p>
+  <p style="margin-top:14px">Precio sujeto a cambios. Las pantallas muestran datos de ejemplo.</p>
+</div>
+</body>
+</html>
