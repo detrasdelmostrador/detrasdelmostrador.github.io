@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es-AR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aprendé a usar la app · Detrás del Mostrador</title>
+<meta name="description" content="Guía paso a paso para usar la app de caja, fiado y stock de Detrás del Mostrador. 6 módulos cortos con ejercicios.">
+<meta property="og:title" content="Aprendé a usar la app · Detrás del Mostrador">
+<meta property="og:description" content="6 módulos cortos: instalar, caja, fiado, stock, reportes y copia.">
+<meta property="og:image" content="https://detrasdelmostrador.github.io/capacitacion/img/app-inicio.png">
+<link rel="icon" href="../app/icons/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a course for a founder and for shop owners, plain and warm
+   IDEA the price chalkboard ("pizarra") every almacén hangs behind the counter
+   PICTURE a big chalkboard listing the 12 modules like prices, ticked as you finish them
+   COLOUR pizarra green ground, chalk white, price-tag yellow accent, tomato red for warnings
+   TYPE Archivo (wide, heavy) for titles + Archivo text; Caveat only for chalk handwriting
+   LAYOUT laptop: title + progress over the board, then module cards in one reading column with photo at side; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101713);--ink:light-dark(#14201a,#e9efe9);--mut:light-dark(#4d5c54,#a9b8af);--board:#1d3b2e;--chalk:#eef3ea;--tag:#ffd23f;--red:light-dark(#c8341f,#ff7a63);--line:light-dark(#dfe6e1,#2a3a32);--card:light-dark(#f4f7f3,#16211b);--ok:light-dark(#1d7a46,#5fd08f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+.top{background:var(--board);color:var(--chalk);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.2rem)}
+h1{font-stretch:112%;font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
+.lead{max-width:62ch;margin:0;color:#cfdccf}
+.head{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) auto;align-items:end;margin-bottom:22px}
+.meter{background:#ffffff14;border:1px solid #ffffff2a;border-radius:12px;padding:12px 16px;min-width:200px}
+.meter b{font-size:30px;font-stretch:112%;color:var(--tag)}
+.bar{height:8px;background:#ffffff22;border-radius:9px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--tag);width:0;transition:width .4s}
+.board{border:12px solid #8a5a32;border-radius:6px;background:radial-gradient(120% 90% at 30% 20%,#28503e,#173226);box-shadow:inset 0 0 40px #0006;padding:clamp(16px,3vw,30px);display:block;max-width:720px}
+.col h2{font:600 30px/1 Caveat,cursive;color:var(--tag);margin:0 0 8px}
+.col a{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:baseline;color:var(--chalk);text-decoration:none;padding:7px 0;border-bottom:1px dashed #ffffff30;font:600 24px/1.1 Caveat,cursive}
+.col a:hover{color:var(--tag)}
+.col a .n{opacity:.7}.col a .t{white-space:nowrap;font-size:20px;opacity:.8}
+.col a.done .t{color:var(--tag);opacity:1}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.tabs button{font:700 16px Archivo,sans-serif;padding:12px 18px;border-radius:999px;border:2px solid var(--chalk);background:transparent;color:var(--chalk);cursor:pointer;min-height:44px}
+.tabs button[aria-pressed=true]{background:var(--tag);border-color:var(--tag);color:#14201a}
+.track-intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;border-bottom:3px solid var(--ink);padding-bottom:18px;margin-bottom:8px}
+.track-intro h2{font-stretch:112%;font-weight:800;font-size:clamp(26px,3.4vw,36px);line-height:1.05;margin:0}
+.track-intro p{margin:0;color:var(--mut)}
+.mod{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:32px;padding-block:30px;border-bottom:1px solid var(--line);scroll-margin-top:12px}
+.mod.nopic{grid-template-columns:minmax(0,1fr)}
+.mod h3{font-stretch:108%;font-weight:800;font-size:clamp(24px,2.8vw,30px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+.num{display:inline-block;background:var(--tag);color:#14201a;font-weight:800;border-radius:6px;padding:2px 9px;font-size:15px;margin-bottom:10px}
+.goal{color:var(--mut);margin:0 0 14px;max-width:65ch}
+.mod ol,.mod ul{padding-left:1.3em;margin:0 0 14px;max-width:68ch}.mod li{margin-bottom:6px}
+.say{background:var(--card);border-left:5px solid var(--tag);padding:12px 16px;border-radius:0 10px 10px 0;margin:0 0 14px;max-width:68ch}
+.say b{display:block;font-size:14px;color:var(--mut);font-weight:700;margin-bottom:2px}
+.warn{border-left-color:var(--red)}
+.scroll{overflow-x:auto;margin-bottom:14px}
+table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mut)}td.p{white-space:nowrap;font-weight:700}
+.obj{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.obj div{background:var(--card);border-radius:10px;padding:12px 14px}.obj q{display:block;font-weight:700;margin-bottom:4px;quotes:"“" "”"}
+.ej{border:2px solid var(--ink);border-radius:12px;padding:14px 16px;max-width:68ch}
+.ej h4{margin:0 0 6px;font-size:17px}
+.quiz{margin-top:12px;display:grid;gap:8px}
+.quiz p{margin:0;font-weight:700}
+.quiz label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;min-height:44px}
+.quiz input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--board)}
+.quiz label.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent)}
+.quiz label.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.fb{font-size:16px;min-height:1.4em;margin:0}
+.donebtn{margin-top:12px;font:700 16px Archivo,sans-serif;padding:12px 18px;border-radius:10px;border:2px solid var(--board);background:var(--board);color:#fff;cursor:pointer;min-height:44px}
+.donebtn.is{background:transparent;color:var(--ok);border-color:var(--ok)}
+.phone{position:sticky;top:16px;align-self:start;border:9px solid #1b1f1d;border-radius:28px;overflow:hidden;background:#1b1f1d;max-height:500px}
+.phone img{display:block;width:100%;height:480px;object-fit:cover;object-position:top}
+.cap{font-size:14px;color:var(--mut);margin-top:8px}
+.foot{background:var(--board);color:var(--chalk)}.foot a{color:var(--tag)}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr);border-width:8px}.head,.track-intro{grid-template-columns:minmax(0,1fr)}.mod{grid-template-columns:minmax(0,1fr);gap:18px}.phone{position:relative;max-width:260px;top:0}.phone img{height:400px}.obj{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:7px 5px}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style></head><body>
+
+<header class="band top">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h1>Aprendé a usar la app</h1>
+    <p class="lead">La app de caja, fiado y stock de <b>Detrás del Mostrador</b>, paso a paso. Son 6 módulos cortos; cada uno termina con un ejercicio para hacer en tu negocio. <a href="../app/" style="color:var(--tag)">Abrir la app</a></p>
+   </div>
+   <div class="meter"><div>Avance</div><b id="pct">0 de 6</b><div class="bar"><i id="barI"></i></div></div>
+  </div>
+  <nav class="board" aria-label="Módulos">
+   <div class="col"><h2>Los pasos</h2><div id="listB"></div></div>
+  </nav>
+ </div>
+</header>
+
+<main class="band"><div class="wrap" id="main"></div></main>
+
+<footer class="band foot"><div class="wrap">
+ <p style="margin:0 0 6px"><b>¿Dudas?</b> Escribinos por WhatsApp al 261 697-5549 · <a href="https://wa.me/5492616975549">abrir WhatsApp</a></p>
+ <p style="margin:0 0 6px">App <a href="../app/">detrasdelmostrador.github.io/app</a> · <a href="../">Detrás del Mostrador</a> · <a href="../legal/">Términos y privacidad</a></p>
+ <p style="margin:0;color:#cfdccf;font-size:15px">Las capturas son de la app con datos de ejemplo. Tu avance queda guardado en este celular.</p>
+</div></footer>
+
+<script>
+{
+const M=[
+{k:'B',id:'b1',t:'Instalar la app',min:'3 min',img:'app-inicio.png',cap:'Pantalla de Inicio de la app.',body:`
+<p class="goal">Objetivo: que la app quede como un ícono más en tu celular.</p>
+<ol><li>Abrí Chrome en el celular y entrá a <b>detrasdelmostrador.github.io/app</b>.</li><li>Tocá <b>Instalar</b> arriba, o el menú de tres puntos → <b>Agregar a pantalla de inicio</b>.</li><li>Aparece el ícono <b>Mostrador</b>. Desde ahora se abre como cualquier app, con o sin internet.</li></ol>
+<div class="say"><b>Importante</b>Usala siempre en el mismo celular y en Chrome. Los datos quedan guardados ahí y nadie más los ve.</div>`,
+ej:'Instalala en tu celu y abrila desde el ícono Mostrador. Debería llevarte menos de 2 minutos.',
+q:{p:'¿Hace falta internet para usarla?',o:['Sí, siempre','No, anda sin internet una vez instalada','Solo para cargar ventas'],a:1,why:'Funciona sin conexión. Podés cargar ventas aunque se corte el wifi.'}},
+
+{k:'B',id:'b2',t:'El primer día',min:'3 min',img:null,body:`
+<p class="goal">Objetivo: ver la app llena antes de empezar en serio.</p>
+<ol><li>Tocá <b>Ajustes y copia</b> → <b>Cargar datos de ejemplo</b>. Mirá Inicio, Caja y Reportes llenos.</li><li>Cuando entiendas cómo se ve, <b>Borrar todo</b>.</li><li>Poné el nombre de tu comercio y las categorías de gasto que usa (mercadería, luz, alquiler).</li><li>Abrí la caja con el efectivo con el que arranca el día.</li></ol>`,
+ej:'Cargá los datos de ejemplo, recorré las pantallas y anotá qué pantalla te va a servir más.',
+q:{p:'¿Qué hacés después de mirar los datos de ejemplo?',o:['Dejarlos mezclados con los reales','Borrar todo y empezar con el nombre del comercio','Reinstalar la app'],a:1,why:'Así los reportes muestran solo plata real.'}},
+
+{k:'B',id:'b3',t:'Caja del día',min:'5 min',img:null,body:`
+<p class="goal">Objetivo: registrar todo lo que entra y sale, y cerrar sin diferencias.</p>
+<ul><li><b>+ Venta</b>: monto y medio de pago (efectivo, transferencia, Mercado Pago). Si es fiado, elegí el cliente.</li><li><b>+ Gasto</b>: monto y categoría.</li><li><b>Retiro</b>: plata que sacás para vos. No es gasto del negocio.</li><li><b>Abrir o cerrar la caja</b>: al cerrar ponés lo que contaste; la app muestra si sobra o falta.</li></ul>
+<div class="say"><b>Truco</b>Si un día no tuviste tiempo, cargá el total del día en una sola venta. Mejor eso que nada.</div>`,
+ej:'Simulá un día: abrí con $20.000, cargá 4 ventas (una fiada), 1 gasto y 1 retiro. Cerrá la caja y mirá la diferencia.',
+q:{p:'Te llevás $10.000 para el súper de su casa. ¿Cómo se carga?',o:['Como gasto','Como retiro','No se carga'],a:1,why:'El retiro no ensucia la ganancia del negocio, pero sí explica por qué falta efectivo.'}},
+
+{k:'B',id:'b4',t:'Clientes y fiado',min:'4 min',img:'app-clientes.png',cap:'Pantalla de Clientes con deudas.',body:`
+<p class="goal">Objetivo: saber quién debe, cuánto y desde cuándo, y cobrar sin vergüenza.</p>
+<ol><li><b>+ Cliente</b>: nombre, teléfono y, si quiere, un límite de fiado.</li><li>Cada venta fiada suma a su cuenta sola.</li><li>Desde la ficha del cliente, el botón de WhatsApp le manda un aviso con lo que debe.</li><li>Cuando paga, registrá el cobro y la deuda baja.</li></ol>
+<div class="say"><b>Tip</b>El mensaje lo manda la app, no vos. Es más fácil cobrar así.</div>`,
+ej:'Creá 2 clientes, fiales una venta a cada uno, mandate el aviso a tu WhatsApp y registrá un cobro parcial.',
+q:{p:'¿Cómo baja la deuda de un cliente?',o:['Borrando la venta','Registrando el cobro en su ficha','Sola a fin de mes'],a:1,why:'Nunca borres la venta: se pierde el historial.'}},
+
+{k:'B',id:'b5',t:'Stock, compras y proveedores',min:'6 min',img:null,body:`
+<p class="goal">Objetivo: saber qué hay, qué falta y a cuánto remarcar.</p>
+<ol><li><b>Stock</b> → <b>Nuevo producto</b>, o <b>Cargar lista de productos</b> para subir muchos juntos. Se puede leer el código de barras con la cámara.</li><li><b>Proveedores</b> → <b>Nuevo proveedor</b> con días de visita.</li><li><b>Compras</b> → mirá el <b>Pedido sugerido</b>: lo que se está por terminar.</li><li>Cuando llega la mercadería: <b>Recibir mercadería</b>. Suma stock y, si cambió el costo, te dice a cuánto remarcar con tu margen.</li><li><b>Pago a proveedor</b> para saber cuánto se le debe a cada uno.</li></ol>
+<div class="say"><b>Con IA (opcional)</b>Si activás la IA en Ajustes, podés sacarle foto a la factura y la app la carga sola, o preguntarle "¿qué me conviene reponer?". Pedinos ayuda para activarla.</div>`,
+ej:'Cargá 5 productos y 1 proveedor. Recibí una compra con un costo 10% más alto y fijate el precio que sugiere.',
+q:{p:'Llegó la factura del mayorista con aumento. ¿Qué pantalla usás?',o:['Caja → + Gasto','Compras → Recibir mercadería','Reportes'],a:1,why:'Ahí se actualiza el stock y el costo, y aparece el precio nuevo.'}},
+
+{k:'B',id:'b6',t:'Reportes y copia',min:'4 min',img:null,body:`
+<p class="goal">Objetivo: ver cuánto se gana y no perder nunca los datos.</p>
+<ul><li><b>Reportes</b>: elegí 7 días, 30 días, este mes o el anterior. Muestra ventas y gastos por día, cómo te pagan, en qué se va la plata y lo que más vendiste.</li><li><b>Bajar planilla</b> abre los números en Excel o Google Sheets.</li></ul>
+<div class="say warn"><b>Una vez por semana, sin falta</b><b style="display:inline;color:inherit;font-size:inherit">Ajustes y copia → Bajar copia</b> y guardar el archivo en Drive o mandarlo por WhatsApp. Para pasar los datos a otro celular: <b style="display:inline;color:inherit;font-size:inherit">Cargar copia</b>.</div>
+<p>Si tenés el abono con cuenta en la nube, los datos se guardan solos y se ven desde cualquier equipo.</p>`,
+ej:'Bajá una copia, borrá todo, y recuperá los datos con Cargar copia. Si los ves de nuevo, tu copia funciona.',
+q:{p:'¿Cada cuánto conviene bajar la copia?',o:['Una vez al año','Una vez por semana','Nunca, se guarda sola siempre'],a:1,why:'Sin la nube, el celular es el único lugar donde están los datos.'}}
+];
+let done={};try{done=JSON.parse(localStorage.getItem('ddm-cap-app')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('ddm-cap-app',JSON.stringify(done))}catch(e){}};
+let track='B';
+const intro={B:['Paso a paso','Hacelos en orden la primera semana. Si te trabás, escribinos por WhatsApp y lo vemos juntos.']};
+function list(){
+ ['B'].forEach(k=>{document.getElementById('list'+k).innerHTML=M.filter(m=>m.k===k).map((m,i)=>`<a href="#${m.id}" data-go="${m.id}" class="${done[m.id]?'done':''}"><span class="n">${i+1}.</span><span>${m.t}</span><span class="t">${done[m.id]?'✓ listo':m.min}</span></a>`).join('')});
+ const n=Object.keys(done).filter(k=>done[k]).length;
+ document.getElementById('pct').textContent=n+' de '+M.length;
+ document.getElementById('barI').style.width=(n/M.length*100)+'%';
+}
+function render(){
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===track));
+ const ms=M.filter(m=>m.k===track);
+ document.getElementById('main').innerHTML=`<div class="track-intro"><h2>${intro[track][0]}</h2><p>${intro[track][1]}</p></div>`+ms.map((m,i)=>`
+ <section class="mod ${m.img?'':'nopic'}" id="${m.id}"><div>
+  <span class="num">Paso ${i+1} · ${m.min}</span><h3>${m.t}</h3>${m.body}
+  <div class="ej"><h4>Ejercicio</h4><p style="margin:0">${m.ej}</p>
+   <div class="quiz" data-id="${m.id}"><p>${m.q.p}</p>${m.q.o.map((o,j)=>`<label><input type="radio" name="q-${m.id}" value="${j}"> <span>${o}</span></label>`).join('')}<p class="fb" aria-live="polite"></p></div>
+   <button class="donebtn ${done[m.id]?'is':''}" data-done="${m.id}">${done[m.id]?'✓ Módulo terminado':'Marcar como terminado'}</button>
+  </div></div>
+  ${m.img?`<figure style="margin:0"><div class="phone"><img src="img/${m.img}" alt="${m.cap}" loading="lazy"></div><figcaption class="cap">${m.cap}</figcaption></figure>`:''}
+ </section>`).join('');
+}
+document.addEventListener('change',e=>{
+ const q=e.target.closest('.quiz');if(!q)return;
+ const m=M.find(x=>x.id===q.dataset.id),v=+e.target.value;
+ q.querySelectorAll('label').forEach((l,j)=>{l.className=j===v?(v===m.q.a?'right':'wrong'):''});
+ q.querySelector('.fb').textContent=(v===m.q.a?'Bien. ':'Casi. ')+m.q.why;
+});
+document.addEventListener('click',e=>{
+ const d=e.target.closest('[data-done]');
+ if(d){const id=d.dataset.done;done[id]=!done[id];save();d.classList.toggle('is',!!done[id]);d.textContent=done[id]?'✓ Módulo terminado':'Marcar como terminado';list();return}
+ const t=e.target.closest('.tabs button');
+ if(t){track=t.dataset.k;try{localStorage.setItem('ddm-cap-t',track)}catch(err){}render();return}
+ const g=e.target.closest('[data-go]');
+ if(g){const m=M.find(x=>x.id===g.dataset.go);if(m.k!==track){track=m.k;render()}}
+});
+function fromHash(){const h=location.hash.slice(1);const m=M.find(x=>x.id===h);if(m&&m.k!==track){track=m.k;render()}if(m)requestAnimationFrame(()=>document.getElementById(h)?.scrollIntoView())}
+window.addEventListener('hashchange',fromHash);
+list();render();fromHash();
+}
+</script>
+</body></html>
