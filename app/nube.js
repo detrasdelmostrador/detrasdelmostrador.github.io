@@ -207,6 +207,19 @@
     catch (e) { if (btn) { btn.disabled = false; btn.textContent = 'Pagar con Mercado Pago'; } alert(msgErr(e)); }
   }
   const waAyuda = (txt) => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`;
+  const conMP = () => C.mercadoPago !== false;
+  function bloqueTransfer(monto) {
+    const msg = `Hola, soy de ${comercio.nombre}. Te mando el comprobante de la transferencia del abono${monto ? ` (${money(monto)})` : ''}.`;
+    if (!C.alias && !C.qr) return `<a class="btn ${conMP() ? '' : 'main '}big" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Quiero pagar el abono de la app por transferencia o en efectivo.`)}" target="_blank" rel="noopener">Pagar por transferencia o efectivo</a>`;
+    return `<div class="gate-transfer">
+        <span>Pagá${monto ? ` <b>${money(monto)}</b>` : ''} por transferencia</span>
+        ${C.alias ? `<div class="alias-row"><span>Alias</span><code>${esc(C.alias)}</code><button class="btn sm" type="button" data-nube="copiar-alias">Copiar</button></div>` : ''}
+        ${C.titular ? `<small>A nombre de ${esc(C.titular)}${C.banco ? ` · ${esc(C.banco)}` : ''}</small>` : ''}
+        ${C.qr ? `<span class="qr-cap">o escaneá este QR con la app de tu banco o billetera</span><img class="qr-cobro" src="${esc(C.qr)}" alt="QR para pagar el abono">` : ''}
+      </div>
+      <a class="btn ${conMP() ? '' : 'main '}big" href="${waAyuda(msg)}" target="_blank" rel="noopener">Mandar el comprobante por WhatsApp</a>
+      <a class="link" href="/pagar/?c=${encodeURIComponent(comercio.nombre || '')}&m=${monto || ''}" target="_blank" rel="noopener">Abrir los datos de pago para compartir</a>`;
+  }
 
   function pantallaBloqueo() {
     const p = abono(comercio);
@@ -217,12 +230,13 @@
       <p class="gate-sub">${esc(comercio.nombre)} · venció el ${fecha(fin)}. Tus datos están guardados y no se pierde nada: apenas pagues, la app vuelve a abrir.</p>
       ${conPrecio
         ? `<div class="gate-plan"><span>${esc(p.nombre || 'Tu abono')}</span><b>${money(p.precio)}<small>/mes</small></b></div>
-      <button class="btn main big" type="button" id="bPagar">Pagar con Mercado Pago</button>
-      <a class="btn big" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Quiero pagar el abono de la app en efectivo o por transferencia.`)}" target="_blank" rel="noopener">Pagar en efectivo o transferencia</a>`
+      ${conMP() ? '<button class="btn main big" type="button" id="bPagar">Pagar con Mercado Pago</button>' : ''}
+      ${bloqueTransfer(p.precio)}
+      <p class="gate-sub">Apenas confirmamos el pago, la app vuelve a abrir.</p>`
         : `<div class="gate-plan"><span>Elegí tu servicio</span><p>El abono depende de lo que necesites: solo la app, precios al día, redes o un combo. Escribinos y lo armamos juntos.</p></div>
       <a class="btn main big" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Terminó mi prueba de la app y quiero elegir un servicio.`)}" target="_blank" rel="noopener">Elegir mi servicio por WhatsApp</a>`}
       <div class="gate-foot"><button class="link" type="button" id="bCopia">Bajar una copia de mis datos</button><button class="link" type="button" id="bSalir">Salir</button></div>`);
-    if (conPrecio) $('#bPagar').onclick = (e) => irAPagar(e.currentTarget);
+    if (conPrecio && conMP()) $('#bPagar').onclick = (e) => irAPagar(e.currentTarget);
     $('#bCopia').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem(KEY) || '{}'], { type: 'application/json' })); a.download = 'copia-mostrador.json'; a.click(); };
     $('#bSalir').onclick = salir;
   }
@@ -241,7 +255,7 @@
     if (est === 'prueba' || est === 'gracia' || (est === 'activo' && d <= 5 && !comercio.mp_preapproval)) {
       const txt = est === 'prueba' ? `Prueba gratis: te ${d === 1 ? 'queda 1 día' : `quedan ${d} días`}.` : est === 'gracia' ? 'Tu abono venció. Pagalo para no perder el acceso.' : `Tu abono vence en ${d} días.`;
       banner.className = 'nube-banner' + (est === 'gracia' || d <= 3 ? ' urge' : '');
-      banner.innerHTML = `<span>${txt}</span>${tieneAbono(comercio) ? '<button class="btn sm main" type="button" data-nube="pagar">Activar abono</button>' : `<a class="btn sm main" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Estoy probando la app y quiero elegir un servicio.`)}" target="_blank" rel="noopener">Elegir servicio</a>`}`;
+      banner.innerHTML = `<span>${txt}</span>${tieneAbono(comercio) ? `<button class="btn sm main" type="button" data-nube="${conMP() ? 'pagar' : 'cuenta'}">Activar abono</button>` : `<a class="btn sm main" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Estoy probando la app y quiero elegir un servicio.`)}" target="_blank" rel="noopener">Elegir servicio</a>`}`;
       banner.hidden = false;
     } else banner.hidden = true;
     pintarCuenta();
@@ -262,11 +276,12 @@
       <dl class="cuenta-dl">
         <dt>Servicio</dt><dd>${p.precio > 0 ? `${esc(p.nombre || 'Abono mensual')} · ${money(p.precio)}/mes` : 'A definir: escribinos y lo elegimos juntos'}</dd>
         <dt>Estado</dt><dd><span class="pill ${est}">${etiqueta}</span>${hasta ? ` hasta el ${fecha(hasta)}` : ''}</dd>
-        <dt>Pago</dt><dd>${comercio.mp_preapproval ? 'Débito automático con Mercado Pago' : 'Sin débito automático'}</dd>
+        <dt>Pago</dt><dd>${comercio.mp_preapproval ? 'Débito automático con Mercado Pago' : conMP() ? 'Sin débito automático' : 'Por transferencia, mes a mes'}</dd>
       </dl>
+      ${!conMP() && tieneAbono(comercio) ? bloqueTransfer(p.precio) : ''}
       <p class="nube-estado" id="nubeEstado"></p>
       <div class="row-btns">
-        ${(comercio.mp_preapproval && est === 'activo') || !tieneAbono(comercio) ? '' : '<button class="btn main" type="button" data-nube="pagar">Pagar con Mercado Pago</button>'}
+        ${(comercio.mp_preapproval && est === 'activo') || !tieneAbono(comercio) || !conMP() ? '' : '<button class="btn main" type="button" data-nube="pagar">Pagar con Mercado Pago</button>'}
         <button class="btn" type="button" data-nube="subir">Guardar copia ahora</button>
       </div>
       <p class="cuenta-ayuda">¿Dudas o querés pagar en efectivo? <a href="${waAyuda(`Hola, soy de ${comercio.nombre}. Tengo una consulta sobre la app.`)}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</p>
@@ -296,6 +311,7 @@
     const a = t.dataset.nube;
     if (a === 'cuenta') { const aj = $('#dlgAjustes'); if (aj && aj.open) aj.close(); pintarCuenta(); dlg.showModal(); }
     if (a === 'pagar') irAPagar(t);
+    if (a === 'copiar-alias') { try { await navigator.clipboard.writeText(C.alias); t.textContent = '¡Copiado!'; } catch { prompt('Copiá el alias:', C.alias); } }
     if (a === 'subir') { t.disabled = true; await subir(); t.disabled = false; }
     if (a === 'salir') salir();
   });
