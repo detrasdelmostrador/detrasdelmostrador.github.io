@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pagar el abono · Detrás del Mostrador</title>
+<meta name="description" content="Cómo pagar el abono de Detrás del Mostrador por transferencia.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/app/icons/favicon-32.png">
+<style>
+:root { --bg:#12281f; --card:#fffaf0; --ink:#17261f; --muted:#5d6b63; --line:#e2d8bf; --gold:#e8a317; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size:17px; line-height:1.45; min-height:100vh; display:grid; place-items:start center; padding:24px 16px 48px; }
+.card { background:var(--card); border-radius:14px; padding:24px 20px; width:min(440px, 100%); display:grid; gap:14px; }
+.brand { display:flex; align-items:center; gap:12px; font-weight:900; text-transform:uppercase; line-height:1; letter-spacing:.01em; }
+.brand img { width:48px; height:48px; border-radius:10px; }
+h1 { margin:4px 0 0; font-size:28px; line-height:1.1; }
+.sub { margin:0; color:var(--muted); }
+.box { border:2px solid var(--ink); border-radius:10px; padding:14px 16px; display:grid; gap:8px; }
+.lbl { font-size:13px; color:var(--muted); }
+.row { display:grid; grid-template-columns:1fr; gap:8px; }
+code { font: 700 19px ui-monospace, "SFMono-Regular", Menlo, monospace; background:rgba(0,0,0,.06); padding:10px 12px; border-radius:6px; overflow-wrap:anywhere; text-align:center; letter-spacing:.02em; }
+button, .btn { font: 600 16px system-ui, sans-serif; border:2px solid var(--ink); background:transparent; color:var(--ink); border-radius:8px; padding:10px 14px; cursor:pointer; text-decoration:none; text-align:center; }
+.btn.main { background:var(--gold); border-color:var(--gold); padding:14px; }
+.qr { display:grid; justify-items:center; gap:6px; }
+.qr-wrap { position:relative; background:#fff; padding:10px; border-radius:10px; }
+.qr-wrap img.logo { position:absolute; left:50%; top:50%; width:22%; transform:translate(-50%,-50%); border-radius:8px; border:4px solid #fff; }
+.foot { font-size:14px; color:var(--muted); }
+.foot a { color:var(--ink); }
+@media print { body { background:#fff; } .noprint { display:none; } }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><img src="/app/icons/icon-192.png" alt=""><span>Detrás del<br>Mostrador</span></div>
+  <h1>Pagá tu abono</h1>
+  <p class="sub">Transferí desde cualquier banco o billetera virtual y mandanos el comprobante. Apenas lo confirmamos, la app queda activa.</p>
+  <div class="box" id="datos">
+    <span class="lbl">Alias</span>
+    <div class="row"><code id="alias">…</code><button type="button" id="copiar">Copiar</button></div>
+    <span class="lbl" id="titular"></span>
+  </div>
+  <a class="btn main" id="wa" target="_blank" rel="noopener">Mandar el comprobante por WhatsApp</a>
+  <div class="qr">
+    <div class="qr-wrap"><div id="qr"></div><img class="logo" src="/app/icons/icon-192.png" alt=""></div>
+    <span class="lbl">Escaneá para abrir esta página desde otro celular</span>
+  </div>
+  <p class="foot noprint">¿Dudas? <a id="wa2" target="_blank" rel="noopener">Escribinos por WhatsApp</a>. <a href="/legal/">Términos</a>.</p>
+</main>
+<script src="/app/nube-config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+(() => {
+  const C = window.DDM_NUBE || {};
+  const q = new URLSearchParams(location.search);
+  const comercio = (q.get('c') || '').slice(0, 60);
+  const monto = Number(q.get('m')) || 0;
+  const $ = (s) => document.querySelector(s);
+  $('#alias').textContent = C.alias || 'Pedinos el alias por WhatsApp';
+  if (!C.alias) $('#copiar').hidden = true;
+  $('#titular').textContent = [C.titular && `A nombre de ${C.titular}`, C.banco].filter(Boolean).join(' · ');
+  if (monto) $('.sub').textContent = `Transferí $ ${monto.toLocaleString('es-AR')} desde cualquier banco o billetera virtual y mandanos el comprobante. Apenas lo confirmamos, la app queda activa.`;
+  const wa = (t) => `https://wa.me/${C.whatsapp || '5492616975549'}?text=${encodeURIComponent(t)}`;
+  $('#wa').href = wa(`Hola${comercio ? `, soy de ${comercio}` : ''}. Te mando el comprobante de la transferencia del abono.`);
+  $('#wa2').href = wa('Hola, tengo una consulta sobre el pago del abono.');
+  $('#copiar').onclick = async (e) => { try { await navigator.clipboard.writeText(C.alias); e.target.textContent = '¡Copiado!'; } catch { prompt('Copiá el alias:', C.alias); } };
+  try { new QRCode($('#qr'), { text: location.origin + '/pagar/', width: 200, height: 200, correctLevel: QRCode.CorrectLevel.H }); } catch { $('.qr').hidden = true; }
+})();
+</script>
+</body>
+</html>

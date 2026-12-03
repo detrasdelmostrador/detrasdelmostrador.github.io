@@ -26,4 +26,11 @@ window.DDM_NUBE = {
   diasPrueba: 14,
   diasGracia: 3,           // días que sigue andando después de vencer, por si el pago tarda
   whatsapp: '5492616975549',
+  // Cobro del abono. Mientras mercadoPago sea false, la app muestra el alias para transferir
+  // y el comercio manda el comprobante por WhatsApp; el pago se marca a mano en Mi Panel.
+  mercadoPago: false,
+  alias: 'MELENA.GEN.DESTILAN',               // alias bancario para transferir, ej. 'detras.mostrador'
+  titular: 'Cristian Nuñez',             // a nombre de quién está la cuenta, para que el comercio lo confirme
+  banco: 'Banco Supervielle',
+  qr: '',                  // imagen del QR de cobro del banco o MODO, ej. 'icons/qr-cobro.png'
 };
