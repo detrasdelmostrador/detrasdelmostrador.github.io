@@ -1,0 +1,326 @@
+/* Detrás del Mostrador · cuenta en la nube, prueba gratis y abono.
+   No toca app.js: escucha cuando la app guarda en localStorage y sube una copia. */
+(() => {
+  'use strict';
+  const { modo, api, estadoDe, diasHasta, config: C } = window.DDMApi || {};
+  if (!api) return; // modo local: la app sigue como siempre
+
+  const KEY = 'ddm-gestion-v1';
+  const KC = 'ddm-nube-comercio';
+  const KS = 'ddm-nube-subido';
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const nf = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
+  const money = (n) => '$ ' + nf.format(Math.round(n || 0));
+  const fecha = (iso) => new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
+  const leerLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
+  const cache = { get: () => { try { return JSON.parse(localStorage.getItem(KC)); } catch { return null; } }, set: (c) => { try { localStorage.setItem(KC, JSON.stringify(c)); } catch {} } };
+  const plan = (c) => (C.planes && C.planes[c?.plan || 'barrio']) || { nombre: 'Barrio', precio: 0 };
+
+  let comercio = null;
+  let email = '';
+
+  // ---------- Indicadores que ve el panel del dueño ----------
+  function kpis(S) {
+    if (!S) return {};
+    const movs = S.movs || [];
+    const ahora = new Date();
+    const iniMes = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
+    const iniAnt = new Date(ahora.getFullYear(), ahora.getMonth() - 1, 1);
+    const mismoDiaAnt = new Date(ahora.getFullYear(), ahora.getMonth() - 1, ahora.getDate(), 23, 59);
+    const hoy = ahora.toDateString();
+    let vMes = 0, nMes = 0, gMes = 0, vAnt = 0, vHoy = 0, cmvMes = 0, conCosto = 0, ult = 0;
+    const porMedio = {}, porCat = {}, porDia = {};
+    for (const m of movs) {
+      const f = new Date(m.fecha); const t = +f; if (t > ult) ult = t;
+      const monto = Number(m.monto) || 0;
+      if (m.tipo === 'venta') {
+        if (f >= iniMes) {
+          vMes += monto; nMes++; porMedio[m.medio] = (porMedio[m.medio] || 0) + monto;
+          const k = f.getDate(); porDia[k] = (porDia[k] || 0) + monto;
+          if (Array.isArray(m.items) && m.items.length) {
+            conCosto += monto;
+            for (const it of m.items) cmvMes += (Number(it.costo) || 0) * (Number(it.cant) || 0);
+          }
+        } else if (f >= iniAnt && f <= mismoDiaAnt) vAnt += monto;
+        if (f.toDateString() === hoy) vHoy += monto;
+      }
+      if (m.tipo === 'gasto' && f >= iniMes) { gMes += monto; porCat[m.categoria || 'Otros'] = (porCat[m.categoria || 'Otros'] || 0) + monto; }
+    }
+    // Fiado pendiente
+    let fiado = 0, deudores = 0;
+    for (const c of S.clientes || []) {
+      let s = 0;
+      for (const m of movs) if (m.clienteId === c.id) s += m.tipo === 'venta' && m.medio === 'fiado' ? m.monto : m.tipo === 'cobro' ? -m.monto : 0;
+      if (s > 0) { fiado += s; deudores++; }
+    }
+    // Stock (si la app tiene productos)
+    let stockValor = 0, bajoMinimo = 0, margenLista = null;
+    const prods = S.productos || [];
+    if (prods.length) {
+      const cant = {};
+      for (const x of S.stock || []) cant[x.productoId] = (cant[x.productoId] || 0) + (Number(x.cant) || 0);
+      for (const m of movs) if (m.tipo === 'venta' && Array.isArray(m.items)) for (const it of m.items) cant[it.productoId] = (cant[it.productoId] || 0) - (Number(it.cant) || 0);
+      let sumP = 0, sumC = 0;
+      for (const p of prods) {
+        const q = cant[p.id] || 0;
+        stockValor += Math.max(0, q) * (Number(p.costo) || 0);
+        if (Number(p.minimo) > 0 && q < Number(p.minimo)) bajoMinimo++;
+        if (p.precio > 0 && p.costo > 0) { sumP += Number(p.precio); sumC += Number(p.costo); }
+      }
+      if (sumP) margenLista = (sumP - sumC) / sumP;
+    }
+    const margenVentas = conCosto ? (conCosto - cmvMes) / conCosto : margenLista;
+    return {
+      nombre: S.cfg?.nombre || '', ventasHoy: vHoy, ventasMes: vMes, ventasMesAnt: vAnt, cantVentasMes: nMes,
+      ticket: nMes ? vMes / nMes : 0, gastosMes: gMes, resultadoMes: vMes - gMes, margen: margenVentas,
+      fiado, deudores, clientes: (S.clientes || []).length, productos: prods.length, stockValor, bajoMinimo,
+      porMedio, porCat, porDia, ultimoMov: ult ? new Date(ult).toISOString() : null, movs: movs.length,
+      calculado: new Date().toISOString(),
+    };
+  }
+
+  // ---------- Subir copia ----------
+  let timer = null, subiendo = false;
+  function programarSubida(ms = 4000) { clearTimeout(timer); timer = setTimeout(subir, ms); }
+  async function subir() {
+    if (!comercio || subiendo || !navigator.onLine) return;
+    const S = leerLocal(); if (!S) return;
+    subiendo = true;
+    try {
+      await api.subir(comercio.id, S, kpis(S));
+      localStorage.setItem(KS, new Date().toISOString());
+      pintarEstadoNube();
+    } catch (e) { /* se reintenta en el próximo guardado o al volver internet */ }
+    subiendo = false;
+  }
+  // Detecta cada vez que la app guarda (sin tocar app.js)
+  const setItem = Storage.prototype.setItem;
+  Storage.prototype.setItem = function (k, v) { setItem.call(this, k, v); if (this === localStorage && k === KEY) programarSubida(); };
+  window.addEventListener('online', () => programarSubida(500));
+
+  function reemplazarLocal(estado) {
+    if (window.DDM && typeof window.DDM.reemplazar === 'function') return window.DDM.reemplazar(estado);
+    setItem.call(localStorage, KEY, JSON.stringify(estado));
+    window.dispatchEvent(new StorageEvent('storage', { key: KEY }));
+  }
+
+  // ---------- Pantallas ----------
+  const gate = document.createElement('div');
+  gate.className = 'gate'; gate.id = 'gate'; gate.hidden = true;
+  document.body.appendChild(gate);
+  const banner = document.createElement('div');
+  banner.className = 'nube-banner'; banner.hidden = true;
+  const main = $('#main') || document.body; main.prepend(banner);
+
+  const marca = `<div class="gate-brand"><img src="icons/icon-192.png" alt="" width="56" height="56"><span>Detrás del<br>Mostrador</span></div>`;
+  function mostrar(html) { gate.innerHTML = `<div class="gate-card">${marca}${html}</div>`; gate.hidden = false; document.documentElement.classList.add('gated'); }
+  function ocultar() { gate.hidden = true; document.documentElement.classList.remove('gated'); }
+  const msgErr = (e) => { const t = String(e && e.message || e); return /fetch|network|conexi/i.test(t) ? 'No hay internet. Probá de nuevo en un rato.' : t; };
+
+  function pantallaEmail(err = '') {
+    const p = plan({ plan: 'barrio' });
+    mostrar(`
+      <h1>Tu negocio, ordenado</h1>
+      <p class="gate-sub">Entrá con tu email. Te mandamos un código de 6 números, sin contraseñas.</p>
+      <form id="fEmail" class="gate-form">
+        <label>Tu email<input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="nombre@gmail.com" value="${esc(email)}"></label>
+        <p class="gate-err" role="alert">${esc(err)}</p>
+        <button class="btn main big" type="submit">Mandame el código</button>
+      </form>
+      <ul class="gate-pts">
+        <li><b>${C.diasPrueba || 14} días gratis</b>, sin tarjeta.</li>
+        <li>Después, plan ${esc(p.nombre)} a <b>${money(p.precio)} por mes</b> con Mercado Pago.</li>
+        <li>Tus datos quedan guardados en la nube aunque pierdas el celular.</li>
+      </ul>
+      ${modo === 'demo' ? '<p class="gate-demo">Modo prueba: no se manda ningún email. Poné cualquier código de 6 números.</p>' : ''}`);
+    $('#fEmail').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      email = e.target.email.value.trim().toLowerCase();
+      const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Enviando…';
+      try { await api.enviarCodigo(email); pantallaCodigo(); }
+      catch (er) { pantallaEmail(msgErr(er)); }
+    });
+  }
+
+  function pantallaCodigo(err = '') {
+    mostrar(`
+      <h1>Revisá tu email</h1>
+      <p class="gate-sub">Te mandamos un código a <b>${esc(email)}</b>. Si no lo ves, mirá en Spam o Promociones.</p>
+      <form id="fCod" class="gate-form">
+        <label>Código de 6 números<input name="cod" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" class="code-in" placeholder="••••••"></label>
+        <p class="gate-err" role="alert">${esc(err)}</p>
+        <button class="btn main big" type="submit">Entrar</button>
+        <button class="link" type="button" id="otroMail">Usar otro email</button>
+      </form>`);
+    $('#otroMail').onclick = () => pantallaEmail();
+    $('#fCod').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Entrando…';
+      try { await api.verificar(email, e.target.cod.value.trim()); await arrancar(); }
+      catch (er) { pantallaCodigo(/token|otp|expired|invalid/i.test(er.message) ? 'El código no es correcto o ya venció. Pedí uno nuevo.' : msgErr(er)); }
+    });
+  }
+
+  function pantallaAlta(err = '') {
+    const S = leerLocal();
+    mostrar(`
+      <h1>Contanos de tu negocio</h1>
+      <p class="gate-sub">Arrancás con <b>${C.diasPrueba || 14} días gratis</b>. No te pedimos tarjeta.</p>
+      <form id="fAlta" class="gate-form">
+        <label>Nombre del negocio<input name="nombre" required maxlength="60" value="${esc(S?.cfg?.nombre || '')}" placeholder="Almacén La Esquina"></label>
+        <label>Rubro<select name="rubro">
+          ${['Almacén', 'Kiosco', 'Verdulería', 'Carnicería', 'Panadería', 'Ferretería', 'Librería', 'Dietética', 'Otro'].map((r) => `<option>${r}</option>`).join('')}
+        </select></label>
+        <label>Barrio y departamento<input name="barrio" maxlength="60" placeholder="Ej. Barrio Bombal, Godoy Cruz"></label>
+        <label>WhatsApp<input name="telefono" inputmode="tel" maxlength="30" placeholder="261 15..."></label>
+        <label class="chk"><input type="checkbox" name="acepta" checked> Acepto que Detrás del Mostrador vea mis números para ayudarme a mejorar el negocio. Nunca los compartimos.</label>
+        <p class="gate-err" role="alert">${esc(err)}</p>
+        <button class="btn main big" type="submit">Empezar la prueba gratis</button>
+      </form>`);
+    $('#fAlta').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = e.target; const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Creando…';
+      try {
+        comercio = await api.crearComercio({ nombre: f.nombre.value.trim(), rubro: f.rubro.value, barrio: f.barrio.value.trim(), telefono: f.telefono.value.trim(), acepta: f.acepta.checked });
+        cache.set(comercio);
+        const S = leerLocal();
+        if (S && !S.cfg?.nombre) { S.cfg = Object.assign({}, S.cfg, { nombre: comercio.nombre }); reemplazarLocal(S); }
+        await sincronizarAlEntrar(); aplicarEstado();
+      } catch (er) { pantallaAlta(msgErr(er)); }
+    });
+  }
+
+  async function irAPagar(btn) {
+    if (btn) { btn.disabled = true; btn.textContent = 'Abriendo Mercado Pago…'; }
+    try { location.href = await api.linkPago(comercio.id); }
+    catch (e) { if (btn) { btn.disabled = false; btn.textContent = 'Pagar con Mercado Pago'; } alert(msgErr(e)); }
+  }
+  const waAyuda = (txt) => `https://wa.me/${C.whatsapp}?text=${encodeURIComponent(txt)}`;
+
+  function pantallaBloqueo() {
+    const p = plan(comercio);
+    const fin = comercio.pago_hasta || comercio.prueba_hasta;
+    mostrar(`
+      <h1>${comercio.pago_hasta ? 'Se venció tu abono' : 'Terminó tu prueba gratis'}</h1>
+      <p class="gate-sub">${esc(comercio.nombre)} · venció el ${fecha(fin)}. Tus datos están guardados y no se pierde nada: apenas pagues, la app vuelve a abrir.</p>
+      <div class="gate-plan"><span>Plan ${esc(p.nombre)}</span><b>${money(p.precio)}<small>/mes</small></b><p>${esc(p.detalle || '')}</p></div>
+      <button class="btn main big" type="button" id="bPagar">Pagar con Mercado Pago</button>
+      <a class="btn big" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Quiero pagar el abono de la app en efectivo o por transferencia.`)}" target="_blank" rel="noopener">Pagar en efectivo o transferencia</a>
+      <div class="gate-foot"><button class="link" type="button" id="bCopia">Bajar una copia de mis datos</button><button class="link" type="button" id="bSalir">Salir</button></div>`);
+    $('#bPagar').onclick = (e) => irAPagar(e.currentTarget);
+    $('#bCopia').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem(KEY) || '{}'], { type: 'application/json' })); a.download = 'copia-mostrador.json'; a.click(); };
+    $('#bSalir').onclick = salir;
+  }
+
+  function pintarEstadoNube() {
+    const el = $('#nubeEstado'); if (!el) return;
+    const t = localStorage.getItem(KS);
+    el.textContent = t ? `Copia en la nube: ${new Date(t).toLocaleString('es-AR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : 'Todavía sin copia en la nube';
+  }
+
+  function aplicarEstado() {
+    const est = estadoDe(comercio);
+    if (est === 'vencido') return pantallaBloqueo();
+    ocultar();
+    const d = diasHasta(est === 'prueba' ? comercio.prueba_hasta : comercio.pago_hasta || comercio.prueba_hasta);
+    if (est === 'prueba' || est === 'gracia' || (est === 'activo' && d <= 5 && !comercio.mp_preapproval)) {
+      const txt = est === 'prueba' ? `Prueba gratis: te ${d === 1 ? 'queda 1 día' : `quedan ${d} días`}.` : est === 'gracia' ? 'Tu abono venció. Pagalo para no perder el acceso.' : `Tu abono vence en ${d} días.`;
+      banner.className = 'nube-banner' + (est === 'gracia' || d <= 3 ? ' urge' : '');
+      banner.innerHTML = `<span>${txt}</span><button class="btn sm main" type="button" data-nube="pagar">Activar abono</button>`;
+      banner.hidden = false;
+    } else banner.hidden = true;
+    pintarCuenta();
+  }
+
+  // ---------- "Mi cuenta" (se agrega a Ajustes y al menú) ----------
+  const dlg = document.createElement('dialog');
+  dlg.id = 'dlgCuenta';
+  document.body.appendChild(dlg);
+  function pintarCuenta() {
+    if (!comercio) return;
+    const est = estadoDe(comercio), p = plan(comercio);
+    const etiqueta = { prueba: 'Prueba gratis', activo: 'Al día', gracia: 'Vencido (días de gracia)', vencido: 'Vencido' }[est];
+    const hasta = est === 'prueba' ? comercio.prueba_hasta : comercio.pago_hasta;
+    dlg.innerHTML = `<form method="dialog">
+      <h2>Mi cuenta</h2>
+      <div class="cuenta-top"><b>${esc(comercio.nombre)}</b><span>${esc(email || comercio.email || '')}</span></div>
+      <dl class="cuenta-dl">
+        <dt>Plan</dt><dd>${esc(p.nombre)} · ${money(p.precio)}/mes</dd>
+        <dt>Estado</dt><dd><span class="pill ${est}">${etiqueta}</span>${hasta ? ` hasta el ${fecha(hasta)}` : ''}</dd>
+        <dt>Pago</dt><dd>${comercio.mp_preapproval ? 'Débito automático con Mercado Pago' : 'Sin débito automático'}</dd>
+      </dl>
+      <p class="nube-estado" id="nubeEstado"></p>
+      <div class="row-btns">
+        ${comercio.mp_preapproval && est === 'activo' ? '' : '<button class="btn main" type="button" data-nube="pagar">Pagar con Mercado Pago</button>'}
+        <button class="btn" type="button" data-nube="subir">Guardar copia ahora</button>
+      </div>
+      <p class="cuenta-ayuda">¿Dudas o querés pagar en efectivo? <a href="${waAyuda(`Hola, soy de ${comercio.nombre}. Tengo una consulta sobre la app.`)}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</p>
+      <div class="factions"><button class="btn danger" type="button" data-nube="salir">Salir de la cuenta</button><span></span><span></span><button class="btn" type="submit">Cerrar</button></div>
+    </form>`;
+    pintarEstadoNube();
+    if (!$('#btnCuenta')) {
+      const aj = $('#dlgAjustes form') || $('#dlgAjustes');
+      if (aj) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn wide-btn'; b.id = 'btnCuenta'; b.dataset.nube = 'cuenta'; b.textContent = '👤 Mi cuenta y abono';
+        const ref = aj.querySelector('.note-box'); ref ? ref.before(b) : aj.append(b);
+      }
+      const foot = $('.side-foot');
+      if (foot) { const l = document.createElement('button'); l.type = 'button'; l.className = 'link hide-m'; l.dataset.nube = 'cuenta'; l.textContent = 'Mi cuenta'; foot.prepend(l); }
+    }
+  }
+  async function salir() {
+    if (!confirm('¿Salir de la cuenta en este celular? Tus datos quedan guardados en la nube.')) return;
+    await subir().catch(() => {});
+    await api.salir().catch(() => {});
+    try { localStorage.removeItem(KC); localStorage.removeItem(KS); localStorage.removeItem(KEY); } catch {}
+    location.reload();
+  }
+  document.addEventListener('click', async (e) => {
+    const t = e.target.closest('[data-nube]'); if (!t) return;
+    const a = t.dataset.nube;
+    if (a === 'cuenta') { const aj = $('#dlgAjustes'); if (aj && aj.open) aj.close(); pintarCuenta(); dlg.showModal(); }
+    if (a === 'pagar') irAPagar(t);
+    if (a === 'subir') { t.disabled = true; await subir(); t.disabled = false; }
+    if (a === 'salir') salir();
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+  // ---------- Arranque ----------
+  async function sincronizarAlEntrar() {
+    const remoto = await api.bajar(comercio.id).catch(() => null);
+    const local = leerLocal();
+    const localVacio = !local || !(local.movs && local.movs.length);
+    const remotoTiene = remoto && remoto.estado && remoto.estado.movs && remoto.estado.movs.length;
+    if (remotoTiene && localVacio) { reemplazarLocal(remoto.estado); localStorage.setItem(KS, remoto.actualizado); }
+    else if (remotoTiene && !localStorage.getItem(KS) && remoto.actualizado) {
+      // Primera vez en este celular, y hay datos en los dos lados
+      if (confirm(`Encontramos una copia en la nube (${remoto.estado.movs.length} movimientos). ¿La traemos a este celular? Si cancelás, se usa lo que hay acá.`)) {
+        reemplazarLocal(remoto.estado); localStorage.setItem(KS, remoto.actualizado);
+      } else programarSubida(500);
+    } else programarSubida(500);
+  }
+
+  async function arrancar() {
+    // Mientras no sabemos, usamos lo último guardado (sirve sin internet)
+    const c0 = cache.get();
+    if (c0) { comercio = c0; aplicarEstado(); }
+    let ses;
+    try { ses = await api.sesion(); } catch { return c0 ? null : mostrar('<h1>Sin conexión</h1><p class="gate-sub">Para entrar por primera vez necesitás internet. Después la app anda sin señal.</p><button class="btn main big" onclick="location.reload()">Reintentar</button>'); }
+    if (!ses) { comercio = null; return pantallaEmail(); }
+    email = ses.email;
+    try { comercio = await api.miComercio(); } catch { if (c0) return; }
+    if (!comercio) return pantallaAlta();
+    cache.set(comercio);
+    aplicarEstado();
+    if (!c0 || c0.id !== comercio.id) await sincronizarAlEntrar(); else programarSubida(1500);
+  }
+
+  // Volviendo de Mercado Pago: refrescar el estado un par de veces
+  if (/preapproval_id|status=/.test(location.search)) {
+    setTimeout(() => arrancar(), 4000); setTimeout(() => arrancar(), 12000);
+  }
+  window.DDMNube = { kpis, subir, estado: () => comercio && estadoDe(comercio) };
+  arrancar();
+})();
