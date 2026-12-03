@@ -1,6 +1,6 @@
 /* Mi Panel · guarda el panel en el celular para que abra sin internet.
    Las fichas y las fotos NO pasan por acá: quedan en el teléfono (IndexedDB). */
-const VERSION = 'panel-v5';
+const VERSION = 'panel-v6';
 const SHELL = [
   './', './index.html', './panel.css?v=2', './panel.js?v=2', './calle.js?v=4', './manifest.webmanifest',
   '../app/app.css', '../app/nube.css', '../app/nube-config.js', '../app/nube-api.js',

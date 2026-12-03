@@ -46,6 +46,10 @@
         const s = await cliente();
         return ok(await s.rpc('crear_comercio', { p_nombre: d.nombre, p_rubro: d.rubro, p_barrio: d.barrio, p_telefono: d.telefono, p_acepta: d.acepta }));
       },
+      async aceptarTerminos(version, dispositivo) {
+        const s = await cliente();
+        return ok(await s.rpc('aceptar_terminos', { p_version: version, p_dispositivo: dispositivo }));
+      },
       async subir(cid, estado, kpis) {
         const s = await cliente();
         ok(await s.from('datos').upsert({ comercio_id: cid, estado, kpis, actualizado: new Date().toISOString() }));
@@ -67,6 +71,8 @@
         const porId = Object.fromEntries(ds.map((d) => [d.comercio_id, d]));
         return cs.map((c) => ({ ...c, kpis: porId[c.id]?.kpis || {}, actualizado: porId[c.id]?.actualizado || null, pagos: ps.filter((p) => p.comercio_id === c.id) }));
       },
+      async solicitudes() { const s = await cliente(); return ok(await s.from('solicitudes').select('*').neq('estado', 'resuelta').order('creado', { ascending: false })); },
+      async marcarSolicitud(id, estado) { const s = await cliente(); ok(await s.rpc('marcar_solicitud', { p_id: id, p_estado: estado })); },
       async registrarPago(id, meses, monto, medio) { const s = await cliente(); return ok(await s.rpc('registrar_pago', { p_comercio: id, p_meses: meses, p_monto: monto, p_medio: medio })); },
       async extenderPrueba(id, dias) { const s = await cliente(); return ok(await s.rpc('extender_prueba', { p_comercio: id, p_dias: dias })); },
       async setAbono(id, servicio, precio, plan) { const s = await cliente(); return ok(await s.rpc('set_abono', { p_comercio: id, p_servicio: servicio, p_precio: precio, p_plan: plan })); },
@@ -89,13 +95,16 @@
       async miComercio() { const s = ses(); return s ? leer().comercios.find((c) => c.owner === s.id) || null : null; },
       async crearComercio(d) {
         await espera(); const db = leer(); const s = ses();
-        const c = { id: 'c-' + Date.now().toString(36), servicio: '', precio: 0, owner: s.id, email: s.email, nombre: d.nombre, rubro: d.rubro, barrio: d.barrio, telefono: d.telefono, acepta_ver: d.acepta, plan: 'barrio', prueba_hasta: new Date(Date.now() + (C.diasPrueba || 14) * DIA).toISOString(), pago_hasta: null, creado: new Date().toISOString() };
+        const c = { id: 'c-' + Date.now().toString(36), servicio: '', precio: 0, owner: s.id, email: s.email, nombre: d.nombre, rubro: d.rubro, barrio: d.barrio, telefono: d.telefono, acepta_ver: d.acepta, plan: 'barrio', terminos_version: null, prueba_hasta: new Date(Date.now() + (C.diasPrueba || 14) * DIA).toISOString(), pago_hasta: null, creado: new Date().toISOString() };
         db.comercios.push(c); guardar(db); return c;
       },
+      async aceptarTerminos(version) { const db = leer(); const s = ses(); const c = db.comercios.find((x) => x.owner === s?.id); if (!c) return null; Object.assign(c, { terminos_version: version, terminos_fecha: new Date().toISOString() }); guardar(db); return c; },
       async subir(cid, estado, kpis) { const db = leer(); db.datos[cid] = { estado, kpis, actualizado: new Date().toISOString() }; guardar(db); },
       async bajar(cid) { return leer().datos[cid] || null; },
       async linkPago() { await espera(); const s = ses(); const c = leer().comercios.find((x) => x.owner === s?.id); if (!c || !(c.precio > 0)) throw new Error('Todavía no tenés un servicio elegido. Escribinos por WhatsApp y lo armamos.'); return 'https://www.mercadopago.com.ar/'; },
       async esAdmin() { return true; },
+      async solicitudes() { return (leer().solicitudes || []).filter((x) => x.estado !== 'resuelta'); },
+      async marcarSolicitud(id, estado) { const db = leer(); const x = (db.solicitudes || []).find((y) => y.id === id); if (x) x.estado = estado; guardar(db); },
       async listar() { const db = leer(); return db.comercios.map((c) => ({ ...c, kpis: db.datos[c.id]?.kpis || {}, actualizado: db.datos[c.id]?.actualizado || null, pagos: db.pagos.filter((p) => p.comercio_id === c.id) })); },
       async registrarPago(id, meses, monto, medio) {
         const db = leer(); const c = db.comercios.find((x) => x.id === id);

@@ -14,7 +14,7 @@
   const SERV = C.servicios || [];
   const ETQ = { prueba: 'Prueba', activo: 'Al día', gracia: 'Gracia', vencido: 'Vencido' };
   const main = $('#pMain');
-  let lista = [], filtro = 'todos';
+  let lista = [], filtro = 'todos', solicitudes = [];
 
   function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2600); }
 
@@ -52,6 +52,7 @@
 
   async function cargar() {
     try { lista = await api.listar(); } catch (e) { main.innerHTML = `<p class="gate-err">${esc(e.message)}</p>`; return; }
+    solicitudes = api.solicitudes ? await api.solicitudes().catch(() => []) : [];
     lista.forEach((c) => { c.est = estadoDe(c); const k = c.kpis || {}; c.var = k.ventasMesAnt ? k.ventasMes / k.ventasMesAnt - 1 : null; });
     pintar();
   }
@@ -68,7 +69,14 @@
     const cobradoMes = lista.flatMap((c) => c.pagos || []).filter((p) => new Date(p.creado).getMonth() === new Date().getMonth()).reduce((s, p) => s + Number(p.monto || 0), 0);
 
     const alertas = [];
+    // Botón de baja / arrepentimiento: hay que confirmar con el código dentro de las 24 h (Disp. 954/2025)
+    for (const x of solicitudes) {
+      const hs = Math.round((Date.now() - Date.parse(x.creado)) / 36e5);
+      const txt = `Hola! Soy Cristian de Detrás del Mostrador. Recibimos tu pedido de ${x.tipo === 'baja' ? 'baja del abono' : 'arrepentimiento'}. Tu código es ${x.codigo}. ${x.tipo === 'baja' ? 'Queda hecha la baja: el mes pagado sigue andando hasta que termina.' : 'Te devolvemos lo pagado por el mismo medio en estos días.'} ¡Gracias por haber probado!`;
+      alertas.unshift({ i: x.tipo === 'baja' ? '🚪' : '↩️', c: { nombre: `${x.nombre || x.email} · ${x.codigo}` }, t: `Pidió ${x.tipo === 'baja' ? 'la baja' : 'arrepentirse'} hace ${hs} h${hs >= 20 ? ' · ¡confirmá ya!' : ''}`, sol: x, wa: txt, link: x.telefono ? wa(x.telefono, txt) : `mailto:${x.email}?subject=${encodeURIComponent('Tu pedido ' + x.codigo)}&body=${encodeURIComponent(txt)}` });
+    }
     for (const c of lista) {
+      if (c.est !== 'vencido' && Object.prototype.hasOwnProperty.call(c, 'terminos_version') && !c.terminos_version) alertas.push({ i: '✍️', c, t: 'Todavía no aceptó el contrato (se le pide al entrar)' });
       const k = c.kpis || {};
       if (c.est === 'prueba' && diasHasta(c.prueba_hasta) <= 3) alertas.push({ i: '⏳', c, t: `La prueba termina en ${diasHasta(c.prueba_hasta)} días`, wa: `Hola! Soy Cristian de Detrás del Mostrador. Te escribo porque en ${diasHasta(c.prueba_hasta)} días termina la prueba gratis de la app en ${c.nombre}. ¿Cómo te fue? ${precio(c) ? `Si querés seguir, tu abono es de ${money(precio(c))} por mes.` : '¿Te parece si vemos qué servicio te conviene?'}` });
       if (c.est === 'vencido' || c.est === 'gracia') alertas.push({ i: '⚠️', c, t: 'Abono vencido', wa: `Hola! Soy Cristian de Detrás del Mostrador. El abono de la app de ${c.nombre} está vencido. ¿Te ayudo a renovarlo? Podés pagar por Mercado Pago, transferencia o en efectivo.` });
@@ -100,7 +108,7 @@
           <p class="leyenda"><u></u> promedio de la red · el % compara con los mismos días del mes pasado</p>
         </div>
         <div class="card"><h2 class="ctitle">Para hacer hoy</h2>
-          <ul class="alertas">${alertas.slice(0, 8).map((a) => `<li><i>${a.i}</i><div><b>${esc(a.c.nombre)}</b>${esc(a.t)}</div>${a.abono ? `<a href="#" data-abono="${a.c.id}">Elegir</a>` : a.wa && a.c.telefono ? `<a href="${wa(a.c.telefono, a.wa)}" target="_blank" rel="noopener">Avisar</a>` : `<a href="#" data-ver="${a.c.id}">Ver</a>`}</li>`).join('') || '<li><i>✅</i><div>Todo en orden.</div></li>'}</ul>
+          <ul class="alertas">${alertas.slice(0, 8).map((a) => `<li><i>${a.i}</i><div><b>${esc(a.c.nombre)}</b>${esc(a.t)}</div>${a.sol ? `<a href="${esc(a.link)}" target="_blank" rel="noopener">Confirmar</a><a href="#" data-sol="${a.sol.id}">Hecho</a>` : a.abono ? `<a href="#" data-abono="${a.c.id}">Elegir</a>` : a.wa && a.c.telefono ? `<a href="${wa(a.c.telefono, a.wa)}" target="_blank" rel="noopener">Avisar</a>` : `<a href="#" data-ver="${a.c.id}">Ver</a>`}</li>`).join('') || '<li><i>✅</i><div>Todo en orden.</div></li>'}</ul>
         </div>
       </div>
       <div class="card">
@@ -178,6 +186,7 @@
     const p = t.closest('[data-pago]');
     if (p) { pagoId = p.dataset.pago; const c = lista.find((x) => x.id === pagoId); $('#pagoDe').textContent = c.nombre; $('#formPago').monto.value = precio(c); if ($('#dlgCom').open) $('#dlgCom').close(); $('#dlgPago').showModal(); return; }
     const ab = t.closest('[data-abono]'); if (ab) { e.preventDefault(); abrirAbono(ab.dataset.abono); return; }
+    const so = t.closest('[data-sol]'); if (so) { e.preventDefault(); so.textContent = '…'; await api.marcarSolicitud(Number(so.dataset.sol) || so.dataset.sol, 'resuelta').catch(() => {}); cargar(); return; }
     const pr = t.closest('[data-prueba]'); if (pr) { await api.extenderPrueba(pr.dataset.prueba, 7); $('#dlgCom').close(); toast('Le diste 7 días más de prueba.'); cargar(); return; }
     const f = t.closest('[data-f]'); if (f) { filtro = f.dataset.f; pintar(); return; }
     if (t.closest('[data-close]')) t.closest('dialog').close();

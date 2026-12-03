@@ -23,6 +23,7 @@ window.DDM_NUBE = {
     { nombre: 'Precios por factura', precio: 15000,  detalle: 'Por factura, sin abono.' },
     { nombre: 'Trabajos sueltos',    precio: 15000,  detalle: 'Desde: carteles, armado de perfil, una promo puntual.' },
   ],
+  terminosVersion: '2026-12-03',   // versión vigente del contrato (/legal/). Si cambia, la app pide aceptar de nuevo.
   diasPrueba: 14,
   diasGracia: 3,           // días que sigue andando después de vencer, por si el pago tarda
   whatsapp: '5492616975549',

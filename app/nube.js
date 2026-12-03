@@ -185,14 +185,18 @@
         <label>Barrio y departamento<input name="barrio" maxlength="60" placeholder="Ej. Barrio Bombal, Godoy Cruz"></label>
         <label>WhatsApp<input name="telefono" inputmode="tel" maxlength="30" placeholder="261 15..."></label>
         <label class="chk"><input type="checkbox" name="acepta" checked> Acepto que Detrás del Mostrador vea mis números para ayudarme a mejorar el negocio. Nunca los compartimos.</label>
+        <label class="chk"><input type="checkbox" name="terminos" required> <span>Leí y acepto el <a href="/legal/#contrato" target="_blank" rel="noopener">contrato de suscripción</a>, las <a href="/legal/#bases" target="_blank" rel="noopener">bases de la prueba gratis</a> y la <a href="/legal/#privacidad" target="_blank" rel="noopener">política de privacidad</a>.</span></label>
         <p class="gate-err" role="alert">${esc(err)}</p>
         <button class="btn main big" type="submit">Empezar la prueba gratis</button>
+        <p class="gate-legal">Al tocar el botón firmás el contrato de forma electrónica con tu email. Podés arrepentirte dentro de los 10 días y dar de baja cuando quieras.</p>
       </form>`);
     $('#fAlta').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = e.target; const b = f.querySelector('button[type=submit]'); b.disabled = true; b.textContent = 'Creando…';
       try {
+        if (!f.terminos.checked) throw new Error('Para seguir, marcá que aceptás el contrato.');
         comercio = await api.crearComercio({ nombre: f.nombre.value.trim(), rubro: f.rubro.value, barrio: f.barrio.value.trim(), telefono: f.telefono.value.trim(), acepta: f.acepta.checked });
+        comercio = await registrarAceptacion(comercio);
         cache.set(comercio);
         const S = leerLocal();
         if (S && !S.cfg?.nombre) { S.cfg = Object.assign({}, S.cfg, { nombre: comercio.nombre }); reemplazarLocal(S); }
@@ -200,6 +204,40 @@
       } catch (er) { pantallaAlta(msgErr(er)); }
     });
   }
+
+  // ---------- Contrato: aceptación (firma electrónica) ----------
+  const VER = C.terminosVersion || '2026-12-03';
+  async function registrarAceptacion(c) {
+    try { return (await api.aceptarTerminos(VER, navigator.userAgent)) || c; }
+    catch (er) { console.warn('Aceptación sin registrar en la nube todavía', er); return c; }
+  }
+  // Si la base ya guarda la versión (campo presente) y no es la vigente, se pide aceptar la nueva.
+  const faltaAceptar = (c) => c && Object.prototype.hasOwnProperty.call(c, 'terminos_version') && c.terminos_version !== VER;
+  function pantallaTerminos(err = '') {
+    const nuevo = !comercio.terminos_version;
+    mostrar(`
+      <h1>${nuevo ? 'Nuestro contrato, en palabras simples' : 'Actualizamos el contrato'}</h1>
+      <p class="gate-sub">${nuevo ? 'Para seguir usando la app con la nube, necesitamos que aceptes el contrato de suscripción.' : 'Publicamos una versión nueva. Si no estás de acuerdo, podés dar de baja sin costo.'}</p>
+      <ul class="gate-list">
+        <li>Abono mensual por adelantado, sin permanencia ni multa.</li>
+        <li>Te avisamos cambios de precio con 30 días.</li>
+        <li>Tus datos son tuyos: no los vendemos y no se borran si te atrasás.</li>
+        <li>10 días para arrepentirte y baja cuando quieras.</li>
+      </ul>
+      <form id="fTer" class="gate-form">
+        <label class="chk"><input type="checkbox" name="ok" required> <span>Leí y acepto el <a href="/legal/" target="_blank" rel="noopener">contrato, las bases y la privacidad</a> (versión ${esc(VER)}).</span></label>
+        <p class="gate-err" role="alert">${esc(err)}</p>
+        <button class="btn main big" type="submit">Acepto y sigo</button>
+        <a class="link" href="/baja/?tipo=baja" target="_blank" rel="noopener">No acepto: quiero dar de baja</a>
+      </form>`);
+    $('#fTer').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Guardando…';
+      try { const c = await api.aceptarTerminos(VER, navigator.userAgent); if (c) comercio = c; else comercio.terminos_version = VER; cache.set(comercio); aplicarEstado(); }
+      catch (er) { pantallaTerminos(msgErr(er)); }
+    });
+  }
+  const linksLegales = () => `<p class="cuenta-legal"><a href="/legal/" target="_blank" rel="noopener">Contrato y privacidad</a> · <a href="/baja/?tipo=arrepentimiento" target="_blank" rel="noopener">Botón de arrepentimiento</a> · <a href="/baja/?tipo=baja" target="_blank" rel="noopener">Botón de baja</a></p>`;
 
   async function irAPagar(btn) {
     if (btn) { btn.disabled = true; btn.textContent = 'Abriendo Mercado Pago…'; }
@@ -235,7 +273,8 @@
       <p class="gate-sub">Apenas confirmamos el pago, la app vuelve a abrir.</p>`
         : `<div class="gate-plan"><span>Elegí tu servicio</span><p>El abono depende de lo que necesites: solo la app, precios al día, redes o un combo. Escribinos y lo armamos juntos.</p></div>
       <a class="btn main big" href="${waAyuda(`Hola, soy de ${comercio.nombre}. Terminó mi prueba de la app y quiero elegir un servicio.`)}" target="_blank" rel="noopener">Elegir mi servicio por WhatsApp</a>`}
-      <div class="gate-foot"><button class="link" type="button" id="bCopia">Bajar una copia de mis datos</button><button class="link" type="button" id="bSalir">Salir</button></div>`);
+      <div class="gate-foot"><button class="link" type="button" id="bCopia">Bajar una copia de mis datos</button><button class="link" type="button" id="bSalir">Salir</button></div>
+      ${linksLegales()}`);
     if (conPrecio && conMP()) $('#bPagar').onclick = (e) => irAPagar(e.currentTarget);
     $('#bCopia').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem(KEY) || '{}'], { type: 'application/json' })); a.download = 'copia-mostrador.json'; a.click(); };
     $('#bSalir').onclick = salir;
@@ -250,6 +289,7 @@
   function aplicarEstado() {
     const est = estadoDe(comercio);
     if (est === 'vencido') return pantallaBloqueo();
+    if (faltaAceptar(comercio)) return pantallaTerminos();
     ocultar();
     const d = diasHasta(est === 'prueba' ? comercio.prueba_hasta : comercio.pago_hasta || comercio.prueba_hasta);
     if (est === 'prueba' || est === 'gracia' || (est === 'activo' && d <= 5 && !comercio.mp_preapproval)) {
@@ -284,6 +324,7 @@
         ${(comercio.mp_preapproval && est === 'activo') || !tieneAbono(comercio) || !conMP() ? '' : '<button class="btn main" type="button" data-nube="pagar">Pagar con Mercado Pago</button>'}
         <button class="btn" type="button" data-nube="subir">Guardar copia ahora</button>
       </div>
+      ${linksLegales()}
       <p class="cuenta-ayuda">¿Dudas o querés pagar en efectivo? <a href="${waAyuda(`Hola, soy de ${comercio.nombre}. Tengo una consulta sobre la app.`)}" target="_blank" rel="noopener">Escribinos por WhatsApp</a>.</p>
       <div class="factions"><button class="btn danger" type="button" data-nube="salir">Salir de la cuenta</button><span></span><span></span><button class="btn" type="submit">Cerrar</button></div>
     </form>`;

@@ -3,71 +3,169 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Términos y privacidad · Detrás del Mostrador</title>
-<meta name="description" content="Términos del servicio y política de privacidad de Detrás del Mostrador.">
+<title>Contrato, bases y privacidad · Detrás del Mostrador</title>
+<meta name="description" content="Contrato de suscripción, bases y condiciones de la prueba gratis, política de privacidad y cómo dar de baja el servicio de Detrás del Mostrador.">
+<link rel="icon" href="/app/icons/favicon-32.png">
 <style>
-:root { --bg:#12281f; --text:#efe8d4; --muted:#a9b9ae; --gold:#e8a317; --line:#2f5646; color-scheme: dark; }
+:root { --bg:#12281f; --text:#efe8d4; --muted:#a9b9ae; --gold:#e8a317; --line:#2f5646; --card:#183427; color-scheme: dark; }
 * { box-sizing: border-box; }
 body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size:17px; line-height:1.6; }
-.wrap { width:min(760px, 100% - 32px); margin-inline:auto; padding:28px 0 56px; }
+.wrap { width:min(780px, 100% - 32px); margin-inline:auto; padding:24px 0 56px; }
 a { color:var(--gold); }
-h1 { font-size:30px; line-height:1.15; margin:8px 0 6px; }
+header.top { display:flex; align-items:center; gap:12px; margin-bottom:8px; }
+header.top img { width:52px; height:52px; border-radius:12px; }
+header.top b { font-size:18px; display:block; }
+header.top span { color:var(--muted); font-size:14px; }
+h1 { font-size:30px; line-height:1.15; margin:14px 0 6px; }
 h2 { font-size:21px; margin:36px 0 8px; padding-top:16px; border-top:1px solid var(--line); }
 h3 { font-size:17px; margin:20px 0 4px; }
 .muted { color:var(--muted); font-size:15px; }
-nav { display:flex; gap:16px; flex-wrap:wrap; font-size:15px; }
-ul { padding-left:22px; }
+nav.idx { display:flex; gap:8px 16px; flex-wrap:wrap; font-size:15px; margin:12px 0; }
+ul, ol { padding-left:22px; }
+.botones { display:flex; gap:10px; flex-wrap:wrap; margin:18px 0; }
+.botones a { display:inline-block; padding:12px 18px; border-radius:10px; background:var(--gold); color:#12281f; font-weight:700; text-decoration:none; }
+.botones a.sec { background:transparent; color:var(--gold); border:2px solid var(--gold); }
+.caja { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin:14px 0; }
+.ver { font-family: ui-monospace, monospace; font-size:14px; color:var(--muted); }
+@media print { :root { --bg:#fff; --text:#111; --muted:#444; --gold:#7a5200; --line:#ccc; --card:#f6f6f6; } .botones, nav.idx { display:none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
-<nav><a href="/">← Volver al inicio</a><a href="#terminos">Términos</a><a href="#privacidad">Privacidad</a></nav>
-<h1>Términos y privacidad</h1>
-<p class="muted">Última actualización: 3 de diciembre de 2026. Detrás del Mostrador, Mendoza, Argentina.</p>
-<p>Lo escribimos en palabras simples. Si algo no se entiende, escribinos por <a href="https://wa.me/5492616975549">WhatsApp 261 697-5549</a>.</p>
+<header class="top"><img src="/app/icons/icon-192.png" alt="Logo de Detrás del Mostrador"><div><b>Detrás del Mostrador</b><span>Mendoza, Argentina</span></div></header>
+<p><a href="/">← Volver al inicio</a></p>
 
-<h2 id="terminos">Términos del servicio</h2>
-<h3>Qué ofrecemos</h3>
-<p>Una app de gestión para comercios (caja, fiado, stock, compras, proveedores y reportes) y servicios que se pueden sumar: precios al día, compras inteligentes y redes sociales. Cada comercio elige qué servicios quiere.</p>
-<h3>Prueba gratis y abono</h3>
-<ul>
-<li>Los primeros 14 días son gratis y sin contrato.</li>
-<li>Después se paga un abono mensual, por adelantado, según los servicios elegidos. El precio se acuerda antes de empezar.</li>
-<li>El cobro se hace por Mercado Pago, transferencia o efectivo. Con Mercado Pago, el débito es automático cada mes.</li>
-<li>Si cambiamos un precio, avisamos con 30 días de anticipación.</li>
-</ul>
-<h3>Cómo dar de baja</h3>
-<p>Se puede dar de baja en cualquier momento, sin multa, desde Mercado Pago o avisándonos por WhatsApp. El mes ya pagado sigue funcionando hasta que termina. No se devuelven meses ya usados.</p>
-<h3>Si no se paga</h3>
-<p>Si un pago no entra, hay unos días de gracia. Después, la cuenta en la nube queda en pausa hasta que se regularice. Los datos no se borran por eso.</p>
-<h3>Lo que hace el comercio</h3>
-<ul>
-<li>Cargar datos reales y cuidar su clave.</li>
-<li>Revisar los precios y números antes de usarlos. La app ayuda a calcular, pero las decisiones del negocio las toma el dueño.</li>
-<li>No usar la app para nada ilegal.</li>
-</ul>
-<h3>Responsabilidad</h3>
-<p>Hacemos lo posible para que todo funcione bien y sin cortes, pero no podemos garantizarlo siempre. No respondemos por pérdidas que vengan de datos mal cargados o de usar los números sin revisarlos. Recomendamos guardar una copia de los datos desde la app una vez por semana.</p>
+<h1>Contrato, bases y privacidad</h1>
+<p class="ver" id="version">Versión 2026-12-03 · vigente desde el 3 de diciembre de 2026</p>
+<p>Lo escribimos en palabras simples. Si algo no se entiende, escribinos por <a href="https://wa.me/5492616975549">WhatsApp 261 697-5549</a> o a <a href="mailto:detrasdelmostrador.ar@gmail.com">detrasdelmostrador.ar@gmail.com</a>.</p>
 
-<h2 id="privacidad">Política de privacidad</h2>
-<h3>Qué datos guardamos</h3>
+<div class="botones">
+  <a href="/baja/?tipo=arrepentimiento">Botón de arrepentimiento</a>
+  <a href="/baja/?tipo=baja" class="sec">Botón de baja</a>
+</div>
+
+<nav class="idx">
+  <a href="#contrato">1. Contrato de suscripción</a>
+  <a href="#bases">2. Bases de la prueba gratis</a>
+  <a href="#privacidad">3. Privacidad</a>
+  <a href="#baja">4. Arrepentimiento y baja</a>
+  <a href="#firma">5. Cómo se acepta</a>
+</nav>
+
+<!-- ===================================================== -->
+<h2 id="contrato">1. Contrato de suscripción</h2>
+<p class="muted">Es un contrato de adhesión hecho a distancia (artículos 984 a 989 y 1105 a 1116 del Código Civil y Comercial). Si una cláusula es dudosa, se interpreta a favor del comercio que se suscribe.</p>
+
+<h3>1.1 Quiénes somos</h3>
+<p><b>El proveedor:</b> Detrás del Mostrador, emprendimiento de Cristian Nuñez, con domicilio en la provincia de Mendoza, Argentina. Contacto: WhatsApp 261 697-5549 y detrasdelmostrador.ar@gmail.com. El número de CUIT se informa en cada comprobante y a quien lo pida.</p>
+<p><b>El cliente:</b> el comercio o la persona que crea su cuenta en la app y acepta este contrato (en adelante, “el comercio”).</p>
+
+<h3>1.2 Qué contratás</h3>
 <ul>
-<li><strong>Del comercio:</strong> nombre, dueño, dirección, WhatsApp, mail y el servicio contratado.</li>
-<li><strong>De la app:</strong> ventas, productos, stock, compras, proveedores y clientes de fiado que carga el comercio.</li>
-<li><strong>Del pago:</strong> el estado de la suscripción. Los datos de la tarjeta los maneja Mercado Pago; nosotros no los vemos.</li>
+<li><b>La app de gestión</b> (caja, fiado, stock, compras, proveedores, pedidos y reportes), con copia de los datos en la nube.</li>
+<li><b>Los servicios que elijas</b> del catálogo: por ejemplo Plan Emprende, Plan Barrio, Módulo Turista, Precios al Día, Compras inteligentes o Redes. Cada servicio tiene su precio mensual publicado en la app y en la web.</li>
+<li>El servicio y el precio de tu abono quedan a la vista en la app, en <b>Mi cuenta</b>. Ese es el detalle que forma parte de este contrato.</li>
 </ul>
-<h3>Dónde quedan</h3>
+
+<h3>1.3 Precio y pago</h3>
+<ul>
+<li>El abono es <b>mensual y por adelantado</b>. Se paga por transferencia al alias que muestra la app, en efectivo, o con débito automático de Mercado Pago cuando esté habilitado.</li>
+<li>Los precios están en pesos argentinos. Si un servicio se factura con impuestos, se informa antes del pago.</li>
+<li>Si cambiamos un precio, te avisamos por la app o por WhatsApp <b>con 30 días de anticipación</b>. Si no estás de acuerdo, podés dar de baja sin costo antes de que rija el nuevo precio.</li>
+<li>El precio de lanzamiento se mantiene mientras sigas suscripto sin cortes.</li>
+</ul>
+
+<h3>1.4 Duración</h3>
+<p>El contrato dura mes a mes y se renueva solo con cada pago. <b>No hay permanencia mínima ni multa por baja.</b></p>
+
+<h3>1.5 Si no se paga</h3>
+<p>Si un pago no llega, la app sigue andando 3 días de gracia. Después, la cuenta en la nube queda en pausa hasta que se regularice. <b>Tus datos no se borran</b> por falta de pago y siempre podés bajar una copia desde la app.</p>
+
+<h3>1.6 Lo que nos comprometemos a hacer</h3>
+<ul>
+<li>Mantener la app funcionando y hacer copias de los datos en la nube.</li>
+<li>Responder consultas y reclamos por WhatsApp o email de lunes a viernes, de 9 a 17, como mínimo 8 horas por día hábil.</li>
+<li>Avisar con tiempo cualquier cambio importante del servicio o de este contrato.</li>
+<li>Cuidar tus datos como dice la sección de privacidad.</li>
+</ul>
+
+<h3>1.7 Lo que hace el comercio</h3>
+<ul>
+<li>Cargar datos reales y cuidar el acceso a su email (es la llave de la cuenta).</li>
+<li>Revisar precios y números antes de usarlos: la app ayuda a calcular, pero las decisiones del negocio las toma el dueño.</li>
+<li>No usar la app para nada ilegal, ni para vender productos prohibidos, ni para cargar datos de terceros sin permiso.</li>
+</ul>
+
+<h3>1.8 Responsabilidad</h3>
+<p>Hacemos lo posible para que todo funcione bien y sin cortes, pero puede haber interrupciones por mantenimiento, por fallas de internet o de los proveedores de la nube. No respondemos por pérdidas que vengan de datos mal cargados o de usar los números sin revisarlos. Nada de lo que dice este contrato limita los derechos que te da la Ley 24.240 de Defensa del Consumidor cuando te corresponda esa protección.</p>
+
+<h3>1.9 Propiedad</h3>
+<p>Los datos que cargás son tuyos. La app, su diseño, su marca y su logo son de Detrás del Mostrador. El material que hagamos para tus redes queda para que lo uses en tu negocio.</p>
+
+<h3>1.10 Cambios a este contrato</h3>
+<p>Si cambiamos este texto, publicamos la nueva versión con su fecha en esta misma página, te avisamos y te pedimos que la aceptes en la app. Si no la aceptás, podés dar de baja sin costo. Las versiones anteriores quedan guardadas en <a href="/legal/versiones/">/legal/versiones/</a>.</p>
+
+<h3>1.11 Ley y tribunales</h3>
+<p>Rige la ley argentina. Para cualquier conflicto, primero buscamos arreglarlo hablando. Si no se puede, son competentes los tribunales ordinarios de la Primera Circunscripción Judicial de Mendoza. Si sos consumidor, también podés reclamar en tu domicilio, ante la <b>Dirección de Defensa del Consumidor de Mendoza</b> (Ley provincial 5547) o en la Ventanilla Federal de Defensa del Consumidor (argentina.gob.ar/defensadelconsumidor).</p>
+
+<!-- ===================================================== -->
+<h2 id="bases">2. Bases y condiciones de la prueba gratis y del precio de lanzamiento</h2>
+<ol>
+<li><b>Organiza:</b> Detrás del Mostrador, Mendoza.</li>
+<li><b>Vigencia:</b> desde el 3 de diciembre de 2026 hasta que se avise su fin en esta página, con 15 días de anticipación.</li>
+<li><b>Quiénes pueden:</b> comercios y emprendedores de la República Argentina, mayores de 18 años, que creen su cuenta por primera vez. Una prueba por comercio y por email.</li>
+<li><b>Qué incluye:</b> 14 días corridos de uso completo de la app, sin tarjeta y sin compromiso. El plazo empieza el día del alta.</li>
+<li><b>Al terminar:</b> la prueba <b>no se convierte sola en pago</b>. Si querés seguir, elegís tu servicio y pagás el primer mes. Si no, la app queda en pausa y tus datos se guardan.</li>
+<li><b>Precio de lanzamiento:</b> los precios marcados “de lanzamiento” se mantienen para quien se suscriba durante la vigencia, mientras no corte su abono.</li>
+<li><b>Podemos extender</b> la prueba a un comercio (por ejemplo, para terminar la carga de datos). Nunca la acortamos una vez empezada.</li>
+<li>Participar implica aceptar estas bases. No hay sorteo ni azar: no hace falta autorización de Lotería.</li>
+</ol>
+
+<!-- ===================================================== -->
+<h2 id="privacidad">3. Política de privacidad</h2>
+<h3>3.1 Qué datos guardamos</h3>
+<ul>
+<li><b>Del comercio:</b> nombre, rubro, barrio, WhatsApp, email y el servicio contratado.</li>
+<li><b>De la app:</b> ventas, productos, stock, compras, proveedores, pedidos y clientes de fiado que carga el comercio.</li>
+<li><b>Del pago:</b> fecha, monto y medio de cada pago. Los datos de tarjetas los maneja Mercado Pago; nosotros no los vemos.</li>
+<li><b>De la aceptación:</b> fecha y hora, email, versión del contrato aceptada y el tipo de dispositivo, como prueba de que aceptaste.</li>
+</ul>
+<h3>3.2 Dónde quedan</h3>
 <ul>
 <li>Sin cuenta en la nube, todo queda solo en el celular o la compu del comercio.</li>
-<li>Con cuenta en la nube, se guarda una copia en un servidor seguro (Supabase), protegida con clave.</li>
-<li>Si el comercio activa la IA con su propia clave, los textos o fotos de facturas que elija se mandan a ese servicio de IA solo para leerlos.</li>
+<li>Con cuenta, se guarda una copia en servidores seguros de Supabase (región San Pablo, Brasil), protegida con clave y con reglas que impiden que un comercio vea los datos de otro.</li>
+<li>Si el comercio activa la IA con su propia clave, los textos o fotos de facturas que elija se mandan a ese servicio solo para leerlos.</li>
 </ul>
-<h3>Para qué los usamos</h3>
-<p>Para que la app funcione, para cobrar el abono y para armar los reportes del comercio. No vendemos ni regalamos datos a nadie. Solo publicamos resultados de un comercio (por ejemplo, un antes y después) si el dueño nos da permiso por escrito.</p>
-<h3>Tus derechos</h3>
-<p>Podés pedirnos ver, corregir o borrar tus datos cuando quieras, escribiendo por WhatsApp. Respondemos dentro de los plazos que fija la Ley 25.326 de Protección de Datos Personales. Si no quedás conforme, podés reclamar ante la Agencia de Acceso a la Información Pública.</p>
-<h3>Contacto</h3>
-<p>Detrás del Mostrador · Mendoza, Argentina · <a href="https://wa.me/5492616975549">WhatsApp 261 697-5549</a></p>
+<h3>3.3 Para qué los usamos</h3>
+<p>Para que la app funcione, para cobrar el abono, para armar los reportes del comercio y, si lo autorizás con la casilla del alta, para mirar tus números y ayudarte a mejorar. <b>No vendemos ni regalamos datos a nadie.</b> Solo publicamos resultados de un comercio (por ejemplo, un antes y después) si el dueño nos da permiso por escrito.</p>
+<h3>3.4 Los clientes de tu fiado</h3>
+<p>Si cargás nombres o teléfonos de tus clientes, vos sos el responsable de esos datos y nosotros solo los guardamos por cuenta tuya, sin usarlos para nada más.</p>
+<h3>3.5 Tus derechos</h3>
+<p>Podés pedirnos <b>ver, corregir o borrar</b> tus datos cuando quieras, por WhatsApp o email. El acceso es gratis y lo respondemos dentro de los 10 días corridos; las correcciones y bajas, dentro de los 5 días hábiles (Ley 25.326, artículos 14 y 16). La <b>Agencia de Acceso a la Información Pública</b>, órgano de control de la Ley 25.326, atiende las denuncias y reclamos por incumplimiento de las normas de protección de datos personales.</p>
+<h3>3.6 Cuánto tiempo</h3>
+<p>Mientras tengas cuenta. Si das de baja, guardamos tus datos 90 días por si volvés y después los borramos, salvo los registros de pagos y aceptaciones que la ley nos pide conservar.</p>
+
+<!-- ===================================================== -->
+<h2 id="baja">4. Botón de arrepentimiento y botón de baja</h2>
+<div class="caja">
+<p><b>Arrepentimiento:</b> tenés <b>10 días corridos</b> desde que contratás o pagás para arrepentirte, sin dar motivos y sin costo (Ley 24.240, artículo 34, y Código Civil y Comercial, artículo 1110). Te devolvemos lo pagado por el mismo medio.</p>
+<p><b>Baja:</b> podés dar de baja el abono <b>cuando quieras</b>, por el mismo medio por el que te suscribiste o con el botón de baja, sin trámites extra (Ley 24.240, artículo 10 ter). El mes ya pagado sigue andando hasta que termina.</p>
+<p>Dentro de las <b>24 horas</b> te mandamos por el mismo medio el <b>código de tu pedido</b> (Disposición SSDCyLC 954/2025). Para evitar bajas hechas por otra persona, podemos pedirte que confirmes desde el email o el WhatsApp registrados.</p>
+</div>
+<div class="botones">
+  <a href="/baja/?tipo=arrepentimiento">Botón de arrepentimiento</a>
+  <a href="/baja/?tipo=baja" class="sec">Botón de baja</a>
+</div>
+
+<!-- ===================================================== -->
+<h2 id="firma">5. Cómo se acepta este contrato</h2>
+<ul>
+<li><b>En la app:</b> al crear tu cuenta marcás la casilla “Leí y acepto el contrato de suscripción, las bases y la política de privacidad”. Antes entraste con un código que mandamos a tu email, así que esa aceptación queda ligada a tu email. Guardamos fecha, hora, versión y dispositivo. Es una <b>firma electrónica</b> válida (Ley 25.506 y Código Civil y Comercial, artículos 286 a 288 y 1106).</li>
+<li><b>En persona:</b> podés firmar la <a href="/legal/solicitud-de-alta.html">solicitud de alta</a> en papel, o responder “Acepto” por WhatsApp al mensaje con el enlace a este contrato.</li>
+<li>Te mandamos una copia de este contrato por email o WhatsApp, y siempre lo tenés en esta página. Podés imprimirlo o guardarlo en PDF.</li>
+</ul>
+
+<p class="muted" style="margin-top:36px">Detrás del Mostrador · Mendoza, Argentina · <a href="https://wa.me/5492616975549">WhatsApp 261 697-5549</a> · detrasdelmostrador.ar@gmail.com</p>
 </div>
 </body>
 </html>
