@@ -118,12 +118,21 @@
   const marca = `<div class="gate-brand"><img src="icons/icon-192.png" alt="" width="56" height="56"><span>Detrás del<br>Mostrador</span></div>`;
   function mostrar(html) { gate.innerHTML = `<div class="gate-card">${marca}${html}</div>`; gate.hidden = false; document.documentElement.classList.add('gated'); }
   function ocultar() { gate.hidden = true; document.documentElement.classList.remove('gated'); }
-  const msgErr = (e) => { const t = String(e && e.message || e); return /fetch|network|conexi/i.test(t) ? 'No hay internet. Probá de nuevo en un rato.' : t; };
+  const msgErr = (e) => {
+    const t = String(e && e.message || e);
+    if (/fetch|network|conexi/i.test(t)) return 'No hay internet. Probá de nuevo en un rato.';
+    const seg = t.match(/after (\d+) seconds/i);
+    if (seg) return `Por seguridad, esperá ${seg[1]} segundos antes de pedir otro código.`;
+    if (/rate limit|too many/i.test(t)) return 'Pediste muchos códigos seguidos. Esperá unos minutos y probá de nuevo.';
+    if (/expired|invalid|otp/i.test(t)) return 'El código no es válido o ya venció. Pedí uno nuevo.';
+    if (/sending.*email/i.test(t)) return 'No pudimos mandar el email. Probá de nuevo en un rato.';
+    return t;
+  };
 
   function pantallaEmail(err = '') {
     mostrar(`
       <h1>Tu negocio, ordenado</h1>
-      <p class="gate-sub">Entrá con tu email. Te mandamos un código de 6 números, sin contraseñas.</p>
+      <p class="gate-sub">Entrá con tu email. Te mandamos un código por email, sin contraseñas.</p>
       <form id="fEmail" class="gate-form">
         <label>Tu email<input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="nombre@gmail.com" value="${esc(email)}"></label>
         <p class="gate-err" role="alert">${esc(err)}</p>
@@ -149,7 +158,7 @@
       <h1>Revisá tu email</h1>
       <p class="gate-sub">Te mandamos un código a <b>${esc(email)}</b>. Si no lo ves, mirá en Spam o Promociones.</p>
       <form id="fCod" class="gate-form">
-        <label>Código de 6 números<input name="cod" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" class="code-in" placeholder="••••••"></label>
+        <label>Código del email<input name="cod" required inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" class="code-in" placeholder="••••••••"></label>
         <p class="gate-err" role="alert">${esc(err)}</p>
         <button class="btn main big" type="submit">Entrar</button>
         <button class="link" type="button" id="otroMail">Usar otro email</button>
@@ -158,7 +167,7 @@
     $('#fCod').addEventListener('submit', async (e) => {
       e.preventDefault();
       const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Entrando…';
-      try { await api.verificar(email, e.target.cod.value.trim()); await arrancar(); }
+      try { await api.verificar(email, e.target.cod.value.replace(/\D/g, '')); await arrancar(); }
       catch (er) { pantallaCodigo(/token|otp|expired|invalid/i.test(er.message) ? 'El código no es correcto o ya venció. Pedí uno nuevo.' : msgErr(er)); }
     });
   }

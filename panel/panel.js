@@ -25,7 +25,7 @@
       <h1>Panel del dueño</h1>
       <p class="gate-sub">${paso === 'email' ? 'Entrá con tu email de administrador.' : `Te mandamos un código a <b>${esc(email)}</b>.`}</p>
       <form class="gate-form" id="fL">
-        ${paso === 'email' ? `<label>Email<input type="email" name="v" required value="${esc(email)}"></label>` : '<label>Código<input name="v" required inputmode="numeric" maxlength="6" class="code-in"></label>'}
+        ${paso === 'email' ? `<label>Email<input type="email" name="v" required value="${esc(email)}"></label>` : '<label>Código<input name="v" required inputmode="numeric" maxlength="10" class="code-in"></label>'}
         <p class="gate-err">${esc(err)}</p>
         <button class="btn main big" type="submit">${paso === 'email' ? 'Mandame el código' : 'Entrar'}</button>
       </form></div>`;

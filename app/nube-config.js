@@ -2,8 +2,8 @@
    Mientras supabaseUrl esté vacío, la app funciona como siempre: todo en el celular, sin cuenta.
    Para probar las pantallas de cuenta sin Supabase, abrí la app con ?nube=demo */
 window.DDM_NUBE = {
-  supabaseUrl: '',        // ej. https://abcd1234.supabase.co
-  supabaseKey: '',        // la "anon public key" de Supabase (es pública, no es secreta)
+  supabaseUrl: 'https://arslqvqudnpgxqlxiszk.supabase.co',        // ej. https://abcd1234.supabase.co
+  supabaseKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFyc2xxdnF1ZG5wZ3hxbHhpc3prIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyOTA5NjIsImV4cCI6MjExMTg2Njk2Mn0.0BEiQsPkcTqB2Ao86NNFPdCYKMJiHq14f69SG6Nrazo',        // la "anon public key" de Supabase (es pública, no es secreta)
   // El precio de cada comercio lo elegís vos en el panel, según el servicio que contrate.
   // Esta lista es solo para elegir rápido; el precio se puede cambiar a mano para cada cliente.
   servicios: [

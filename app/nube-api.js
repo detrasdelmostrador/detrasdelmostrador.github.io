@@ -84,7 +84,7 @@
       demo: true,
       async sesion() { return ses(); },
       async enviarCodigo() { await espera(); },
-      async verificar(email, token) { await espera(); if (!/^\d{6}$/.test(token)) throw new Error('El código tiene 6 números'); localStorage.setItem(K + '-sesion', JSON.stringify({ email, id: 'u-' + email })); },
+      async verificar(email, token) { await espera(); if (!/^\d{6,10}$/.test(token)) throw new Error('El código son solo números'); localStorage.setItem(K + '-sesion', JSON.stringify({ email, id: 'u-' + email })); },
       async salir() { localStorage.removeItem(K + '-sesion'); },
       async miComercio() { const s = ses(); return s ? leer().comercios.find((c) => c.owner === s.id) || null : null; },
       async crearComercio(d) {
