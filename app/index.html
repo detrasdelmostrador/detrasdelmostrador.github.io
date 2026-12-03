@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 <link rel="stylesheet" href="nube.css?v=5">
 </head>
 <body>
@@ -33,6 +33,7 @@
       <a href="#proveedores" data-view="proveedores" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17V7h11v10M13 10h5l4 4v3h-9M6 20a2 2 0 1 0 0-.01M17 20a2 2 0 1 0 0-.01"/></svg><span>Proveedores</span></a>
       <a href="#pedidos" data-view="pedidos" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></svg><span>Pedidos</span></a>
       <a href="#turistas" data-view="turistas" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9M12 3C9.5 5.5 8.2 8.5 8.2 12s1.3 6.5 3.8 9"/></svg><span>Turistas</span></a>
+      <a href="#turnos" data-view="turnos" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8.1 7.9 20 18M8.1 16.1 20 6"/></svg><span>Turnos</span></a>
       <a href="#clientes" data-view="clientes" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 3a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-5.6"/></svg><span>Clientes</span></a>
       <a href="#reportes" data-view="reportes" class="m-more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Reportes</span></a>
       <button type="button" class="tab-mas" data-action="mas" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg><span>Más</span></button>
@@ -287,6 +288,53 @@
         <div class="crow"><input type="search" id="tuBuscar" placeholder="Buscar producto…" aria-label="Buscar producto"><button class="link" type="button" data-action="tu-ver">Ver carta</button></div>
         <p class="opt small" id="tuCartaN"></p>
         <ul class="list" id="tuCarta"></ul>
+      </div>
+    </section>
+    <!-- TURNOS (peluquería y estética) -->
+    <section class="view" id="v-turnos" aria-labelledby="t-turnos" hidden>
+      <header class="vhead">
+        <div>
+          <p class="kicker">Peluquería y estética</p>
+          <h1 id="t-turnos">Turnos</h1>
+        </div>
+      </header>
+      <div class="kpis" id="tnKpis"></div>
+      <div class="grid2">
+        <div class="card">
+          <h2 class="ctitle">Nuevo turno</h2>
+          <form id="formTurno">
+            <label>Cliente<input name="cliente" list="tnClientesDl" maxlength="40" autocomplete="off" placeholder="Nombre"></label>
+            <datalist id="tnClientesDl"></datalist>
+            <label>WhatsApp <span class="opt">(para el recordatorio)</span><input name="tel" inputmode="tel" maxlength="20" autocomplete="off" placeholder="Ej. 261 155 1234"></label>
+            <label>Servicio<select name="servicio"></select></label>
+            <div class="grid2"><label>Día<input name="fecha" type="date"></label><label>Hora<input name="hora" type="time" step="900"></label></div>
+            <button class="btn main" type="submit">Guardar turno</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2 class="ctitle">Servicios y precios</h2>
+          <ul class="list" id="tnServ"></ul>
+          <form id="formServ" class="grid2">
+            <label>Servicio<input name="nombre" maxlength="40" autocomplete="off" placeholder="Ej. Corte y brushing"></label>
+            <label>Precio<input name="precio" inputmode="decimal" autocomplete="off" placeholder="$"></label>
+            <button class="btn" type="submit">Agregar servicio</button>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <div class="crow">
+          <h2 class="ctitle">Agenda</h2>
+          <select id="tnFiltro" aria-label="Ver">
+            <option value="hoy">Hoy</option>
+            <option value="semana">Próximos 7 días</option>
+            <option value="hist">Ya atendidos</option>
+          </select>
+        </div>
+        <ul class="list clist" id="tnLista"></ul>
+      </div>
+      <div class="card">
+        <h2 class="ctitle">Clientes frecuentes</h2>
+        <ul class="list" id="tnFrec"></ul>
       </div>
     </section>
     <!-- PEDIDOS -->
@@ -725,6 +773,7 @@
   <div class="mas">
     <a href="#pedidos" data-close>📦 Pedidos y reservas</a>
     <a href="#turistas" data-close>🌎 Turistas: dólares, reales y carta</a>
+    <a href="#turnos" data-close>✂️ Turnos: peluquería y estética</a>
     <a href="#proveedores" data-close>🚚 Proveedores</a>
     <a href="#clientes" data-close>👥 Clientes y fiado</a>
     <a href="#reportes" data-close>📊 Reportes</a>
@@ -753,6 +802,7 @@
 <script src="stock.js?v=3"></script>
 <script src="pedidos.js?v=2"></script>
 <script src="turista.js?v=1"></script>
+<script src="peluqueria.js?v=1"></script>
 <script src="nube-config.js?v=5"></script>
 <script src="nube-api.js?v=5"></script>
 <script src="nube.js?v=5"></script>

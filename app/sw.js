@@ -2,9 +2,9 @@
    Guarda la app en el celular para que abra sin internet.
    Con internet trae siempre la última versión; sin internet usa la copia guardada.
    Los datos del negocio NO pasan por acá: quedan en el teléfono (localStorage). */
-const VERSION = 'mostrador-v10';
+const VERSION = 'mostrador-v11';
 const SHELL = [
-  './', './index.html', './app.css?v=3', './app.js?v=2', './stock.js?v=3', './pedidos.js?v=2', './turista.js?v=1', './carta.html', './nube.css?v=5', './nube-config.js?v=5', './nube-api.js?v=5', './nube.js?v=5', './manifest.webmanifest',
+  './', './index.html', './app.css?v=4', './app.js?v=2', './stock.js?v=3', './pedidos.js?v=2', './turista.js?v=1', './peluqueria.js?v=1', './carta.html', './nube.css?v=5', './nube-config.js?v=5', './nube-api.js?v=5', './nube.js?v=5', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png',
 ];
