@@ -29,3 +29,10 @@ Para ver cómo queda sin configurar nada:
 - El precio depende del servicio de cada cliente: en el panel, ficha del comercio → **Servicio y abono**.
 - Pagos en efectivo o transferencia: en el panel, botón **Cobrar**.
 - Cada comercio solo ve lo suyo. El panel solo muestra números de los comercios que aceptaron compartirlos.
+
+## Marco legal (contrato, botón de baja) — 3 de diciembre de 2026
+Volvé a correr `schema.sql` entero en **SQL Editor** (se puede correr más de una vez). Agrega:
+- Columnas `terminos_version` y `terminos_fecha` en `comercios`, y la tabla `aceptaciones` (cada vez que alguien acepta el contrato: fecha, email, versión y dispositivo). Es la prueba de la firma electrónica.
+- La tabla `solicitudes`: los pedidos del **Botón de baja** y del **Botón de arrepentimiento** de `/baja/`. Aparecen en Mi Panel, en "Para hacer hoy". **Hay que confirmarlos con el código dentro de las 24 horas.**
+- Mientras no lo corras, la app sigue andando igual y `/baja/` manda el pedido por WhatsApp o email.
+Si algún día cambiás el contrato: copiá la versión vieja a `legal/versiones/`, cambiá la fecha en `legal/index.html` y `terminosVersion` en `app/nube-config.js`. La app le pide a cada comercio que acepte la nueva.

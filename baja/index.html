@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botón de baja y arrepentimiento · Detrás del Mostrador</title>
+<meta name="description" content="Pedí la baja de tu abono o arrepentite de tu compra, sin trámites. Te mandamos el código de tu pedido dentro de las 24 horas.">
+<link rel="icon" href="/app/icons/favicon-32.png">
+<style>
+:root { --bg:#12281f; --text:#efe8d4; --muted:#a9b9ae; --gold:#e8a317; --line:#2f5646; --card:#183427; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size:17px; line-height:1.55; }
+.wrap { width:min(560px, 100% - 32px); margin-inline:auto; padding:24px 0 56px; }
+a { color:var(--gold); }
+header.top { display:flex; align-items:center; gap:12px; }
+header.top img { width:48px; height:48px; border-radius:12px; }
+header.top b { display:block; }
+header.top span { color:var(--muted); font-size:14px; }
+h1 { font-size:28px; line-height:1.15; margin:20px 0 6px; }
+.tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:16px 0; }
+.tabs button { padding:12px; border-radius:10px; border:2px solid var(--gold); background:transparent; color:var(--gold); font:inherit; font-weight:700; cursor:pointer; }
+.tabs button[aria-pressed="true"] { background:var(--gold); color:#12281f; }
+form { display:grid; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+label { display:grid; gap:4px; font-size:15px; font-weight:600; }
+input, textarea, select { font:inherit; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:#0e2018; color:var(--text); width:100%; }
+.go { padding:14px; border:0; border-radius:10px; background:var(--gold); color:#12281f; font:inherit; font-weight:800; cursor:pointer; }
+.muted { color:var(--muted); font-size:15px; }
+.ok { background:var(--card); border:2px solid var(--gold); border-radius:14px; padding:16px; }
+.code { font-family: ui-monospace, monospace; font-size:26px; letter-spacing:2px; color:var(--gold); display:block; margin:6px 0; }
+.btns { display:grid; gap:8px; margin-top:12px; }
+.btns a { display:block; text-align:center; padding:12px; border-radius:10px; border:2px solid var(--gold); text-decoration:none; font-weight:700; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><img src="/app/icons/icon-192.png" alt="Logo de Detrás del Mostrador"><div><b>Detrás del Mostrador</b><span>Mendoza, Argentina</span></div></header>
+
+<h1 id="titulo">Botón de baja</h1>
+<p class="muted" id="sub"></p>
+
+<div class="tabs" role="group" aria-label="Qué querés hacer">
+  <button type="button" data-t="baja">Botón de baja</button>
+  <button type="button" data-t="arrepentimiento">Botón de arrepentimiento</button>
+</div>
+
+<form id="f">
+  <label>Email con el que entrás a la app<input name="email" type="email" required autocomplete="email" placeholder="tunegocio@gmail.com"></label>
+  <label>Nombre del negocio<input name="nombre" required maxlength="80" placeholder="Almacén La Esquina"></label>
+  <label>WhatsApp (opcional)<input name="tel" inputmode="tel" maxlength="30" placeholder="261 15..."></label>
+  <label>¿Algo que quieras contarnos? (opcional)<textarea name="motivo" rows="3" maxlength="500"></textarea></label>
+  <button class="go" type="submit" id="go">Pedir la baja</button>
+  <p class="muted">No hace falta entrar a la app ni dar motivos. Para evitar bajas hechas por otra persona, podemos pedirte que confirmes desde tu email o WhatsApp.</p>
+</form>
+
+<div class="ok" id="ok" hidden>
+  <b>Listo, recibimos tu pedido.</b>
+  <span>Código de tu pedido:</span>
+  <span class="code" id="cod"></span>
+  <p class="muted" id="okTxt"></p>
+  <div class="btns">
+    <a id="wa" target="_blank" rel="noopener">Mandarlo también por WhatsApp</a>
+    <a id="mail">Mandarlo también por email</a>
+  </div>
+</div>
+
+<p class="muted" style="margin-top:24px">Lo que dice la ley y nuestro contrato: <a href="/legal/#baja">ver la sección de baja y arrepentimiento</a>. Consultas: WhatsApp 261 697-5549, lunes a viernes de 9 a 17.</p>
+</div>
+
+<script src="/app/nube-config.js"></script>
+<script>
+(() => {
+  const C = window.DDM_NUBE || {};
+  const $ = (s) => document.querySelector(s);
+  const TXT = {
+    baja: { t: 'Botón de baja', s: 'Pedí la baja de tu abono cuando quieras, sin multa. El mes ya pagado sigue andando hasta que termina. Tus datos quedan guardados 90 días por si volvés.', b: 'Pedir la baja' },
+    arrepentimiento: { t: 'Botón de arrepentimiento', s: 'Si contrataste o pagaste hace 10 días corridos o menos, podés arrepentirte sin dar motivos ni pagar nada. Te devolvemos lo pagado por el mismo medio.', b: 'Me arrepiento' },
+  };
+  let tipo = new URLSearchParams(location.search).get('tipo') === 'arrepentimiento' ? 'arrepentimiento' : 'baja';
+  function pintar() {
+    $('#titulo').textContent = TXT[tipo].t; $('#sub').textContent = TXT[tipo].s; $('#go').textContent = TXT[tipo].b;
+    document.title = TXT[tipo].t + ' · Detrás del Mostrador';
+    document.querySelectorAll('.tabs button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.t === tipo));
+  }
+  document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => { tipo = b.dataset.t; pintar(); });
+  pintar();
+
+  const codigoLocal = () => {
+    const d = new Date(); const p = (n) => String(n).padStart(2, '0');
+    const r = Array.from(crypto.getRandomValues(new Uint8Array(3)), (x) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x % 32]).join('');
+    return `${tipo === 'baja' ? 'B' : 'A'}-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${r}`;
+  };
+
+  async function registrarEnNube(d) {
+    if (!C.supabaseUrl || !C.supabaseKey) return null;
+    const r = await fetch(`${C.supabaseUrl}/rest/v1/rpc/pedir_baja`, {
+      method: 'POST',
+      headers: { apikey: C.supabaseKey, Authorization: `Bearer ${C.supabaseKey}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_tipo: tipo, p_email: d.email, p_nombre: d.nombre, p_telefono: d.tel, p_motivo: d.motivo, p_codigo: d.codigo }),
+    });
+    if (!r.ok) throw new Error('nube ' + r.status);
+    return r.json();
+  }
+
+  $('#f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const f = e.target; const go = $('#go'); go.disabled = true; go.textContent = 'Enviando…';
+    const d = { email: f.email.value.trim(), nombre: f.nombre.value.trim(), tel: f.tel.value.trim(), motivo: f.motivo.value.trim(), codigo: codigoLocal() };
+    let enNube = false;
+    try { const cod = await registrarEnNube(d); if (cod) { d.codigo = cod; enNube = true; } } catch (er) { /* si falla la nube, igual sale por WhatsApp o email */ }
+    const accion = tipo === 'baja' ? 'la BAJA de mi abono' : 'ARREPENTIRME de mi compra (derecho de arrepentimiento, Ley 24.240 art. 34)';
+    const msg = `Hola, soy de ${d.nombre} (${d.email}). Pido ${accion}. Código de pedido: ${d.codigo}.${d.motivo ? ' Comentario: ' + d.motivo : ''}`;
+    $('#cod').textContent = d.codigo;
+    $('#okTxt').textContent = (enNube
+      ? 'Quedó registrado. Dentro de las 24 horas te confirmamos por email o WhatsApp. '
+      : 'Para que quede registrado, mandalo por WhatsApp o email con los botones de abajo. ')
+      + 'Guardá este código: es tu comprobante.';
+    $('#wa').href = `https://wa.me/${C.whatsapp || '5492616975549'}?text=${encodeURIComponent(msg)}`;
+    $('#mail').href = `mailto:detrasdelmostrador.ar@gmail.com?subject=${encodeURIComponent(TXT[tipo].t + ' ' + d.codigo)}&body=${encodeURIComponent(msg)}`;
+    f.hidden = true; $('#ok').hidden = false; document.querySelector('.tabs').hidden = true;
+  });
+})();
+</script>
+</body>
+</html>

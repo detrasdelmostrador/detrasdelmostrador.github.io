@@ -148,5 +148,81 @@ grant execute on function public.set_abono(uuid, text, numeric, text) to authent
 alter table public.comercios add column if not exists servicio text default '';
 alter table public.comercios add column if not exists precio numeric not null default 0;
 
+-- ---------- Marco legal: aceptación del contrato y botón de baja (versión 2026-12-03) ----------
+alter table public.comercios add column if not exists terminos_version text;
+alter table public.comercios add column if not exists terminos_fecha timestamptz;
+
+-- Registro de cada aceptación del contrato (prueba de la firma electrónica). No se borra ni se edita.
+create table if not exists public.aceptaciones (
+  id           bigint generated always as identity primary key,
+  comercio_id  uuid references public.comercios(id) on delete set null,
+  user_id      uuid,
+  email        text,
+  version      text not null,
+  dispositivo  text default '',
+  creado       timestamptz not null default now()
+);
+
+-- Pedidos del botón de baja y del botón de arrepentimiento (se pueden hacer sin entrar a la app)
+create table if not exists public.solicitudes (
+  id           bigint generated always as identity primary key,
+  codigo       text not null unique,
+  tipo         text not null check (tipo in ('baja', 'arrepentimiento')),
+  email        text not null,
+  nombre       text default '',
+  telefono     text default '',
+  motivo       text default '',
+  estado       text not null default 'pendiente' check (estado in ('pendiente', 'confirmada', 'resuelta')),
+  creado       timestamptz not null default now()
+);
+
+create or replace function public.aceptar_terminos(p_version text, p_dispositivo text)
+returns public.comercios
+language plpgsql security definer set search_path = public as $$
+declare c comercios;
+begin
+  if auth.uid() is null then raise exception 'Tenés que entrar con tu email'; end if;
+  select * into c from comercios where owner = auth.uid();
+  insert into aceptaciones (comercio_id, user_id, email, version, dispositivo)
+  values (c.id, auth.uid(), auth.jwt() ->> 'email', left(p_version, 20), left(coalesce(p_dispositivo, ''), 200));
+  if c.id is not null then
+    update comercios set terminos_version = left(p_version, 20), terminos_fecha = now() where id = c.id returning * into c;
+  end if;
+  return c;
+end $$;
+
+create or replace function public.pedir_baja(p_tipo text, p_email text, p_nombre text, p_telefono text, p_motivo text, p_codigo text)
+returns text
+language plpgsql security definer set search_path = public as $$
+declare cod text := left(coalesce(nullif(p_codigo, ''), upper(substr(md5(random()::text), 1, 8))), 30);
+begin
+  if p_tipo not in ('baja', 'arrepentimiento') then raise exception 'Tipo inválido'; end if;
+  if coalesce(p_email, '') !~ '^[^@\s]+@[^@\s]+\.[^@\s]+$' then raise exception 'Email inválido'; end if;
+  if exists (select 1 from solicitudes where codigo = cod) then cod := cod || '-' || upper(substr(md5(random()::text), 1, 3)); end if;
+  insert into solicitudes (codigo, tipo, email, nombre, telefono, motivo)
+  values (cod, p_tipo, left(p_email, 120), left(coalesce(p_nombre, ''), 80), left(coalesce(p_telefono, ''), 30), left(coalesce(p_motivo, ''), 500));
+  return cod;
+end $$;
+
+create or replace function public.marcar_solicitud(p_id bigint, p_estado text)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not es_admin() then raise exception 'Solo el administrador'; end if;
+  update solicitudes set estado = p_estado where id = p_id;
+end $$;
+
+alter table public.aceptaciones enable row level security;
+alter table public.solicitudes  enable row level security;
+drop policy if exists aceptaciones_ver on public.aceptaciones;
+create policy aceptaciones_ver on public.aceptaciones for select using (user_id = auth.uid() or es_admin());
+drop policy if exists solicitudes_ver on public.solicitudes;
+create policy solicitudes_ver on public.solicitudes for select using (es_admin());
+revoke insert, update, delete on public.aceptaciones, public.solicitudes from authenticated, anon;
+
+grant execute on function public.aceptar_terminos(text, text) to authenticated;
+grant execute on function public.pedir_baja(text, text, text, text, text, text) to anon, authenticated;
+grant execute on function public.marcar_solicitud(bigint, text) to authenticated;
+
 -- ---------- Después de entrar una vez al panel con tu email, corré esto (cambiá el email): ----------
 -- insert into public.admins (user_id) select id from auth.users where email = 'TU-EMAIL@gmail.com';

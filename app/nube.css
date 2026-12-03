@@ -62,3 +62,6 @@ html.gated body { overflow: hidden; }
 .gate-transfer small, .qr-cap { font-size: 13px; opacity: .8; }
 .qr-cobro { width: min(220px, 100%); aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: 8px; padding: 6px; justify-self: center; }
 #dlgCuenta .gate-transfer { margin: 12px 0; border-color: var(--line, #ddd); }
+.gate-legal, .cuenta-legal { font-size: 13px; color: var(--ink-2); margin: 4px 0 0; line-height: 1.45; }
+.gate-legal a, .cuenta-legal a, .gate-form .chk a { color: inherit; text-decoration: underline; }
+.gate-list { margin: 6px 0 14px; padding-left: 20px; line-height: 1.5; }
