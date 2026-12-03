@@ -112,6 +112,14 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .sched .n { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.planes-grid{display:grid;grid-template-columns:minmax(0,320px) 1fr;gap:32px;align-items:start}
+.planes-video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#12281F;display:block}
+.plan{border:1px solid rgba(232,163,23,.35);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.plan h3{margin:0 0 6px;color:var(--gold)}
+.plan p{margin:0}
+.plan-nota{margin:18px 0}
+.planes-btns{display:flex;flex-wrap:wrap;gap:10px}
+@media (max-width:720px){.planes-grid{grid-template-columns:1fr}.planes-video{max-width:340px;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -121,6 +129,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     <div class="brand">Detrás del Mostrador</div>
     <nav aria-label="Secciones">
       <a href="#que-recibis">Qué recibís</a>
+      <a href="#planes">Planes</a>
       <a href="#canal">Canal y redes</a>
       <a href="#contacto">Escribinos</a>
     </nav>
@@ -135,7 +144,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
       <h1>Cuánto ganás <em>de verdad</em> en cada producto</h1>
       <p class="lead">Ordenamos los números de comercios de barrio en Mendoza: precios, margen, stock y fiado. Una vez por mes te llevamos el reporte para que sepas qué mirar primero.</p>
       <p class="lead">Probá con un producto tuyo. Si el mayorista sube, el ticket te dice a cuánto subir el precio.</p>
-      <p class="hero-cta"><a class="btn main" href="app/">Probá la app de caja y fiado</a> <small>Gratis, desde la compu o el celu.</small></p>
+      <p class="hero-cta"><a class="btn main" href="app/">Probá la app de caja y fiado</a> <small>14 días gratis, desde la compu o el celu.</small></p>
       <p class="fact">Los comercios independientes explican cerca del 35% de las ventas de consumo masivo en Argentina, según <a href="https://mercado.com.ar/negocios/nielseniq-el-canal-tradicional-ya-explica-35-de-las-ventas-de-consumo-masivo">NielsenIQ (junio de 2026)</a>.</p>
     </div>
 
@@ -205,6 +214,26 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
     </ol>
     <p class="small">Fechas previstas. Si una cambia, el canal siempre tiene la última versión.</p>
   </div>
+</section>
+
+<section id="planes">
+<div class="wrap">
+<h2 class="sec">La app y los planes</h2>
+<p class="plain" style="margin-bottom:28px">Caja, fiado, stock, compras y proveedores desde el celular. Funciona sin internet, te dice a cuánto remarcar cuando sube el mayorista y carga facturas con una foto.</p>
+<div class="planes-grid">
+  <video class="planes-video" src="presentacion/video.mp4" poster="presentacion/video-portada.jpg" controls playsinline preload="none"></video>
+  <div class="planes-info">
+    <div class="plan"><h3>Plan Barrio</h3><p>Para almacenes, kioscos, despensas y verdulerías. App de caja, fiado, stock y compras, con reporte de cuánto ganás.</p></div>
+    <div class="plan"><h3>Plan Empresa</h3><p>Para negocios con más movimiento: sucursales, proveedores, recepción de mercadería y control de inventario.</p></div>
+    <p class="plan-nota"><strong>14 días gratis.</strong> El precio depende del servicio que elijas, sin contrato. Consultanos por WhatsApp.</p>
+    <p class="planes-btns">
+      <a class="btn main" href="presentacion/">Ver la presentación</a>
+      <a class="btn alt" href="app/">Probar la app</a>
+      <a class="btn alt" href="https://wa.me/5492616975549?text=Hola%2C%20quiero%20saber%20los%20planes%20de%20Detr%C3%A1s%20del%20Mostrador">Consultar precio</a>
+    </p>
+  </div>
+</div>
+</div>
 </section>
 
 <section id="presentacion">
