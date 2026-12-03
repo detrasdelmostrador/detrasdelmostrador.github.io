@@ -7,6 +7,7 @@ window.DDM_NUBE = {
   // El precio de cada comercio lo elegís vos en el panel, según el servicio que contrate.
   // Esta lista es solo para elegir rápido; el precio se puede cambiar a mano para cada cliente.
   servicios: [
+    { nombre: 'Plan Emprende',          precio: 9900,   detalle: 'Para quien vende por Instagram o WhatsApp sin local: pedidos con seña, caja, clientes y cuánto ganás.' },
     { nombre: 'Plan Barrio',            precio: 15000,  detalle: 'App de gestión: caja, fiado, stock, compras, proveedores y reportes. Anda sin internet. Precio de lanzamiento.' },
     { nombre: 'Precios al Día',         precio: 70000,  detalle: 'Precios y carteles actualizados el día que llega la factura, con el margen que elige el dueño.' },
     { nombre: 'Compras inteligentes',   precio: 60000,  detalle: 'A qué proveedor conviene comprar cada producto y plan de compras semanal.' },

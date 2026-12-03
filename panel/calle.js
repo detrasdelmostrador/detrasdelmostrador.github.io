@@ -46,6 +46,8 @@
     { k: 'stock', q: '¿Sabe qué le falta y qué tiene de más?', ops: ['Sí', 'Más o menos', 'No'], mal: [1, 2], serv: 'Plan Barrio', acc: ['Cargar productos con stock mínimo', 'Pedir a proveedores según lo que falta, no a ojo'] },
     { k: 'fiado', q: '¿Cómo maneja el fiado?', ops: ['No fía', 'Lo anota y cobra', 'Se le pierde'], mal: [2], serv: 'Plan Barrio', acc: ['Pasar el cuaderno de fiado a la app', 'Mandar recordatorio por WhatsApp a quien debe más de 30 días'] },
     { k: 'redes', q: '¿Usa redes o WhatsApp para vender?', ops: ['Sí, seguido', 'Tiene pero no publica', 'No'], mal: [1, 2], serv: 'Redes Básico', acc: ['Armar perfil de WhatsApp Business con catálogo', 'Publicar 3 veces por semana ofertas y novedades'] },
+    { k: 'pedidos', q: '¿Toma pedidos por WhatsApp o Instagram?', ops: ['No', 'Sí, los anota', 'Sí, se le mezclan'], mal: [2], serv: 'Plan Emprende', acc: ['Anotar cada pedido con seña y fecha de entrega en la app', 'Avisar por WhatsApp cuando el pedido está listo'] },
+    { k: 'merma', q: '¿Cuánta mercadería tira o se le pudre?', ops: ['Casi nada', 'Algo', 'Mucha'], mal: [1, 2], serv: 'Plan Barrio', acc: ['Anotar la merma del día en la app', 'Ver en Reportes cuánta plata se pierde y comprar menos de eso'] },
     { k: 'cobro', q: '¿Acepta transferencia, QR o tarjeta?', ops: ['Sí', 'Solo algunas', 'Solo efectivo'], mal: [1, 2], serv: null, acc: ['Sumar cobro con QR (Mercado Pago o Cuenta DNI)'] },
   ];
   const PEDIR = [

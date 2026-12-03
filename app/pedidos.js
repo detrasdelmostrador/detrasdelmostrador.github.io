@@ -1,0 +1,182 @@
+/* Detrás del Mostrador · Pedidos con seña
+   Para quien vende por Instagram o WhatsApp: anota cada pedido, la seña y la fecha de entrega.
+   La seña y el saldo entran a la caja como ventas, así los reportes dan bien.
+   Se engancha en app.js a través de window.DDM. Todo queda en el teléfono. */
+(() => {
+  'use strict';
+  const D = window.DDM;
+  if (!D) return;
+  const { $, esc, money, uid, toast, kpi, vacio, dayKey, hoyKey, fromKey, addDays, parseMonto, confirmar, HOOKS, RENDER, TITULOS } = D;
+
+  const lista = () => (D.S.pedidos || (D.S.pedidos = []));
+  const num = (v) => { const n = parseMonto(v); return Number.isFinite(n) ? n : NaN; };
+  const ped = (id) => lista().find((p) => p.id === id);
+  const saldo = (p) => Math.max(0, (p.total || 0) - (p.cobrado || 0));
+  const fechaCorta = (k) => fromKey(k).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' });
+  const MEDIOS_PD = ['efectivo', 'transferencia'];
+
+  function waNum(tel) {
+    let n = String(tel || '').replace(/\D/g, '');
+    if (!n) return '';
+    n = n.replace(/^0/, '');
+    if (!n.startsWith('54')) n = '549' + n.replace(/^(\d{2,4})15/, '$1');
+    return n;
+  }
+  function waListo(p) {
+    const n = waNum(p.tel);
+    if (!n) return '';
+    const s = saldo(p);
+    const txt = `Hola ${p.cliente}! Tu pedido ya está listo: ${p.detalle}.` + (s > 0 ? ` Te queda por pagar ${money(s)}.` : ' Ya está todo pago.') + ` ¡Gracias! ${D.S.cfg.nombre || ''}`.trim();
+    return `https://wa.me/${n}?text=${encodeURIComponent(txt)}`;
+  }
+
+  // Cada cobro de un pedido es una venta en la caja, con la nota del pedido.
+  function cobrar(p, monto, medio, que) {
+    if (!(monto > 0)) return;
+    D.S.movs.push({ id: uid(), tipo: 'venta', medio, monto, fecha: new Date().toISOString(), clienteId: '', nota: `${que}: ${p.cliente}`.slice(0, 80), pedidoId: p.id });
+    p.cobrado = (p.cobrado || 0) + monto;
+  }
+
+  // ---------- Vista ----------
+  function renderPedidos() {
+    const hoy = hoyKey(), ps = lista();
+    const pend = ps.filter((p) => p.estado !== 'entregado');
+    const atras = pend.filter((p) => p.entrega < hoy);
+    const semana = dayKey(addDays(new Date(), 7));
+    const ini = dayKey(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+    const senasMes = D.S.movs.filter((m) => m.pedidoId && dayKey(m.fecha) >= ini).reduce((a, m) => a + m.monto, 0);
+    $('#pdKpis').innerHTML =
+      kpi('Por cobrar', money(pend.reduce((a, p) => a + saldo(p), 0)), `${pend.length} ${pend.length === 1 ? 'pedido abierto' : 'pedidos abiertos'}`, true) +
+      kpi('Para entregar hoy', String(pend.filter((p) => p.entrega === hoy).length), atras.length ? `<span class="down">${atras.length} atrasado${atras.length === 1 ? '' : 's'}</span>` : 'al día') +
+      kpi('Esta semana', String(pend.filter((p) => p.entrega <= semana).length), 'pedidos para entregar') +
+      kpi('Cobrado este mes', money(senasMes), 'señas y saldos');
+
+    const f = $('#pdFiltro').value, q = $('#pdBuscar').value.trim().toLowerCase();
+    let l = f === 'pend' ? pend : f === 'entr' ? ps.filter((p) => p.estado === 'entregado') : ps.slice();
+    if (q) l = l.filter((p) => (p.cliente + ' ' + p.detalle).toLowerCase().includes(q));
+    l.sort((a, b) => (f === 'entr' ? b.entrega.localeCompare(a.entrega) : a.entrega.localeCompare(b.entrega)));
+    $('#pdLista').innerHTML = l.length ? l.map((p) => item(p, hoy)).join('')
+      : vacio(ps.length ? 'No hay pedidos con ese filtro.' : 'Anotá acá cada pedido que te hacen por WhatsApp o Instagram: quién, qué, la seña y para cuándo.');
+  }
+
+  function item(p, hoy) {
+    const entregado = p.estado === 'entregado', s = saldo(p);
+    const tag = entregado ? ['venta', 'Entregado'] : p.entrega < hoy ? ['gasto', 'Atrasado'] : p.entrega === hoy ? ['cobro', 'Hoy'] : ['cobro', 'Pendiente'];
+    const det = [fechaCorta(p.entrega), p.detalle, !entregado && s > 0 ? `resta ${money(s)}` : s > 0 ? `debe ${money(s)}` : 'pagado'].map(esc).join(' · ');
+    const wa = !entregado ? waListo(p) : '';
+    return `<li><button class="mov" type="button" data-pd="${p.id}">
+        <span class="tag ${tag[0]}">${tag[1]}</span>
+        <span class="desc"><b>${esc(p.cliente)}</b><small>${det}</small></span>
+        <span class="amt">${money(p.total)}</span>
+      </button>
+      ${entregado ? '' : `<div class="crow tight" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:2px 0 12px">
+        ${wa ? `<a class="btn sm" href="${wa}" target="_blank" rel="noopener">Avisar que está listo</a>` : ''}
+        <button class="btn sm main" type="button" data-pdentregar="${p.id}">Entregar${s > 0 ? ' y cobrar' : ''}</button></div>`}</li>`;
+  }
+
+  // ---------- Formulario ----------
+  let edit = null, medio = 'efectivo';
+  function segMedio(id, val, attr) {
+    $(id).innerHTML = MEDIOS_PD.map((k) => `<button type="button" role="radio" aria-checked="${k === val}" ${attr}="${k}">${D.MEDIOS[k]}</button>`).join('');
+  }
+  function abrir(id) {
+    edit = id ? ped(id) : null;
+    const f = $('#formPedido'); f.reset();
+    $('#pdT').textContent = edit ? 'Editar pedido' : 'Nuevo pedido';
+    $('#pdBorrar').hidden = !edit;
+    $('#dlClisPd').innerHTML = [...new Set([...D.S.clientes.map((c) => c.nombre), ...lista().map((p) => p.cliente)])].sort()
+      .map((n) => `<option value="${esc(n)}"></option>`).join('');
+    medio = 'efectivo';
+    if (edit) {
+      f.cliente.value = edit.cliente; f.tel.value = edit.tel || ''; f.detalle.value = edit.detalle;
+      f.total.value = String(edit.total); f.entrega.value = edit.entrega;
+      f.sena.value = ''; f.sena.placeholder = 'Sumar otro pago';
+      $('#pdInfo').innerHTML = `Ya cobraste ${money(edit.cobrado || 0)}. Si te pagó algo más, ponelo en Seña.`;
+    } else {
+      f.entrega.value = dayKey(addDays(new Date(), 2));
+      f.sena.placeholder = '0';
+      $('#pdInfo').textContent = 'La seña entra a la caja como venta del día.';
+    }
+    segMedio('#pdMedio', medio, 'data-pdmedio');
+    $('#dlgPedido').showModal();
+    setTimeout(() => f.cliente.focus(), 30);
+  }
+  function guardar(e) {
+    e.preventDefault();
+    const f = $('#formPedido');
+    const total = num(f.total.value), sena = f.sena.value.trim() ? num(f.sena.value) : 0;
+    if (!(total > 0)) { toast('Poné el total del pedido.'); return; }
+    if (!(sena >= 0)) { toast('La seña no es un número.'); return; }
+    if (!f.entrega.value) { toast('Elegí la fecha de entrega.'); return; }
+    const p = edit || { id: uid(), creado: new Date().toISOString(), estado: 'pendiente', cobrado: 0 };
+    Object.assign(p, { cliente: f.cliente.value.trim(), tel: f.tel.value.trim(), detalle: f.detalle.value.trim(), total, entrega: f.entrega.value });
+    if (sena > 0) cobrar(p, sena, medio, edit ? 'Pago pedido' : 'Seña');
+    if (!edit) lista().push(p);
+    D.save();
+    $('#dlgPedido').close();
+    toast(edit ? 'Pedido guardado.' : `Pedido de ${p.cliente} anotado${sena > 0 ? `, seña de ${money(sena)} en la caja` : ''}.`);
+    D.render();
+  }
+  async function borrar() {
+    if (!edit) return;
+    if (!(await confirmar(`Se borra el pedido de ${edit.cliente}. Lo que ya cobraste queda en la caja.`))) return;
+    D.S.pedidos = lista().filter((p) => p.id !== edit.id);
+    D.save();
+    $('#dlgPedido').close();
+    toast('Pedido borrado.');
+    D.render();
+  }
+
+  // ---------- Entrega ----------
+  let entPd = null, entMedio = 'efectivo';
+  function abrirEntrega(id) {
+    entPd = ped(id); if (!entPd) return;
+    const s = saldo(entPd), f = $('#formEntrega'); f.reset();
+    $('#enInfo').innerHTML = `<b>${esc(entPd.cliente)}</b>: ${esc(entPd.detalle)}.<br>Total ${money(entPd.total)}, ya pagó ${money(entPd.cobrado || 0)}.`;
+    f.monto.value = s > 0 ? String(Math.round(s * 100) / 100).replace('.', ',') : '';
+    entMedio = 'efectivo';
+    segMedio('#enMedio', entMedio, 'data-enmedio');
+    $('#dlgEntrega').showModal();
+  }
+  function guardarEntrega(e) {
+    e.preventDefault();
+    const m = $('#formEntrega').monto.value.trim() ? num($('#formEntrega').monto.value) : 0;
+    if (!(m >= 0)) { toast('El monto no es un número.'); return; }
+    cobrar(entPd, m, entMedio, 'Saldo pedido');
+    entPd.estado = 'entregado';
+    entPd.entregado = new Date().toISOString();
+    D.save();
+    $('#dlgEntrega').close();
+    const s = saldo(entPd);
+    toast(s > 0 ? `Entregado. ${entPd.cliente} todavía debe ${money(s)}.` : `Entregado y cobrado. ¡Bien!`);
+    D.render();
+  }
+
+  // ---------- Alertas en Inicio ----------
+  HOOKS.alertas.push((al) => {
+    const hoy = hoyKey(), pend = lista().filter((p) => p.estado !== 'entregado');
+    const atras = pend.filter((p) => p.entrega < hoy), hoyL = pend.filter((p) => p.entrega === hoy);
+    if (atras.length) al.push(['bad', `${atras.length} ${atras.length === 1 ? 'pedido atrasado' : 'pedidos atrasados'}: ${atras.slice(0, 3).map((p) => esc(p.cliente)).join(', ')}. <a href="#pedidos">Ver pedidos</a>`]);
+    if (hoyL.length) al.push(['', `Hoy entregás ${hoyL.length} ${hoyL.length === 1 ? 'pedido' : 'pedidos'}. <a href="#pedidos">Ver pedidos</a>`]);
+  });
+
+  // ---------- Registro y eventos ----------
+  Object.assign(RENDER, { pedidos: renderPedidos });
+  Object.assign(TITULOS, { pedidos: 'Pedidos' });
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('button, a');
+    if (!t) return;
+    if (t.dataset.pd) { abrir(t.dataset.pd); return; }
+    if (t.dataset.pdentregar) { abrirEntrega(t.dataset.pdentregar); return; }
+    if (t.dataset.pdmedio) { medio = t.dataset.pdmedio; segMedio('#pdMedio', medio, 'data-pdmedio'); return; }
+    if (t.dataset.enmedio) { entMedio = t.dataset.enmedio; segMedio('#enMedio', entMedio, 'data-enmedio'); return; }
+    if (t.dataset.action === 'pd-nuevo') abrir();
+    else if (t.dataset.action === 'pd-borrar') borrar();
+  });
+  $('#formPedido').addEventListener('submit', guardar);
+  $('#formEntrega').addEventListener('submit', guardarEntrega);
+  $('#pdBuscar').addEventListener('input', () => D.vista() === 'pedidos' && renderPedidos());
+  $('#pdFiltro').addEventListener('change', renderPedidos);
+  if (location.hash === '#pedidos') D.route();
+})();
