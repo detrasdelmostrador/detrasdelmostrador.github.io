@@ -60,12 +60,14 @@ Y si querés tus precios en reales y tu carta en portugués: pedí el Módulo Tu
 ✅ Pagás el abono por transferencia con alias o QR
 ✅ Nuevo Módulo Turista: cobrás en reales, dólares y euros, y tu carta en portugués e inglés con un QR
 
+🤝 Socio Fundador: los primeros 30 comercios tienen el Plan Barrio a $15.000 por mes, congelado 12 meses.
+
 Probala gratis: detrasdelmostrador.github.io/app (link en la bio)
 WhatsApp 261 697-5549
 
 #transformaciondigital #comerciodebarrio #mendoza #app #emprendedores #negociolocal #turismomendoza
 
-**TikTok:** La app para comercios de barrio ahora vive en la nube ☁️ Entrás con un código, 14 días gratis, pagás por alias o QR y cobrás a turistas en reales, dólares y euros. Link en el perfil. #comerciodebarrio #mendoza #emprendedores #app #transformaciondigital
+**TikTok:** La app para comercios de barrio ahora vive en la nube ☁️ Entrás con un código, 14 días gratis, pagás por alias o QR y cobrás a turistas en reales, dólares y euros. Socio Fundador: Plan Barrio $15.000 congelado 12 meses para los primeros 30. Link en el perfil. #comerciodebarrio #mendoza #emprendedores #app #transformaciondigital
 
 **YouTube Shorts, título:** Novedades: la app del comercio de barrio ahora vive en la nube #shorts
-**Descripción:** Entrada con código, 14 días gratis, datos en la nube, pago por alias o QR y Módulo Turista. Probala: https://detrasdelmostrador.github.io/app · WhatsApp +54 9 261 697-5549
+**Descripción:** Entrada con código, 14 días gratis, datos en la nube, pago por alias o QR y Módulo Turista. Socio Fundador: Plan Barrio $15.000 congelado 12 meses para los primeros 30 comercios. Probala: https://detrasdelmostrador.github.io/app · WhatsApp +54 9 261 697-5549
