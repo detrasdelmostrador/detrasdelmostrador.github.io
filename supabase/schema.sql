@@ -11,6 +11,8 @@ create table if not exists public.comercios (
   barrio        text default '',
   telefono      text default '',
   plan          text not null default 'barrio' check (plan in ('barrio', 'empresa')),
+  servicio      text default '',          -- qué servicio contrató (lo elige el admin)
+  precio        numeric not null default 0,  -- abono mensual de ESTE comercio (lo pone el admin)
   prueba_hasta  timestamptz not null default now() + interval '14 days',
   pago_hasta    timestamptz,
   mp_preapproval text,
@@ -83,6 +85,19 @@ begin
   return c;
 end $$;
 
+-- Servicio y precio de cada comercio, según lo que contrate
+create or replace function public.set_abono(p_comercio uuid, p_servicio text, p_precio numeric, p_plan text)
+returns public.comercios
+language plpgsql security definer set search_path = public as $$
+declare c comercios;
+begin
+  if not es_admin() then raise exception 'Solo el administrador'; end if;
+  update comercios set servicio = left(coalesce(p_servicio, ''), 80), precio = greatest(coalesce(p_precio, 0), 0),
+         plan = case when p_plan in ('barrio', 'empresa') then p_plan else plan end
+   where id = p_comercio returning * into c;
+  return c;
+end $$;
+
 create or replace function public.extender_prueba(p_comercio uuid, p_dias int)
 returns public.comercios
 language plpgsql security definer set search_path = public as $$
@@ -127,6 +142,11 @@ create policy admins_ver on public.admins for select using (user_id = auth.uid()
 grant execute on function public.crear_comercio(text, text, text, text, boolean) to authenticated;
 grant execute on function public.registrar_pago(uuid, int, numeric, text) to authenticated;
 grant execute on function public.extender_prueba(uuid, int) to authenticated;
+grant execute on function public.set_abono(uuid, text, numeric, text) to authenticated;
+
+-- Si la base ya estaba creada antes de esta versión:
+alter table public.comercios add column if not exists servicio text default '';
+alter table public.comercios add column if not exists precio numeric not null default 0;
 
 -- ---------- Después de entrar una vez al panel con tu email, corré esto (cambiá el email): ----------
 -- insert into public.admins (user_id) select id from auth.users where email = 'TU-EMAIL@gmail.com';

@@ -10,7 +10,8 @@
   const pct = (n) => (n == null || !isFinite(n) ? '—' : (n > 0 ? '+' : '') + Math.round(n * 100) + '%');
   const fecha = (iso) => iso ? new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : '—';
   const hace = (iso) => { if (!iso) return 'nunca'; const h = (Date.now() - Date.parse(iso)) / 36e5; return h < 1 ? 'recién' : h < 24 ? `hace ${Math.round(h)} h` : `hace ${Math.round(h / 24)} d`; };
-  const precio = (c) => (C.planes?.[c.plan || 'barrio']?.precio) || 0;
+  const precio = (c) => Number(c.precio) || 0;
+  const SERV = C.servicios || [];
   const ETQ = { prueba: 'Prueba', activo: 'Al día', gracia: 'Gracia', vencido: 'Vencido' };
   const main = $('#pMain');
   let lista = [], filtro = 'todos';
@@ -69,9 +70,10 @@
     const alertas = [];
     for (const c of lista) {
       const k = c.kpis || {};
-      if (c.est === 'prueba' && diasHasta(c.prueba_hasta) <= 3) alertas.push({ i: '⏳', c, t: `La prueba termina en ${diasHasta(c.prueba_hasta)} días`, wa: `Hola! Soy Cristian de Detrás del Mostrador. Te escribo porque en ${diasHasta(c.prueba_hasta)} días termina la prueba gratis de la app en ${c.nombre}. ¿Cómo te fue? Si querés seguir, el abono es de ${money(precio(c))} por mes.` });
+      if (c.est === 'prueba' && diasHasta(c.prueba_hasta) <= 3) alertas.push({ i: '⏳', c, t: `La prueba termina en ${diasHasta(c.prueba_hasta)} días`, wa: `Hola! Soy Cristian de Detrás del Mostrador. Te escribo porque en ${diasHasta(c.prueba_hasta)} días termina la prueba gratis de la app en ${c.nombre}. ¿Cómo te fue? ${precio(c) ? `Si querés seguir, tu abono es de ${money(precio(c))} por mes.` : '¿Te parece si vemos qué servicio te conviene?'}` });
       if (c.est === 'vencido' || c.est === 'gracia') alertas.push({ i: '⚠️', c, t: 'Abono vencido', wa: `Hola! Soy Cristian de Detrás del Mostrador. El abono de la app de ${c.nombre} está vencido. ¿Te ayudo a renovarlo? Podés pagar por Mercado Pago, transferencia o en efectivo.` });
       if (c.est !== 'vencido' && (!k.ultimoMov || Date.now() - Date.parse(k.ultimoMov) > 3 * 864e5)) alertas.push({ i: '💤', c, t: `No carga movimientos (${hace(k.ultimoMov)})`, wa: `Hola! Soy Cristian de Detrás del Mostrador. Vi que hace unos días no cargás ventas en la app. ¿Te puedo ayudar con algo?` });
+      if (!precio(c) && c.est !== 'vencido') alertas.push({ i: '🏷️', c, t: 'Falta elegir su servicio y precio', abono: true });
       if (k.bajoMinimo > 0) alertas.push({ i: '📦', c, t: `${k.bajoMinimo} productos bajo el mínimo` });
       if (c.var != null && c.var < -0.15) alertas.push({ i: '📉', c, t: `Vende ${pct(c.var)} que el mes pasado` });
     }
@@ -88,7 +90,7 @@
       <div class="pk">
         <div class="hl"><span>Ingreso por abonos</span><b>${money(mrr)}</b><small>por mes · ${activos.length} al día</small></div>
         <div><span>Comercios</span><b>${lista.length}</b><small>${n('prueba')} en prueba · ${n('vencido') + n('gracia')} vencidos</small></div>
-        <div><span>Si pagan los de prueba</span><b>+${money(potencial)}</b><small>por mes</small></div>
+        <div><span>Si siguen los de prueba</span><b>+${money(potencial)}</b><small>por mes</small></div>
         <div><span>Cobrado este mes</span><b>${money(cobradoMes)}</b><small>pagos registrados</small></div>
         <div><span>Ventas de la red</span><b>${short(ventasRed)}</b><small>este mes · promedio ${short(prom)} por comercio</small></div>
       </div>
@@ -98,7 +100,7 @@
           <p class="leyenda"><u></u> promedio de la red · el % compara con los mismos días del mes pasado</p>
         </div>
         <div class="card"><h2 class="ctitle">Para hacer hoy</h2>
-          <ul class="alertas">${alertas.slice(0, 8).map((a) => `<li><i>${a.i}</i><div><b>${esc(a.c.nombre)}</b>${esc(a.t)}</div>${a.wa && a.c.telefono ? `<a href="${wa(a.c.telefono, a.wa)}" target="_blank" rel="noopener">Avisar</a>` : `<a href="#" data-ver="${a.c.id}">Ver</a>`}</li>`).join('') || '<li><i>✅</i><div>Todo en orden.</div></li>'}</ul>
+          <ul class="alertas">${alertas.slice(0, 8).map((a) => `<li><i>${a.i}</i><div><b>${esc(a.c.nombre)}</b>${esc(a.t)}</div>${a.abono ? `<a href="#" data-abono="${a.c.id}">Elegir</a>` : a.wa && a.c.telefono ? `<a href="${wa(a.c.telefono, a.wa)}" target="_blank" rel="noopener">Avisar</a>` : `<a href="#" data-ver="${a.c.id}">Ver</a>`}</li>`).join('') || '<li><i>✅</i><div>Todo en orden.</div></li>'}</ul>
         </div>
       </div>
       <div class="card">
@@ -106,8 +108,8 @@
           <div class="filtros"><div class="seg" role="radiogroup">${['todos', 'prueba', 'activo', 'vencido'].map((f) => `<button type="button" role="radio" aria-checked="${filtro === f}" data-f="${f}">${f === 'todos' ? 'Todos' : ETQ[f]}</button>`).join('')}</div></div>
         </div>
         <div class="tbl-wrap"><table class="tc">
-          <thead><tr><th>Comercio</th><th>Abono</th><th class="n">Ventas mes</th><th class="n hide-m">vs mes ant.</th><th class="n hide-m">Ticket prom.</th><th class="n hide-m">Margen</th><th class="n hide-m">Fiado</th><th class="hide-m">Último uso</th><th></th></tr></thead>
-          <tbody>${vis.map(fila).join('') || '<tr><td colspan="9" class="opt">No hay comercios en este grupo.</td></tr>'}</tbody>
+          <thead><tr><th>Comercio</th><th>Estado</th><th class="hide-m">Servicio</th><th class="n">Ventas mes</th><th class="n hide-m">vs mes ant.</th><th class="n hide-m">Ticket prom.</th><th class="n hide-m">Margen</th><th class="n hide-m">Fiado</th><th class="hide-m">Último uso</th><th></th></tr></thead>
+          <tbody>${vis.map(fila).join('') || '<tr><td colspan="10" class="opt">No hay comercios en este grupo.</td></tr>'}</tbody>
         </table></div>
       </div>`;
   }
@@ -118,6 +120,7 @@
     return `<tr>
       <td class="nom"><b>${esc(c.nombre)}</b><span>${esc([c.rubro, c.barrio].filter(Boolean).join(' · '))}</span></td>
       <td><span class="pill ${c.est}">${ETQ[c.est]}</span><br><small class="opt">${vence ? 'hasta ' + fecha(vence) : ''}</small></td>
+      <td class="hide-m"><button class="link" type="button" data-abono="${c.id}">${precio(c) ? `${esc(c.servicio || 'Abono')}<br><b class="mono">${money(precio(c))}</b>` : 'Elegir servicio'}</button></td>
       <td class="n">${k.ventasMes != null ? money(k.ventasMes) : '—'}</td>
       <td class="n hide-m ${c.var >= 0 ? 'up' : 'down'}">${pct(c.var)}</td>
       <td class="n hide-m">${k.ticket ? money(k.ticket) : '—'}</td>
@@ -141,6 +144,7 @@
     const lst = (o, tot) => Object.entries(o || {}).sort((a, b) => b[1] - a[1]).map(([n, v]) => `<div><span>${esc({ efectivo: 'Efectivo', transferencia: 'Transferencia', debito: 'Débito', credito: 'Crédito', fiado: 'Fiado' }[n] || n)}</span><s style="width:${(v / (tot || 1)) * 100}%"></s><em>${short(v)}</em></div>`).join('');
     $('#comBody').innerHTML = `
       <div class="fhead"><div><h2>${esc(c.nombre)}</h2><p class="opt" style="margin:4px 0 0">${esc([c.rubro, c.barrio, c.telefono, c.email].filter(Boolean).join(' · '))}</p></div><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+      <p style="margin:0"><b>${precio(c) ? `${esc(c.servicio || 'Abono')} · ${money(precio(c))}/mes` : 'Servicio sin elegir'}</b> <button class="link" type="button" data-abono="${c.id}">Cambiar</button></p>
       <p style="margin:0"><span class="pill ${c.est}">${ETQ[c.est]}</span> ${c.est === 'prueba' ? `termina el ${fecha(c.prueba_hasta)}` : c.pago_hasta ? `pagado hasta el ${fecha(c.pago_hasta)}` : ''} · ${c.mp_preapproval ? 'débito automático en Mercado Pago' : 'sin débito automático'}</p>
       ${c.acepta_ver === false ? '<p class="note-box">Este comercio no autorizó que veas sus números.</p>' : `
       <div class="det-k">
@@ -173,6 +177,7 @@
     const v = t.closest('[data-ver]'); if (v) { e.preventDefault(); ver(v.dataset.ver); return; }
     const p = t.closest('[data-pago]');
     if (p) { pagoId = p.dataset.pago; const c = lista.find((x) => x.id === pagoId); $('#pagoDe').textContent = c.nombre; $('#formPago').monto.value = precio(c); if ($('#dlgCom').open) $('#dlgCom').close(); $('#dlgPago').showModal(); return; }
+    const ab = t.closest('[data-abono]'); if (ab) { e.preventDefault(); abrirAbono(ab.dataset.abono); return; }
     const pr = t.closest('[data-prueba]'); if (pr) { await api.extenderPrueba(pr.dataset.prueba, 7); $('#dlgCom').close(); toast('Le diste 7 días más de prueba.'); cargar(); return; }
     const f = t.closest('[data-f]'); if (f) { filtro = f.dataset.f; pintar(); return; }
     if (t.closest('[data-close]')) t.closest('dialog').close();
@@ -184,9 +189,38 @@
     try { await api.registrarPago(pagoId, Number(f.meses.value), Number(String(f.monto.value).replace(/\D/g, '')) || 0, f.medio.value); $('#dlgPago').close(); toast('Pago registrado. El comercio ya puede usar la app.'); cargar(); }
     catch (er) { toast(er.message); }
   });
+  // ---------- Servicio y precio de cada comercio ----------
+  let abonoId = null;
+  function abrirAbono(id) {
+    const c = lista.find((x) => x.id === id); if (!c) return;
+    abonoId = id;
+    const f = $('#formAbono');
+    $('#abonoDe').textContent = c.nombre;
+    $('#selServ').innerHTML = '<option value="">A medida</option>' + SERV.map((s, i) => `<option value="${i}">${esc(s.nombre)}${s.precio ? ' · ' + money(s.precio) : ''}</option>`).join('');
+    const i = SERV.findIndex((s) => s.nombre === c.servicio);
+    f.serv.value = i >= 0 ? String(i) : '';
+    f.servicio.value = c.servicio || '';
+    f.precio.value = precio(c) ? nf.format(precio(c)) : '';
+    f.plan.value = c.plan || 'barrio';
+    if ($('#dlgCom').open) $('#dlgCom').close();
+    $('#dlgAbono').showModal();
+  }
+  $('#selServ').addEventListener('change', (e) => {
+    const s = SERV[e.target.value]; if (!s) return;
+    const f = $('#formAbono'); f.servicio.value = s.nombre; if (s.precio) f.precio.value = nf.format(s.precio);
+    if (/empresa/i.test(s.nombre)) f.plan.value = 'empresa';
+  });
+  $('#formAbono').addEventListener('submit', async (e) => {
+    e.preventDefault(); const f = e.target;
+    try {
+      await api.setAbono(abonoId, f.servicio.value.trim(), Number(String(f.precio.value).replace(/\D/g, '')) || 0, f.plan.value);
+      $('#dlgAbono').close(); toast('Servicio guardado. El cliente ya ve su precio.'); cargar();
+    } catch (er) { toast(er.message); }
+  });
+
   function csv() {
-    const filas = [['Comercio', 'Rubro', 'Barrio', 'WhatsApp', 'Email', 'Estado', 'Vence', 'Ventas mes', 'Var %', 'Ticket', 'Margen %', 'Fiado', 'Último uso']]
-      .concat(lista.map((c) => { const k = c.kpis || {}; return [c.nombre, c.rubro, c.barrio, c.telefono, c.email, ETQ[c.est], (c.est === 'prueba' ? c.prueba_hasta : c.pago_hasta || '').slice(0, 10), Math.round(k.ventasMes || 0), c.var != null ? Math.round(c.var * 100) : '', Math.round(k.ticket || 0), k.margen != null ? Math.round(k.margen * 100) : '', Math.round(k.fiado || 0), (k.ultimoMov || '').slice(0, 10)]; }));
+    const filas = [['Comercio', 'Rubro', 'Barrio', 'WhatsApp', 'Email', 'Servicio', 'Precio', 'Estado', 'Vence', 'Ventas mes', 'Var %', 'Ticket', 'Margen %', 'Fiado', 'Último uso']]
+      .concat(lista.map((c) => { const k = c.kpis || {}; return [c.nombre, c.rubro, c.barrio, c.telefono, c.email, c.servicio || '', precio(c), ETQ[c.est], (c.est === 'prueba' ? c.prueba_hasta : c.pago_hasta || '').slice(0, 10), Math.round(k.ventasMes || 0), c.var != null ? Math.round(c.var * 100) : '', Math.round(k.ticket || 0), k.margen != null ? Math.round(k.margen * 100) : '', Math.round(k.fiado || 0), (k.ultimoMov || '').slice(0, 10)]; }));
     const txt = '﻿' + filas.map((r) => r.map((x) => `"${String(x ?? '').replace(/"/g, '""')}"`).join(';')).join('\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv' })); a.download = 'comercios.csv'; a.click();
   }
@@ -194,7 +228,8 @@
   // ---------- Datos de ejemplo para el modo demo ----------
   function sembrarDemo() {
     const db = api._db.leer();
-    if (db.comercios.some((c) => c.id.startsWith('demo-'))) return;
+    if (db.comercios.some((c) => c.id.startsWith('demo2-'))) return;
+    db.comercios = db.comercios.filter((c) => !c.id.startsWith('demo-'));
     let seed = 11; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     const D = 864e5, now = Date.now();
     const base = [
@@ -208,8 +243,9 @@
       ['Almacén Mi Barrio', 'Almacén', 'Maipú', 'prueba', 1600000],
     ];
     base.forEach(([nombre, rubro, barrio, est, v], i) => {
-      const id = 'demo-' + i;
-      const c = { id, owner: 'o' + i, email: nombre.toLowerCase().replace(/[^a-z]/g, '').slice(0, 12) + '@gmail.com', nombre, rubro, barrio, telefono: '261 15' + (5000000 + Math.floor(r() * 999999)), plan: 'barrio', acepta_ver: true,
+      const id = 'demo2-' + i;
+      const sv = [SERV[0], SERV[3], null, SERV[1], null, SERV[0], SERV[2], null][i];
+      const c = { id, servicio: sv ? sv.nombre : '', precio: sv ? sv.precio : 0, owner: 'o' + i, email: nombre.toLowerCase().replace(/[^a-z]/g, '').slice(0, 12) + '@gmail.com', nombre, rubro, barrio, telefono: '261 15' + (5000000 + Math.floor(r() * 999999)), plan: 'barrio', acepta_ver: true,
         prueba_hasta: new Date(est === 'prueba' ? now + (1 + Math.floor(r() * 12)) * D : now - 40 * D).toISOString(),
         pago_hasta: est === 'activo' ? new Date(now + (3 + Math.floor(r() * 25)) * D).toISOString() : est === 'vencido' ? new Date(now - 6 * D).toISOString() : null,
         mp_preapproval: est === 'activo' && r() > 0.3 ? 'pre-' + i : null, creado: new Date(now - (20 + i * 9) * D).toISOString() };

@@ -1,7 +1,6 @@
 // Crea la suscripción mensual en Mercado Pago para el comercio que está logueado
 // y devuelve el link de pago. Variables (Supabase > Edge Functions > Secrets):
 //   MP_ACCESS_TOKEN  token de producción de Mercado Pago (APP_USR-...)
-//   PRECIO_BARRIO    precio mensual del plan Barrio en pesos (ej. 15000)
 //   APP_URL          https://detrasdelmostrador.github.io/app/
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
@@ -23,12 +22,14 @@ Deno.serve(async (req) => {
     const { data: c } = await sb.from("comercios").select("*").eq("owner", user.id).single();
     if (!c) return json({ error: "No encontramos tu comercio" }, 404);
 
-    const precio = Number(Deno.env.get("PRECIO_BARRIO") ?? "15000");
+    // Cada comercio paga el precio de su servicio, que pone el admin en el panel
+    const precio = Number(c.precio) || 0;
+    if (precio <= 0) return json({ error: "Todavía no tenés un servicio elegido. Escribinos por WhatsApp y lo armamos." }, 400);
     const r = await fetch("https://api.mercadopago.com/preapproval", {
       method: "POST",
       headers: { Authorization: `Bearer ${Deno.env.get("MP_ACCESS_TOKEN")}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        reason: `Detrás del Mostrador · Plan ${c.plan === "empresa" ? "Empresa" : "Barrio"} · ${c.nombre}`,
+        reason: `Detrás del Mostrador · ${c.servicio || "Abono mensual"} · ${c.nombre}`,
         external_reference: c.id,
         payer_email: user.email,
         back_url: Deno.env.get("APP_URL") ?? "https://detrasdelmostrador.github.io/app/",
