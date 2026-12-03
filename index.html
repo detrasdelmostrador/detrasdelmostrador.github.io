@@ -118,6 +118,11 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 .plan h3{margin:0 0 6px;color:var(--gold)}
 .plan p{margin:0}
 .plan-nota{margin:18px 0}
+.fundador{background:var(--gold);color:#12281F;border-radius:14px;padding:18px 20px;margin-bottom:18px}
+.fundador h3{margin:0 0 6px;color:#12281F}
+.fundador ul{margin:8px 0 12px;padding-left:20px}
+.fundador li{margin:3px 0}
+.fundador .btn{background:#12281F;color:#F6EFDC}
 .planes-btns{display:flex;flex-wrap:wrap;gap:10px}
 @media (max-width:720px){.planes-grid{grid-template-columns:1fr}.planes-video{max-width:340px;margin:0 auto}}
 </style>
@@ -224,11 +229,22 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 <div class="planes-grid">
   <video class="planes-video" src="presentacion/video.mp4" poster="presentacion/video-portada.jpg" controls playsinline preload="none"></video>
   <div class="planes-info">
+    <div class="fundador" id="socio-fundador">
+      <h3>Socio Fundador: solo para los primeros 30 comercios de Mendoza</h3>
+      <ul>
+        <li><strong>Precio congelado por 12 meses.</strong></li>
+        <li>Te la dejamos andando en tu local, sin cargo: cargamos tus productos y tu lista de fiados.</li>
+        <li>14 días gratis y sin contrato. Te das de baja con un mensaje.</li>
+        <li>Garantía: si en tu primer mes pago no te mostramos dónde se te va la plata, el segundo mes no lo pagás.</li>
+        <li>Traé otro comercio y tienen un mes gratis cada uno.</li>
+      </ul>
+      <a class="btn" href="https://wa.me/5492616975549?text=Hola%2C%20quiero%20ser%20Socio%20Fundador%20de%20Detr%C3%A1s%20del%20Mostrador">Quiero mi lugar</a>
+    </div>
     <div class="plan"><h3>Plan Emprende · $9.900 por mes</h3><p>Para quien vende por Instagram o WhatsApp sin local: anotás cada pedido con su seña y fecha de entrega, avisás cuando está listo y sabés cuánto ganás.</p></div>
-    <div class="plan"><h3>Plan Barrio</h3><p>Para almacenes, kioscos, despensas, verdulerías y carnicerías. Caja, fiado, stock, venta por kilo, merma y compras, con reporte de cuánto ganás.</p></div>
+    <div class="plan"><h3>Plan Barrio · $15.000 por mes</h3><p>Para almacenes, kioscos, despensas, verdulerías y carnicerías. Caja, fiado, stock, venta por kilo, merma y compras, con reporte de cuánto ganás.</p></div>
     <div class="plan"><h3>Módulo Turista · +$5.000 por mes</h3><p>Para negocios que atienden extranjeros: cobrás en dólares, reales o euros con el cambio del día, mostrás tus precios en portugués e inglés con un QR y tomás reservas con seña (bicis, cabañas, guías, traslados).</p></div>
     <div class="plan"><h3>Plan Empresa</h3><p>Para negocios con más movimiento: sucursales, proveedores, recepción de mercadería y control de inventario.</p></div>
-    <p class="plan-nota"><strong>14 días gratis.</strong> El precio depende del servicio que elijas, sin contrato. Consultanos por WhatsApp.</p>
+    <p class="plan-nota"><strong>14 días gratis, sin contrato.</strong> Pago anual: 12 meses al precio de 10. Los servicios a medida (precios al día, redes, Plan Empresa) se cotizan por WhatsApp.</p>
     <p class="planes-btns">
       <a class="btn main" href="presentacion/">Ver la presentación</a>
       <a class="btn alt" href="app/">Probar la app</a>
