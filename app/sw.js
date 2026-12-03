@@ -1,9 +1,10 @@
 /* Detrás del Mostrador · service worker
-   Guarda la app en el celular para que abra rápido y funcione sin internet.
+   Guarda la app en el celular para que abra sin internet.
+   Con internet trae siempre la última versión; sin internet usa la copia guardada.
    Los datos del negocio NO pasan por acá: quedan en el teléfono (localStorage). */
-const VERSION = 'mostrador-v1';
+const VERSION = 'mostrador-v2';
 const SHELL = [
-  './', './index.html', './app.css', './app.js', './manifest.webmanifest',
+  './', './index.html', './app.css?v=2', './app.js?v=2', './stock.js?v=2', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png',
 ];
@@ -20,6 +21,8 @@ self.addEventListener('activate', (e) => {
   );
 });
 
+const conTiempo = (p, ms) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('lento')), ms); p.then((r) => { clearTimeout(t); res(r); }, (e) => { clearTimeout(t); rej(e); }); });
+
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -27,28 +30,21 @@ self.addEventListener('fetch', (e) => {
   const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !fonts) return;
 
-  // La página: primero internet (para recibir mejoras), si no hay, la guardada.
-  if (req.mode === 'navigate') {
-    e.respondWith(
-      fetch(req).then((res) => {
-        const copy = res.clone();
-        caches.open(VERSION).then((c) => c.put('./index.html', copy));
-        return res;
-      }).catch(() => caches.match('./index.html', { ignoreSearch: true }))
-    );
+  // Tipografías: la copia guardada, y si no hay, internet.
+  if (fonts) {
+    e.respondWith(caches.open(VERSION).then((c) => c.match(req).then((hit) => hit || fetch(req).then((res) => {
+      if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
+      return res;
+    }))));
     return;
   }
 
-  // Todo lo demás: la copia guardada al instante, y se actualiza por detrás.
+  // La app: primero internet (para tener mejoras), si no hay o tarda, la copia guardada.
+  const key = req.mode === 'navigate' ? './index.html' : req;
   e.respondWith(
-    caches.open(VERSION).then((c) =>
-      c.match(req, { ignoreSearch: !fonts }).then((hit) => {
-        const net = fetch(req).then((res) => {
-          if (res && (res.ok || res.type === 'opaque')) c.put(req, res.clone());
-          return res;
-        }).catch(() => hit);
-        return hit || net;
-      })
-    )
+    conTiempo(fetch(req), 4000).then((res) => {
+      if (res && res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put(key, copy)); }
+      return res;
+    }).catch(() => caches.match(key, { ignoreSearch: req.mode === 'navigate' }).then((hit) => hit || caches.match(key, { ignoreSearch: true })))
   );
 });

@@ -15,7 +15,9 @@
   };
   const MEDIOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', debito: 'Débito', credito: 'Crédito', fiado: 'Fiado' };
 
-  const blank = () => ({ cfg: { nombre: '', cats: CATS.slice() }, movs: [], clientes: [], cajas: {} });
+  const blank = () => ({ cfg: { nombre: '', cats: CATS.slice() }, movs: [], clientes: [], cajas: {}, productos: [], proveedores: [], compras: [], stock: [] });
+  // Puntos de enganche para los módulos (stock.js)
+  const HOOKS = { alertas: [], demo: [], movAbrir: [], movSegs: [], movGuardar: [], after: {} };
   let S = load();
 
   function load() {
@@ -117,22 +119,25 @@
   const cliente = (id) => S.clientes.find((c) => c.id === id);
 
   // ---------- Navegación ----------
-  const VIEWS = ['inicio', 'caja', 'reportes', 'clientes'];
   let cajaDia = hoyKey();
 
   function route() {
-    const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
+    const VIEWS = Object.keys(RENDER);
+    const v = vista();
     for (const id of VIEWS) $('#v-' + id).hidden = id !== v;
     $$('.tabs a').forEach((a) => (a.dataset.view === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     document.title = `${TITULOS[v]} · Mostrador`;
     render();
   }
   const TITULOS = { inicio: 'Inicio', caja: 'Caja', reportes: 'Reportes', clientes: 'Clientes' };
-  const vista = () => (VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio');
+  const RENDER = {};
+  const vista = () => (RENDER[location.hash.slice(1)] ? location.hash.slice(1) : 'inicio');
 
   function render() {
     $('#shopName').textContent = S.cfg.nombre || 'Mi comercio';
-    ({ inicio: renderInicio, caja: renderCaja, reportes: renderReportes, clientes: renderClientes })[vista()]();
+    const v = vista();
+    RENDER[v]();
+    (HOOKS.after[v] || []).forEach((f) => f());
   }
 
   // ---------- Piezas comunes ----------
@@ -196,6 +201,7 @@
     const tM = totales(mes);
     if (tM.ventas > 0 && tM.fiado / tM.ventas > 0.15) al.push(['bad', `Este mes el ${Math.round((tM.fiado / tM.ventas) * 100)}% de lo vendido fue fiado. Es mucha plata en la calle.`]);
     if (tM.ventas > 0 && tM.resultado > 0) al.push(['good', `En lo que va del mes vendiste ${money(tM.ventas)} y gastaste ${money(tM.gastos)}.`]);
+    HOOKS.alertas.forEach((f) => f(al));
     if (!S.movs.length) al.push(['', 'Cargá tu primera venta con el botón “+ Venta”. Tarda menos de 10 segundos.']);
     $('#alerts').innerHTML = al.map(([c, t]) => `<li class="${c}">${t}</li>`).join('');
 
@@ -412,6 +418,7 @@
     $('.f-cliente').hidden = !necesitaCli;
     $('.f-cat').hidden = tipoSel !== 'gasto';
     $('#dlgMovT').textContent = (edit ? 'Editar ' : tipoSel === 'venta' ? 'Nueva ' : 'Nuevo ') + TIPOS[tipoSel].label.toLowerCase();
+    HOOKS.movSegs.forEach((f) => f(tipoSel, edit));
     $('#inNota').placeholder = { venta: 'Ej: pan y leche', gasto: 'Ej: proveedor de bebidas', cobro: 'Ej: pagó una parte', retiro: 'Ej: para mí', ingreso: 'Ej: cambio que traje' }[tipoSel];
   }
 
@@ -431,6 +438,7 @@
     $('#inFecha').value = localInput(base);
     $('#btnBorrar').hidden = !edit;
     $('#movErr').textContent = '';
+    HOOKS.movAbrir.forEach((f) => f(edit));
     segs();
     $('#dlgMov').showModal();
     setTimeout(() => $('#inMonto').focus(), 30);
@@ -446,10 +454,15 @@
     if (necesitaCli && (!cid || cid === '__nuevo')) return err('Elegí el cliente.');
     const fecha = $('#inFecha').value ? new Date($('#inFecha').value) : new Date();
     const m = edit || { id: uid() };
+    const extra = {};
+    HOOKS.movGuardar.forEach((f) => f(extra, tipoSel));
     Object.assign(m, {
       tipo: tipoSel, medio: medioSel, monto, fecha: fecha.toISOString(),
       nota: $('#inNota').value.trim(), categoria: tipoSel === 'gasto' ? $('#inCat').value : '', clienteId: cid || '',
-    });
+    }, extra);
+    if (!m.items || !m.items.length) delete m.items;
+    else if (!m.nota) m.nota = extra.notaItems || '';
+    delete m.notaItems;
     if (!edit) S.movs.push(m);
     save();
     $('#dlgMov').close();
@@ -550,7 +563,8 @@
         cajas[k].contado = Math.round(ex + (r() < 0.7 ? 0 : (r() - 0.5) * 3000));
       }
     }
-    S = { cfg: { nombre: S.cfg.nombre || 'Almacén La Esquina', cats: S.cfg.cats.length ? S.cfg.cats : CATS.slice() }, movs, clientes, cajas };
+    S = Object.assign(blank(), { cfg: { nombre: S.cfg.nombre || 'Almacén La Esquina', cats: S.cfg.cats.length ? S.cfg.cats : CATS.slice() }, movs, clientes, cajas });
+    HOOKS.demo.forEach((f) => f(r));
     save();
     toast('Listo: cargamos dos meses de ejemplo.');
     render();
@@ -711,5 +725,21 @@
     setTimeout(() => abrirMov({ tipo: q }), 50);
   }
 
-  route();
+  Object.assign(RENDER, { inicio: renderInicio, caja: renderCaja, reportes: renderReportes, clientes: renderClientes });
+  // Lo que usan los módulos
+  window.DDM = {
+    get S() { return S; }, save, render, route, toast, uid, $, $$, esc, money, short, pct, nf, dayKey, hoyKey, fromKey, addDays,
+    fechaLarga, hora, localInput, parseMonto, kpi, vacio, movsRango, totales, confirmar, descargar, abrirMov, vista,
+    rangoPeriodo, waLink, HOOKS, RENDER, TITULOS, TIPOS, MEDIOS,
+  };
+  // Cuando hay una versión nueva de la app, recargar una vez
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    let recargado = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (recargado || document.querySelector('dialog[open]')) return;
+      recargado = true; location.reload();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', route);
+  else setTimeout(route);
 })();
