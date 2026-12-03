@@ -826,7 +826,14 @@
       if (txt.trim()) toast('No encontramos ese producto. Cargalo en Stock.');
       return false;
     }
-    const q = n > 0 ? n : 1;
+    // Venta por kilo: "0,5" son 500 g; "$2000" calcula los kilos con el precio del producto.
+    let q;
+    const raw = String(n ?? '').trim();
+    if (raw.startsWith('$')) {
+      if (!(p.precio > 0)) { toast(`${p.nombre} no tiene precio: poné la cantidad.`); return false; }
+      q = Math.round((num(raw.slice(1)) / p.precio) * 1000) / 1000;
+    } else q = num(raw === '' ? '1' : raw);
+    if (!(q > 0)) q = 1;
     const ya = vItems.find((x) => x.productoId === p.id);
     if (ya) ya.cant = Math.round((ya.cant + q) * 1000) / 1000;
     else vItems.push({ productoId: p.id, cant: q, precio: p.precio || 0, costo: p.costo || 0 });
@@ -845,7 +852,7 @@
   });
   HOOKS.movSegs.push((tipo) => { $('.f-items').hidden = tipo !== 'venta' || (!D.S.productos.length && !vItems.length); });
   HOOKS.movGuardar.push((extra, tipo) => {
-    if ($('#vBuscar').value.trim()) sumarItem($('#vBuscar').value, num($('#vCant').value));
+    if ($('#vBuscar').value.trim()) sumarItem($('#vBuscar').value, $('#vCant').value);
     if (tipo === 'venta' && vItems.length) {
       extra.items = vItems.map(({ productoId, cant: c, precio, costo }) => ({ productoId, cant: c, precio, costo }));
       extra.notaItems = vItems.map((x) => `${nq.format(x.cant)} ${prod(x.productoId)?.nombre || ''}`).join(', ').slice(0, 80);
@@ -879,7 +886,64 @@
       const gan = o.costo ? o.monto - o.costo : null;
       return `<div class="hbar"><span>${esc(p ? p.nombre : '(borrado)')}</span><span class="track"><span class="fill" style="width:${(o.monto / max) * 100}%;display:block"></span></span><span class="num">${money(o.monto)}<small>${nq.format(Math.round(o.cant * 10) / 10)} u.${gan != null ? ` · ganás ${money(gan)}` : ''}</small></span></div>`;
     }).join('') + '<p class="opt small">Solo cuenta las ventas donde cargaste los productos.</p>';
+  }, () => {
+    // Pérdidas: lo que se tiró, venció o rompió, a precio de costo
+    const [d, h] = D.rangoPeriodo($('#periodo').value);
+    const m = {};
+    for (const x of D.S.stock) {
+      if (x.tipo !== 'merma') continue;
+      const k = dayKey(x.fecha);
+      if (k < d || k > h) continue;
+      const o = m[x.productoId] || (m[x.productoId] = { cant: 0, plata: 0 });
+      const p = prod(x.productoId);
+      o.cant += -x.cant; o.plata += -x.cant * (p?.costo || 0);
+    }
+    const e = Object.entries(m).sort((a, b) => b[1].plata - a[1].plata || b[1].cant - a[1].cant);
+    const card = $('#repMermaCard');
+    card.hidden = !e.length;
+    if (!e.length) return;
+    const tot = e.reduce((a, [, o]) => a + o.plata, 0);
+    const vd = D.totales(D.movsRango(d, h));
+    const max = e[0][1].plata || 1;
+    $('#repMerma').innerHTML = `<p class="hint">Perdiste <b>${money(tot)}</b> a precio de costo${vd.ventas ? ` (${Math.round((tot / vd.ventas) * 1000) / 10}% de lo que vendiste)` : ''}.</p>` +
+      e.slice(0, 8).map(([id, o]) => { const p = prod(id); return `<div class="hbar"><span>${esc(p ? p.nombre : '(borrado)')}</span><span class="track"><span class="fill" style="width:${(o.plata / max) * 100}%;display:block"></span></span><span class="num">${money(o.plata)}<small>${cant(o.cant, p?.unidad)}</small></span></div>`; }).join('');
   }];
+
+  // ---------- Merma del día ----------
+  function abrirMerma() {
+    if (!D.S.productos.length) { toast('Primero cargá productos en Stock.'); return; }
+    llenarListas();
+    const f = $('#formMerma'); f.reset();
+    $('#dlgMerma').showModal();
+    setTimeout(() => f.prod.focus(), 30);
+  }
+  function guardarMerma(e) {
+    e.preventDefault();
+    const f = $('#formMerma'), p = buscarProd(f.prod.value), n = num(f.cant.value);
+    if (!p) { toast('No encontramos ese producto.'); return; }
+    if (!(n > 0)) { toast('Poné cuánto se perdió.'); return; }
+    D.S.stock.push({ id: uid(), fecha: new Date().toISOString(), productoId: p.id, cant: -Math.round(n * 1000) / 1000, tipo: 'merma', nota: f.nota.value });
+    D.save();
+    toast(`Anotado: ${cant(n, p.unidad)} de ${p.nombre}${p.costo ? `, ${money(n * p.costo)} perdidos` : ''}.`);
+    f.prod.value = ''; f.cant.value = ''; f.prod.focus();
+    D.render();
+  }
+
+  // ---------- Lista de precios por WhatsApp ----------
+  function listaPreciosWA() {
+    const f = $('#stFiltro').value;
+    let ps = D.S.productos.filter((p) => p.precio > 0);
+    if (f.startsWith('c:')) ps = ps.filter((p) => p.categoria === f.slice(2));
+    if (!ps.length) { toast('No hay productos con precio para mandar.'); return; }
+    ps.sort((a, b) => (a.categoria || '').localeCompare(b.categoria || '', 'es') || a.nombre.localeCompare(b.nombre, 'es'));
+    const hoy = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' });
+    let txt = `*${D.S.cfg.nombre || 'Precios'}* · precios del ${hoy}\n`, cat = null;
+    for (const p of ps) {
+      if ((p.categoria || '') !== cat) { cat = p.categoria || ''; if (cat) txt += `\n*${cat}*\n`; }
+      txt += `${p.nombre}: ${money(p.precio)}${p.unidad === 'kg' ? ' el kg' : p.unidad === 'lt' ? ' el litro' : ''}\n`;
+    }
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt.slice(0, 3500)), '_blank', 'noopener');
+  }
 
   // ---------- Cargar lista de productos ----------
   let liItems = [];
@@ -1098,10 +1162,12 @@
       case 'mas': $('#dlgMas').showModal(); break;
       case 'prod-nuevo': abrirProd(); break;
       case 'st-csv': bajarStockCSV(); break;
+      case 'st-merma': abrirMerma(); break;
+      case 'st-precios': listaPreciosWA(); break;
       case 'st-scan': { const c = await escanear(); if (c) { const p = buscarProd(c); if (p) abrirProd(p.id); else { toast('Código nuevo: cargá el producto.'); abrirProd(null, { codigo: c }); } } break; }
       case 'pr-scan': { const c = await escanear(); if (c) $('#formProd').codigo.value = c; break; }
       case 'v-scan': { const c = await escanear(); if (c) sumarItem(c, 1); break; }
-      case 'v-add': sumarItem($('#vBuscar').value, num($('#vCant').value)); break;
+      case 'v-add': sumarItem($('#vBuscar').value, $('#vCant').value); break;
       case 'recepcion': abrirCompra({ est: 'recibido' }); break;
       case 'pedido': abrirCompra({ est: 'pedido' }); break;
       case 'co-linea': { const d = agregarLinea(); d.querySelector('.l-prod').focus(); break; }
@@ -1162,6 +1228,7 @@
   });
   $('#prAjustar').addEventListener('click', () => { if (editProd) abrirAjuste(editProd.id); });
   $('#formAjuste').addEventListener('submit', guardarAjuste);
+  $('#formMerma').addEventListener('submit', guardarMerma);
   $('#formCompra').addEventListener('submit', guardarCompra);
   $('#formCompra').addEventListener('input', (e) => {
     const div = e.target.closest('.linea');
@@ -1195,9 +1262,9 @@
   $('#formPagoProv').addEventListener('submit', guardarPagoProv);
   $('#formLista').addEventListener('submit', guardarLista);
   $('#formPreg').addEventListener('submit', preguntar);
-  $('#vBuscar').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sumarItem($('#vBuscar').value, num($('#vCant').value)); } });
+  $('#vBuscar').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sumarItem($('#vBuscar').value, $('#vCant').value); } });
   $('#vBuscar').addEventListener('change', (e) => { if (D.S.productos.some((p) => p.nombre === e.target.value)) { $('#vCant').focus(); $('#vCant').select(); } });
-  $('#vCant').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sumarItem($('#vBuscar').value, num($('#vCant').value)); $('#vBuscar').focus(); } });
+  $('#vCant').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sumarItem($('#vBuscar').value, $('#vCant').value); $('#vBuscar').focus(); } });
   $('#stBuscar').addEventListener('input', renderStock);
   $('#stFiltro').addEventListener('change', renderStock);
   $('#coFiltro').addEventListener('change', renderCompras);
