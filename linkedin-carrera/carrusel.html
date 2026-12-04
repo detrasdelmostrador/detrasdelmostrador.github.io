@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Cristian Roberto Nuñez — Carrera profesional</title>
+<style>
+@page { size: 1080px 1350px; margin: 0; }
+:root{
+  --bg:#12281f; --bg2:#1b3a2d; --paper:#f6efdc; --ink:#17261f;
+  --text:#efe8d4; --muted:#a9b9ae; --gold:#e8a317; --line:#2f5646;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Inter",system-ui,sans-serif;background:#000}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;
+   padding:96px 90px;display:flex;flex-direction:column;page-break-after:always;
+   background:var(--bg);color:var(--text)}
+.s.paper{background:var(--paper);color:var(--ink)}
+.kicker{font-size:26px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.paper .kicker{color:#a86f00}
+h1,h2{font-family:"Inter Display","Inter",sans-serif;font-weight:900;letter-spacing:-.02em;line-height:.95}
+h1{font-size:132px;margin-top:40px}
+h2{font-size:92px;margin-top:28px}
+h1 em,h2 em{font-style:normal;color:var(--gold)}
+.paper h2 em{color:#a86f00}
+p.lead{font-size:38px;line-height:1.35;margin-top:44px;max-width:860px}
+.muted{color:var(--muted)}
+.paper .muted{color:#5b6b61}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;
+      font-size:24px;border-top:2px solid var(--line);padding-top:28px;color:var(--muted)}
+.paper .foot{border-color:#d9ccaa;color:#5b6b61}
+.foot b{color:var(--text);font-weight:700}
+.paper .foot b{color:var(--ink)}
+.swipe{color:var(--gold);font-weight:700}
+.year{position:absolute;right:86px;top:34px;font-family:"Inter Display";font-weight:900;
+      font-size:100px;line-height:1;opacity:.12;letter-spacing:-.04em}
+.role{font-size:34px;font-weight:700;margin-top:30px}
+.co{font-size:30px;margin-top:8px}
+ul.pts{list-style:none;margin-top:48px;display:grid;gap:30px}
+ul.pts li{font-size:33px;line-height:1.35;padding-left:44px;position:relative}
+ul.pts li:before{content:"";position:absolute;left:0;top:16px;width:20px;height:6px;background:var(--gold)}
+.paper ul.pts li:before{background:#a86f00}
+.lesson{margin-top:auto;margin-bottom:36px;padding:34px 38px;border-left:8px solid var(--gold);
+        background:rgba(232,163,23,.10);font-size:32px;line-height:1.35}
+.paper .lesson{background:rgba(168,111,0,.09);border-color:#a86f00}
+.lesson span{display:block;font-size:22px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+.paper .lesson span{color:#a86f00}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:56px}
+.stat{background:var(--bg2);border:2px solid var(--line);padding:34px 32px}
+.stat b{display:block;font-family:"Inter Display";font-size:92px;font-weight:900;color:var(--gold);letter-spacing:-.03em;line-height:1}
+.stat small{display:block;font-size:27px;line-height:1.3;margin-top:14px}
+.big{font-family:"Inter Display";font-weight:900;font-size:200px;color:var(--gold);line-height:.9;letter-spacing:-.04em;margin-top:50px}
+.tl{margin-top:56px;display:grid;gap:0}
+.tl div{display:grid;grid-template-columns:200px 1fr;gap:24px;padding:22px 0;border-bottom:2px solid var(--line);font-size:30px;line-height:1.3}
+.tl div b{color:var(--gold);font-weight:800}
+.principle{margin-top:44px}
+.principle h3{font-size:44px;font-weight:800;letter-spacing:-.01em}
+.principle h3 i{font-style:normal;color:#a86f00;margin-right:16px}
+.principle p{font-size:30px;line-height:1.4;margin-top:12px;color:#3c4a42}
+.tags{display:flex;flex-wrap:wrap;gap:14px;margin-top:40px}
+.tags span{font-size:26px;padding:12px 22px;border:2px solid var(--line);border-radius:40px}
+.cta{margin-top:60px;display:inline-block;background:var(--gold);color:#1b1405;font-weight:800;font-size:38px;padding:26px 40px;align-self:flex-start}
+.cos{margin-top:auto;margin-bottom:44px;display:flex;flex-wrap:wrap;gap:16px}
+.cos span{font-size:28px;font-weight:600;padding:16px 26px;border:2px solid var(--line);background:var(--bg2)}
+.cos span.g{border-color:var(--gold);color:var(--gold)}
+</style>
+</head>
+<body>
+
+<!-- 1 PORTADA -->
+<section class="s">
+  <div class="kicker">Mi carrera en 10 slides</div>
+  <h1>De la góndola<br>a los <em>datos</em>.</h1>
+  <p class="lead">15 años liderando equipos y operaciones en retail, logística y consumo masivo. Hoy, fundador de un proyecto propio.</p>
+  <div class="cos"><span>Cencosud</span><span>HSBC Life</span><span>Pedidos Ya</span><span>Farmacia Del Plata</span><span class="g">Detrás del Mostrador</span></div>
+  <div class="foot"><span><b>Cristian Roberto Nuñez</b> · Mendoza, Argentina</span><span class="swipe">Deslizá →</span></div>
+</section>
+
+<!-- 2 NUMEROS -->
+<section class="s">
+  <div class="kicker">En números</div>
+  <h2>Lo que se mide,<br>se <em>mejora</em>.</h2>
+  <div class="grid">
+    <div class="stat"><b>15+</b><small>años en retail, logística y consumo masivo</small></div>
+    <div class="stat"><b>50</b><small>personas a cargo en un mismo local</small></div>
+    <div class="stat"><b>99,8%</b><small>de efectividad de inventario, reconocida por casa central</small></div>
+    <div class="stat"><b>&lt;1,2%</b><small>de mermas con prevención de pérdidas</small></div>
+    <div class="stat"><b>+20%</b><small>de crecimiento interanual de ventas</small></div>
+    <div class="stat"><b>3</b><small>Dark Stores abiertas desde cero en Mendoza</small></div>
+  </div>
+  <div class="foot"><span><b>Cristian Nuñez</b></span><span>02 / 10</span></div>
+</section>
+
+<!-- 3 CENCOSUD -->
+<section class="s paper">
+  <div class="year">2011</div>
+  <div class="kicker">Capítulo 1 · 2011 – 2018</div>
+  <h2>Aprender el negocio <em>desde el piso</em>.</h2>
+  <div class="role">Sub Gerente → Gerente de Local</div>
+  <div class="co muted">Cencosud S.A. · Vea / Jumbo · Canal supermercado</div>
+  <ul class="pts">
+    <li>Entré como Sub Gerente y me promovieron a Gerente de Local.</li>
+    <li>Operación total del local con 50 personas a cargo.</li>
+    <li>Planificación de sectores con base en EBITDA y objetivos de crecimiento interanual.</li>
+    <li>Control de merma y de la cadena de suministro interna.</li>
+  </ul>
+  <div class="lesson"><span>Lo que aprendí</span>La rentabilidad no se decide en una planilla: se juega todos los días en la góndola, con el equipo.</div>
+  <div class="foot"><span><b>Cristian Nuñez</b></span><span>03 / 10</span></div>
+</section>
+
+<!-- 4 HSBC -->
+<section class="s">
+  <div class="year">2019</div>
+  <div class="kicker">Capítulo 2 · 2019 – 2020</div>
+  <h2>Salir del local para <em>entender al cliente</em>.</h2>
+  <div class="role">Asesor Comercial</div>
+  <div class="co muted">Banco HSBC Life · Mendoza</div>
+  <ul class="pts">
+    <li>Desarrollo y fidelización de cartera de clientes corporativos e individuales.</li>
+    <li>Prospección activa y análisis de mercado.</li>
+    <li>Planes comerciales con objetivos de venta mensuales.</li>
+  </ul>
+  <div class="lesson"><span>Lo que aprendí</span>Vender bien es escuchar primero. Una cartera se construye con confianza, no con descuentos.</div>
+  <div class="foot"><span><b>Cristian Nuñez</b></span><span>04 / 10</span></div>
+</section>
+
+<!-- 5 PEDIDOS YA STORE MANAGER -->
+<section class="s paper">
+  <div class="year">2020</div>
+  <div class="kicker">Capítulo 3 · 2020 – 2025</div>
+  <h2>Abrir algo que <em>no existía</em>.</h2>
+  <div class="role">Store Manager</div>
+  <div class="co muted">Pedidos Ya · Mendoza</div>
+  <ul class="pts">
+    <li>Apertura y puesta en marcha de las primeras 3 Dark Stores de Pedidos Ya en Mendoza, desde cero.</li>
+    <li>+20% de crecimiento interanual en el primer año.</li>
+    <li>99,8% de efectividad de inventario: referencia para la casa central en Buenos Aires.</li>
+    <li>Mermas por debajo del 1,2% y mentoreo de colaboradores que crecieron conmigo.</li>
+  </ul>
+  <div class="lesson"><span>Lo que aprendí</span>En un negocio nuevo, el orden es velocidad. Procesos claros desde el día uno sostienen el crecimiento.</div>
+  <div class="foot"><span><b>Cristian Nuñez</b></span><span>05 / 10</span></div>
+</section>
+
+<!-- 6 TEAM LEADER -->
+<section class="s">
+  <div class="year">2025</div>
+  <div class="kicker">Capítulo 4 · 2025</div>
+  <h2>De una tienda a <em>una región</em>.</h2>
+  <div class="role">Team Leader · Unidad Mundo Shopper</div>
+  <div class="co muted">Pedidos Ya · Cuyo y Neuquén</div>
+  <ul class="pts">
+    <li>Responsable de 9 puntos de venta en Cuyo y Neuquén.</li>
+    <li>Coordinación de la operación con grandes cadenas: Vea, Carrefour y La Anónima.</li>
+    <li>Capacitación de equipos de shoppers con foco en calidad y servicio.</li>
+    <li>Seguimiento de métricas de eficiencia y reportes para la gerencia regional.</li>
+  </ul>
+  <div class="lesson"><span>Lo que aprendí</span>A escala, liderar es enseñar a otros a leer sus propios indicadores.</div>
+  <div class="foot"><span><b>Cristian Nuñez</b></span><span>06 / 10</span></div>
+</section>
+
+<!-- 7 FARMACIA -->
+<section class="s paper">
+  <div class="year">2026</div>
+  <div class="kicker">Capítulo 5 · 2026</div>
+  <h2>Reconstruir <em>un equipo</em>.</h2>
+  <div class="role">Gerente Comercial de Sucursal</div>
+  <div class="co muted">Farmacia Del Plata · Plaza Mendoza</div>
+  <ul class="pts">
+    <li>Equipo de 46 personas: recuperé la cohesión y estandaricé venta y atención en menos de 4 meses.</li>
+    <li>Menos tiempo de atención y menos fuga de clientes, con un equipo que acompaña cada compra.</li>
+    <li>Rediseño de góndolas y exhibición: indicadores en mejora mes a mes.</li>
+  </ul>
+  <div class="lesson"><span>Lo que aprendí</span>Un equipo desmotivado no necesita más control. Necesita orden, un objetivo claro y alguien que trabaje a la par.</div>
+  <div class="foot"><span><b>Cristian Nuñez</b></span><span>07 / 10</span></div>
+</section>
+
+<!-- 8 FUNDADOR -->
+<section class="s">
+  <div class="kicker">Capítulo 6 · Hoy</div>
+  <h2>Llevar todo eso <em>al comercio de barrio</em>.</h2>
+  <div class="role">Fundador · Detrás del Mostrador</div>
+  <div class="co muted">Mendoza</div>
+  <p class="lead" style="font-size:34px;margin-top:40px">Durante 15 años usé indicadores que el almacén de la esquina nunca tuvo. Creé Detrás del Mostrador para cambiar eso.</p>
+  <ul class="pts" style="margin-top:36px">
+    <li>App de caja, stock y fiado, desde la compu o el celu.</li>
+    <li>Precios y margen claros: cuánto subir cuando sube el mayorista.</li>
+    <li>Un reporte mensual con lo que conviene mirar primero.</li>
+  </ul>
+  <div class="foot"><span><b>detrasdelmostrador.github.io</b></span><span>08 / 10</span></div>
+</section>
+
+<!-- 9 PRINCIPIOS -->
+<section class="s paper">
+  <div class="kicker">Cómo trabajo</div>
+  <h2>Tres ideas que <em>me acompañan</em>.</h2>
+  <div class="principle"><h3><i>01</i>Los números son del equipo.</h3><p>Si solo el gerente entiende los indicadores, nadie los puede mejorar. Enseñarlos es parte del trabajo.</p></div>
+  <div class="principle"><h3><i>02</i>El orden también es rentabilidad.</h3><p>Inventario, mermas, góndola y procesos ordenados se notan en el resultado.</p></div>
+  <div class="principle"><h3><i>03</i>Aprender nunca termina.</h3><p>Técnico en Gestión de Empresas (UNCuyo). Hoy curso la Lic. en Gestión Tecnológica para las Organizaciones y aplico IA en mi propio proyecto.</p></div>
+  <div class="foot"><span><b>Cristian Nuñez</b></span><span>09 / 10</span></div>
+</section>
+
+<!-- 10 CIERRE -->
+<section class="s">
+  <div class="kicker">El recorrido</div>
+  <div class="tl">
+    <div><b>2011–18</b><span>Cencosud · Sub Gerente → Gerente de Local</span></div>
+    <div><b>2019–20</b><span>HSBC Life · Asesor Comercial</span></div>
+    <div><b>2020–25</b><span>Pedidos Ya · Store Manager</span></div>
+    <div><b>2025</b><span>Pedidos Ya · Team Leader regional</span></div>
+    <div><b>2026</b><span>Farmacia Del Plata · Gerente de Sucursal</span></div>
+    <div><b>Hoy</b><span>Fundador · Detrás del Mostrador</span></div>
+  </div>
+  <div class="tags">
+    <span>Liderazgo de equipos</span><span>Operaciones retail</span><span>KPIs y EBITDA</span>
+    <span>Logística de última milla</span><span>Canal moderno</span><span>Transformación digital</span>
+  </div>
+  <div class="cta">¿Hablamos? Escribime por mensaje →</div>
+  <div class="foot"><span><b>Cristian Roberto Nuñez</b> · Mendoza</span><span>10 / 10</span></div>
+</section>
+
+</body>
+</html>
