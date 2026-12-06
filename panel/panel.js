@@ -45,7 +45,7 @@
     if (!ses && modo !== 'demo') return login();
     $('#pUser').textContent = ses ? ses.email : 'Modo demo';
     $('#pSalir').hidden = modo === 'demo';
-    if (modo !== 'demo' && !(await api.esAdmin())) { main.innerHTML = '<div class="card"><p>Esta cuenta no es administradora. Agregala en la tabla <code>admins</code> de Supabase (ver supabase/LEEME.md).</p></div>'; return; }
+    if (modo !== 'demo' && !(await api.esAdmin())) { main.innerHTML = `<div class="card"><h2 class="ctitle">Este panel es solo para el equipo de Detrás del Mostrador</h2><p>Entraste con <b>${esc(ses.email)}</b>. Si sos cliente, tu lugar es la app: <a class="btn main" href="../app/">Ir a mi app</a></p><p class="opt small">¿Sos del equipo? Salí y entrá con el mail del negocio.</p></div>`; return; }
     await cargar();
   }
   $('#pSalir').onclick = async () => { await api.salir(); location.reload(); };

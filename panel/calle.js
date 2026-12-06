@@ -156,15 +156,16 @@
         </div>
       </form>
 
-      <section class="card">
-        <div class="crow"><h2 class="ctitle">Fotos del negocio</h2><label class="btn sm main">📷 Sacar foto<input type="file" accept="image/*" capture="environment" id="cFoto" hidden multiple></label></div>
+      <details class="card mas"${fotos.length ? ' open' : ''}><summary><h2 class="ctitle">Fotos del negocio (${fotos.length})</h2><span class="opt small">opcional</span></summary>
+      <section>
+        <div class="crow"><span></span><label class="btn sm main">📷 Sacar foto<input type="file" accept="image/*" capture="environment" id="cFoto" hidden multiple></label></div>
         <p class="opt small">Frente, góndolas, mostrador, cuaderno de fiado, lista de precios. Sirven para el diagnóstico y para el antes y después.</p>
         <div class="fotos" id="cFotos">${fotos.map((x) => `<figure data-foto="${x.id}"><img alt=""><figcaption>${fechaC(x.fecha)}${x.nota ? ' · ' + esc(x.nota) : ''}</figcaption><button type="button" class="x" data-c="delfoto" data-id="${x.id}" aria-label="Borrar foto">×</button></figure>`).join('') || '<p class="opt">Sin fotos todavía.</p>'}</div>
-      </section>
+      </section></details>
 
       <section class="card">
         <h2 class="ctitle">Diagnóstico</h2>
-        <div class="diag">${DIAG.map((d) => `<div class="dq"><p>${esc(d.q)}</p><div class="seg wrap" role="radiogroup">${d.ops.map((o, i) => `<button type="button" role="radio" aria-checked="${f.diag?.[d.k] === i}" data-diag="${d.k}" data-v="${i}" class="${d.mal.includes(i) ? 'malo' : ''}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div>
+        <div class="diag">${DIAG.map((d, di) => (di === 5 ? '</div><details class="mas-preg"><summary class="link">Más preguntas (opcional)</summary><div class="diag">' : '') + `<div class="dq"><p>${esc(d.q)}</p><div class="seg wrap" role="radiogroup">${d.ops.map((o, i) => `<button type="button" role="radio" aria-checked="${f.diag?.[d.k] === i}" data-diag="${d.k}" data-v="${i}" class="${d.mal.includes(i) ? 'malo' : ''}">${esc(o)}</button>`).join('')}</div></div>`).join('')}</div></details>
         <label class="lbl">"Si pudieras resolver una sola cosa este mes…" (con sus palabras)<textarea name="dolor" form="fFicha" rows="2" placeholder="Ej. 'No sé si gano o pierdo', 'me fían y no me pagan'">${esc(f.dolor)}</textarea></label>
       </section>
 
@@ -203,7 +204,8 @@
       </section>
       </details>
 
-      <section class="card">
+      <details class="card mas"${f.servicio || plan.acciones.length ? ' open' : ''}><summary><h2 class="ctitle">Propuesta: plan y precio</h2><span class="opt small">cuando ya le interesa</span></summary>
+      <section>
         <h2 class="ctitle">Plan estratégico</h2>
         ${sug.length ? `<p class="sug">Según el diagnóstico le sirve: ${sug.map((s) => `<b>${esc(s)}</b>`).join(', ')}.</p>` : '<p class="opt small">Completá el diagnóstico y te sugiero servicios y acciones.</p>'}
         <label class="lbl">Objetivo a 90 días<input name="objetivo" form="fFicha" value="${esc(plan.objetivo)}" placeholder="Ej. Saber la ganancia real y subir el margen al 25%"></label>
@@ -215,7 +217,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section>
         <h2 class="ctitle">Servicio y precio</h2>
         <div class="g2">
           <label>Servicio<select id="cServ"><option value="">Elegí…</option>${SERV.map((s, i) => `<option value="${i}" ${f.servicio === s.nombre ? 'selected' : ''}>${esc(s.nombre)}${s.precio ? ' · ' + money(s.precio) : ''}</option>`).join('')}<option value="otro" ${f.servicio && !SERV.some((s) => s.nombre === f.servicio) ? 'selected' : ''}>A medida</option></select></label>
@@ -227,14 +229,14 @@
           ${f.tel ? `<a class="btn sm" href="${waLink(f.tel, msgPresentacion(f))}" target="_blank" rel="noopener">Mandar presentación</a>` : ''}
           ${f.tel ? `<a class="btn sm" href="${waLink(f.tel, msgPropuesta(f))}" target="_blank" rel="noopener">Mandar propuesta</a>` : ''}
         </div>
-      </section>
+      </section></details>
 
-      <section class="card">
-        <h2 class="ctitle">Notas de visitas</h2>
+      <details class="card mas"${(f.notas || []).length ? ' open' : ''}><summary><h2 class="ctitle">Notas de visitas (${(f.notas || []).length})</h2></summary>
+      <section>
         <label class="lbl">Nota de hoy<textarea id="cNota" rows="2" placeholder="Qué hablaron, qué le interesó…"></textarea></label>
         <div class="row-btns"><label class="chk"><input type="checkbox" id="cVisita" checked> Fue una visita al local</label><button class="btn sm" type="button" data-c="nota">Agregar nota</button></div>
         <ul class="notas">${(f.notas || []).slice().reverse().map((n) => `<li><b>${fechaC(n.fecha)}${n.visita ? ' · visita' : ''}</b> ${esc(n.txt)}</li>`).join('')}</ul>
-      </section>
+      </section></details>
       <div class="guardar-bar"><button class="btn main big" type="submit" form="fFicha">Guardar ficha</button></div>`;
     // fotos
     for (const x of fotos) { const u = URL.createObjectURL(x.blob); urls.push(u); const im = root.querySelector(`[data-foto="${x.id}"] img`); if (im) im.src = u; }

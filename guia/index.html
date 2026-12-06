@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de uso · Detrás del Mostrador</title>
+<meta name="description" content="Cómo usar la app de Detrás del Mostrador, paso a paso.">
+<link rel="icon" type="image/png" href="../app/icons/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #12281f; --gold: #e8a317; --paper: #f5eedc; --ink: #17261f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Instrument Sans', system-ui, sans-serif; color: var(--ink); background: var(--paper); font-size: 17px; line-height: 1.45; }
+  header.tapa { background: var(--bg); color: #fff; padding: 40px 24px; text-align: center; }
+  header.tapa img { width: 96px; height: 96px; border-radius: 16px; }
+  h1, h2 { font-family: 'Big Shoulders Display', sans-serif; text-transform: uppercase; line-height: 1; margin: 0; }
+  h1 { font-size: 44px; margin-top: 14px; }
+  header.tapa p { margin: 10px auto 0; max-width: 520px; opacity: .9; }
+  .acciones { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .acciones a, .acciones button { background: var(--gold); color: var(--ink); border: 0; border-radius: 6px; padding: 12px 18px; font: 700 16px 'Instrument Sans', sans-serif; text-decoration: none; cursor: pointer; }
+  main { max-width: 860px; margin: 0 auto; padding: 18px; }
+  .indice { background: #fff; border-radius: 8px; padding: 16px 20px; margin: 10px 0 24px; }
+  .indice ol { margin: 6px 0 0; columns: 2; }
+  .indice a { color: var(--ink); }
+  section.h { background: #fffaf0; border: 1.5px solid #d9ceb4; border-radius: 10px; padding: 22px; margin: 0 0 22px; display: grid; grid-template-columns: 1fr 220px; gap: 22px; align-items: start; break-inside: avoid; page-break-inside: avoid; }
+  section.h.sin-img { grid-template-columns: 1fr; }
+  section.h h2 { font-size: 32px; display: flex; align-items: center; gap: 10px; }
+  section.h h2 img { width: 34px; height: 34px; border-radius: 6px; }
+  .que { font-weight: 600; margin: 8px 0 12px; }
+  ol.pasos { list-style: none; padding: 0; margin: 0; counter-reset: p; display: grid; gap: 10px; }
+  ol.pasos li { counter-increment: p; display: grid; grid-template-columns: 30px 1fr; gap: 10px; }
+  ol.pasos li::before { content: counter(p); width: 28px; height: 28px; border-radius: 50%; background: var(--bg); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  .ojo { background: #fff3d1; border-left: 4px solid var(--gold); padding: 8px 12px; margin-top: 12px; border-radius: 4px; }
+  .ojo p { margin: 4px 0; }
+  figure { margin: 0; }
+  figure img { width: 100%; border-radius: 12px; border: 4px solid var(--bg); display: block; }
+  footer { text-align: center; padding: 20px; font-size: 14px; opacity: .8; }
+  @media (max-width: 640px) { section.h { grid-template-columns: 1fr; } figure { max-width: 260px; margin: 0 auto; } .indice ol { columns: 1; } }
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    body { background: #fff; font-size: 13px; }
+    header.tapa { -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 28px; }
+    .acciones { display: none; }
+    section.h { grid-template-columns: 1fr 170px; padding: 16px; }
+    section.h, ol.pasos li::before, .ojo, figure img { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .salto { page-break-before: always; }
+  }
+</style>
+</head>
+<body>
+<header class="tapa">
+  <img src="../app/icons/icon-512.png" alt="Logo de Detrás del Mostrador">
+  <h1>Guía de uso de la app</h1>
+  <p>Todo lo que necesitás para usar la app en tu comercio, paso a paso. Cada pantalla de la app también tiene su botón <b>“? Ayuda”</b> con esta misma explicación.</p>
+  <div class="acciones"><a href="../app/">Abrir la app</a><button type="button" onclick="print()">Imprimir o guardar en PDF</button></div>
+</header>
+<main>
+  <nav class="indice" aria-label="Índice"><b>En esta guía</b><ol id="indice"></ol></nav>
+  <div id="secciones"></div>
+</main>
+<footer>
+  <img src="../app/icons/icon-192.png" alt="" width="32" height="32" style="vertical-align:middle;border-radius:6px"> Detrás del Mostrador · ¿Dudas? Escribinos por WhatsApp desde la app.
+</footer>
+<script src="../app/ayuda.js"></script>
+<script>
+  // Los textos salen de app/ayuda.js: si cambia la ayuda de la app, cambia la guía.
+  const A = window.DDM_AYUDA;
+  const ORDEN = ['arranque', 'escaner', 'inicio', 'venta', 'caja', 'stock', 'compras', 'proveedores', 'clientes', 'reportes', 'pedidos', 'turistas', 'turnos'];
+  const IMG = { arranque: 'arranque', escaner: 'escaner', inicio: 'inicio', venta: 'venta', caja: 'caja', stock: 'stock', compras: 'compras', proveedores: 'proveedores', clientes: 'clientes', reportes: 'reportes', pedidos: 'pedidos', turistas: 'turistas', turnos: 'turnos' };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.getElementById('indice').innerHTML = ORDEN.map((k) => `<li><a href="#${k}">${esc(A[k].t)}</a></li>`).join('');
+  document.getElementById('secciones').innerHTML = ORDEN.map((k, i) => {
+    const a = A[k];
+    return `<section class="h${IMG[k] ? '' : ' sin-img'}${i === 1 ? ' salto' : ''}" id="${k}">
+      <div>
+        <h2><img src="../app/icons/icon-192.png" alt="">${esc(a.t)}</h2>
+        <p class="que">${esc(a.que)}</p>
+        <ol class="pasos">${a.pasos.map((p) => `<li>${esc(p)}</li>`).join('')}</ol>
+        ${a.ojo.length ? `<div class="ojo">${a.ojo.map((o) => `<p>💡 ${esc(o)}</p>`).join('')}</div>` : ''}
+      </div>
+      ${IMG[k] ? `<figure><img src="img/${IMG[k]}.jpg" alt="Pantalla de ${esc(a.t)}" loading="eager"></figure>` : ''}
+    </section>`;
+  }).join('');
+</script>
+</body>
+</html>
