@@ -195,3 +195,6 @@ details.mas section { display: grid; gap: 10px; border-top: 1px solid var(--rule
   .toast { bottom: 150px; }
   .ad { grid-template-columns: minmax(0, 1.3fr) 1fr 1fr 44px; font-size: 13px; }
 }
+details.mas-preg { margin-top: 4px; }
+details.mas-preg > summary { cursor: pointer; padding: 8px 0; }
+details.mas-preg .diag { margin-top: 8px; }

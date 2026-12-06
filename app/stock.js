@@ -95,50 +95,97 @@
     if (!t) return null;
     const ps = D.S.productos;
     const code = t.replace(/\s/g, '');
-    let p = ps.find((x) => x.codigo && x.codigo === code) || ps.find((x) => x.nombre === t) || ps.find((x) => norm(x.nombre) === norm(t));
+    let p = ps.find((x) => x.codigo && (x.codigo === code || x.codigo === '0' + code || '0' + x.codigo === code)) || ps.find((x) => x.nombre === t) || ps.find((x) => norm(x.nombre) === norm(t));
     if (p) return p;
     const q = norm(t);
     const l = ps.filter((x) => norm(x.nombre).includes(q));
     return l.length === 1 ? l[0] : null;
   }
 
-  // ---------- Escáner de códigos con la cámara ----------
-  async function escanear() {
-    if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
-      toast('Este navegador no lee códigos con la cámara. Escribilo o usá un lector USB.');
-      return null;
+  // ---------- Lector de códigos: cámara del celular o pistola lectora ----------
+  // Usa el lector que trae el celular (Chrome en Android). Si no tiene, carga uno propio (ZXing, gratis, queda guardado).
+  const FORMATOS = ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'code_93', 'itf', 'codabar', 'qr_code', 'data_matrix'];
+  let zxingP = null;
+  const cargarZXing = () => zxingP || (zxingP = new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = 'vendor/zxing.min.js?v=1';
+    sc.onload = () => res(window.ZXing);
+    sc.onerror = () => { zxingP = null; rej(new Error('No se pudo cargar el lector. Conectate a internet una vez y probá de nuevo.')); };
+    document.head.appendChild(sc);
+  }));
+  async function crearLector() {
+    if ('BarcodeDetector' in window) {
+      try {
+        const sop = await window.BarcodeDetector.getSupportedFormats();
+        const f = FORMATOS.filter((x) => sop.includes(x));
+        if (f.length) {
+          const det = new window.BarcodeDetector({ formats: f });
+          return async (v) => { const r = await det.detect(v); return r[0]?.rawValue || null; };
+        }
+      } catch {}
     }
-    let det;
-    try { det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'] }); }
-    catch { det = new window.BarcodeDetector(); }
+    const Z = await cargarZXing();
+    const hints = new Map();
+    hints.set(Z.DecodeHintType.TRY_HARDER, true);
+    const rd = new Z.MultiFormatReader();
+    rd.setHints(hints);
+    const cv = document.createElement('canvas'), ctx = cv.getContext('2d', { willReadFrequently: true });
+    return async (v) => {
+      const w = v.videoWidth, h = v.videoHeight;
+      if (!w) return null;
+      const k = Math.min(1, 900 / w);
+      cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      ctx.drawImage(v, 0, 0, cv.width, cv.height);
+      try { return rd.decodeWithState(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(cv)))).getText(); }
+      catch { return null; }
+    };
+  }
+  async function abrirCamara(video) {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('Este navegador no deja usar la cámara. Escribí el código o usá una pistola lectora.');
     let stream;
-    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }); }
-    catch { toast('No se pudo abrir la cámara. Revisá el permiso.'); return null; }
-    const video = $('#scVideo'), dlg = $('#dlgScan');
+    try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false }); }
+    catch { throw new Error('No se pudo abrir la cámara. Tocá el candado de arriba (al lado de la dirección) y permití la cámara.'); }
     video.srcObject = stream;
-    dlg.showModal();
     try { await video.play(); } catch {}
+    return () => { stream.getTracks().forEach((t) => t.stop()); video.srcObject = null; };
+  }
+  function bip() {
+    navigator.vibrate?.(60);
+    try {
+      const ac = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = 1500; g.gain.value = 0.07;
+      o.connect(g).connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + 0.09);
+      o.onended = () => ac.close();
+    } catch {}
+  }
+
+  // Lectura de un solo código (para llenar un campo)
+  async function escanear() {
+    const video = $('#scVideo'), dlg = $('#dlgScan');
+    let leer, parar;
+    try { leer = await crearLector(); } catch (e) { toast(e.message); return null; }
+    dlg.showModal();
+    try { parar = await abrirCamara(video); } catch (e) { dlg.close(); toast(e.message); return null; }
     return new Promise((res) => {
       let listo = false;
       const fin = (v) => {
         if (listo) return; listo = true;
-        stream.getTracks().forEach((t) => t.stop());
-        video.srcObject = null;
+        parar();
         if (dlg.open) dlg.close();
         res(v);
       };
       dlg.addEventListener('close', () => fin(null), { once: true });
       const tick = async () => {
         if (listo) return;
-        try {
-          const r = await det.detect(video);
-          if (r.length && r[0].rawValue) { navigator.vibrate?.(60); return fin(r[0].rawValue); }
-        } catch {}
-        setTimeout(tick, 180);
+        try { const c = await leer(video); if (c) { bip(); return fin(c); } } catch {}
+        setTimeout(tick, 150);
       };
       tick();
     });
   }
+
 
   // ---------- IA (Claude) ----------
   const IA_KEY = 'ddm-ia-key';
@@ -267,7 +314,7 @@
       <span class="qty ${e}">${cant(s, p.unidad)}${e ? `<em>${e === 'sin' ? 'sin stock' : 'reponer'}</em>` : ''}</span></button></li>`;
   }
 
-  const TIPO_MOV = { inicial: 'Stock inicial', recepcion: 'Recepción', venta: 'Venta', conteo: 'Conteo', merma: 'Pérdida', entrada: 'Entrada' };
+  const TIPO_MOV = { inicial: 'Stock inicial', recepcion: 'Recepción', venta: 'Venta', conteo: 'Conteo', merma: 'Pérdida', entrada: 'Entrada', salida: 'Salida' };
   function movsStock(limite = 15, pid = null) {
     const l = [];
     for (const x of D.S.stock) if (!pid || x.productoId === pid) l.push(x);
@@ -1279,4 +1326,18 @@
     try { const v = inKey.value.trim(); if (v) localStorage.setItem(IA_KEY, v); else localStorage.removeItem(IA_KEY); } catch {}
   });
   document.addEventListener('click', (e) => { if (e.target.closest('[data-action="ajustes"]')) inKey.value = iaKey(); });
+
+  // Para el modo escáner (escaner.js)
+  D.st = {
+    buscarProd, stockMap, abrirProd, abrirAjuste, prod, cant, num, crearLector, abrirCamara, bip,
+    alCrear: (cb) => { prodVolver = cb; },
+    ventaConItems(items) {
+      D.abrirMov({ tipo: 'venta' });
+      vItems = items.map((x) => ({ productoId: x.productoId, cant: x.cant, precio: x.precio || 0, costo: x.costo || 0 }));
+      pintarVItems();
+      $('.f-items').hidden = false;
+      const tot = vItems.reduce((a, x) => a + x.cant * x.precio, 0);
+      if (tot > 0) $('#inMonto').value = String(Math.round(tot * 100) / 100).replace('.', ',');
+    },
+  };
 })();
