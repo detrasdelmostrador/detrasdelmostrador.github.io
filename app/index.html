@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 <link rel="stylesheet" href="nube.css?v=5">
 </head>
 <body>
@@ -143,6 +143,12 @@
       </div>
       <div class="card" id="repProdCard" hidden><h2 class="ctitle">Lo que más vendiste</h2><div id="repProd"></div></div>
       <div class="card" id="repMermaCard" hidden><h2 class="ctitle">Lo que se perdió (merma)</h2><div id="repMerma"></div></div>
+      <div class="card ia-plan" id="repIA">
+        <h2 class="ctitle">Qué mirar primero</h2>
+        <p class="opt small" id="repIAinfo">La IA lee tus ventas, márgenes, stock, fiado y pérdidas de los últimos 30 días y te dice las 3 cosas que más plata mueven.</p>
+        <ol class="ia-pasos" id="repIAout" hidden></ol>
+        <button class="btn main" type="button" data-action="ia-plan" id="repIAbtn">Armar mis 3 prioridades</button>
+      </div>
       <div class="card"><h2 class="ctitle">Lectura del período</h2><ul class="reading" id="repLectura"></ul></div>
     </section>
 
@@ -837,7 +843,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="app.js?v=2"></script>
-<script src="stock.js?v=4"></script>
+<script src="stock.js?v=5"></script>
 <script src="pedidos.js?v=2"></script>
 <script src="turista.js?v=1"></script>
 <script src="peluqueria.js?v=1"></script>
