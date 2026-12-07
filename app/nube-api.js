@@ -41,6 +41,7 @@
       async enviarCodigo(email) { const s = await cliente(); ok(await s.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })); },
       async verificar(email, token) { const s = await cliente(); ok(await s.auth.verifyOtp({ email, token, type: 'email' })); },
       async salir() { const s = await cliente(); await s.auth.signOut(); },
+      async token() { const s = await cliente(); const { data } = await s.auth.getSession(); return data.session?.access_token || null; },
       async miComercio() { const s = await cliente(); return ok(await s.from('comercios').select('*').maybeSingle()); },
       async crearComercio(d) {
         const s = await cliente();

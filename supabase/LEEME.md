@@ -36,3 +36,16 @@ Volvé a correr `schema.sql` entero en **SQL Editor** (se puede correr más de u
 - La tabla `solicitudes`: los pedidos del **Botón de baja** y del **Botón de arrepentimiento** de `/baja/`. Aparecen en Mi Panel, en "Para hacer hoy". **Hay que confirmarlos con el código dentro de las 24 horas.**
 - Mientras no lo corras, la app sigue andando igual y `/baja/` manda el pedido por WhatsApp o email.
 Si algún día cambiás el contrato: copiá la versión vieja a `legal/versiones/`, cambiá la fecha en `legal/index.html` y `terminosVersion` en `app/nube-config.js`. La app le pide a cada comercio que acepte la nueva.
+
+## IA incluida en el abono — 7 de diciembre de 2026
+Con esto los comercios usan la IA (leer facturas, preguntas, "Qué mirar primero") **sin sacar ninguna clave**: la pagás vos y va dentro del abono.
+1. Sacá una clave en https://console.anthropic.com/settings/keys y cargale saldo. Ponele un **límite de gasto mensual** en *Limits* para dormir tranquilo.
+2. Volvé a correr `schema.sql` entero en **SQL Editor** (agrega la tabla `ia_uso` y el límite diario).
+3. **Edge Functions → Secrets**: `ANTHROPIC_API_KEY` = tu clave. Opcional: `IA_LIMITE_DIA` (usos por comercio por día, 30 si no lo ponés).
+4. Desplegar la función `ia` (con verificación de JWT, como `mp-suscribir`).
+
+Cómo funciona:
+- Solo la usan comercios con prueba o abono vigente (más 3 días de gracia). Si vence, la app le pide pagar.
+- Cada comercio tiene un tope por día. Cuántas veces la usó cada uno queda en la tabla `ia_uso`.
+- Si un comercio cargó su propia clave en Ajustes, se usa esa y no gasta la tuya.
+- Mientras la función no esté desplegada, los que no tienen clave propia ven "La IA no está disponible ahora".
