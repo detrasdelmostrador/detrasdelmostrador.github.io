@@ -279,16 +279,20 @@
       proveedores: S.proveedores.length > 0,
     };
   }
-  const tieneIA = () => { try { return !!localStorage.getItem('ddm-ia-key'); } catch { return false; } };
+  // Hay IA si cargaste tu clave, o si tenés cuenta en la nube (viene incluida en el abono)
+  const tieneIA = () => {
+    if (window.DDMApi && window.DDMApi.modo === 'supabase') return true;
+    try { return !!localStorage.getItem('ddm-ia-key'); } catch { return false; }
+  };
   function aplicar() {
     const m = mods();
     for (const k of Object.keys(MODS)) {
       $$(`.tabs a[data-view="${k}"], #dlgMas a[href="#${k}"]`).forEach((a) => { a.hidden = !m[k]; });
       if (!m[k] && D.vista() === k) location.hash = '#inicio';
     }
-    // La IA solo aparece si cargaste la clave en Ajustes
+    // La IA aparece con cuenta en la nube o con clave propia en Ajustes
     const ia = tieneIA();
-    $$('[data-action="preguntar"], [data-action="ia-factura-nueva"]').forEach((b) => { b.hidden = !ia; });
+    $$('[data-action="preguntar"], [data-action="ia-factura-nueva"], #repIA').forEach((b) => { b.hidden = !ia; });
   }
   const box = document.createElement('div');
   box.className = 'note-box';

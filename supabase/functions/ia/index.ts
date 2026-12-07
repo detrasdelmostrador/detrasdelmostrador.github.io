@@ -1,0 +1,63 @@
+// IA incluida en el abono: la app le pide acá a Claude, con la clave del negocio guardada en el servidor.
+// Los comercios no cargan ninguna clave. Solo pasa si la prueba o el abono están vigentes, y con un límite por día.
+// Variables (Supabase > Edge Functions > Secrets):
+//   ANTHROPIC_API_KEY  clave de Claude (console.anthropic.com). Secreta: nunca va en la página.
+//   IA_LIMITE_DIA      usos de IA por comercio por día (opcional, 30 si no está)
+import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const MODELOS = ["claude-opus-5-5"]; // los que usa la app; cualquier otro se rechaza
+const MAX_TOKENS = 12000;
+const GRACIA_DIAS = 3;
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const json = (b: unknown, status = 200) =>
+    new Response(JSON.stringify(b), { status, headers: { ...cors, "Content-Type": "application/json" } });
+  const error = (message: string, status: number) => json({ error: { message } }, status);
+  try {
+    const key = Deno.env.get("ANTHROPIC_API_KEY");
+    if (!key) return error("La IA todavía no está activada en el servidor.", 503);
+
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
+    });
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return error("Entrá con tu email para usar la IA.", 401);
+    const { data: c } = await sb.from("comercios").select("id, prueba_hasta, pago_hasta").eq("owner", user.id).single();
+    if (!c) return error("No encontramos tu comercio.", 404);
+    const ahora = Date.now();
+    const vigente = Date.parse(c.prueba_hasta) > ahora ||
+      (c.pago_hasta && Date.parse(c.pago_hasta) + GRACIA_DIAS * 864e5 > ahora);
+    if (!vigente) return error("Tu abono está vencido. Pagalo desde Ajustes para seguir usando la IA.", 402);
+
+    const body = await req.json();
+    if (!MODELOS.includes(body?.model)) return error("Modelo no permitido.", 400);
+    body.max_tokens = Math.min(Number(body.max_tokens) || 4000, MAX_TOKENS);
+    delete body.stream;
+
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+    const limite = Number(Deno.env.get("IA_LIMITE_DIA")) || 30;
+    const { data: puede, error: e } = await admin.rpc("ia_contar", { p_comercio: c.id, p_limite: limite });
+    if (e) return error("No se pudo usar la IA ahora. Probá de nuevo en un rato.", 500);
+    if (!puede) return error(`Llegaste a ${limite} usos de IA por hoy. Mañana se renueva.`, 429);
+
+    const r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "content-type": "application/json", "x-api-key": key, "anthropic-version": "2026-10-21",
+        "anthropic-beta": "server-side-fallback-2026-07-01",
+      },
+      body: JSON.stringify(body),
+    });
+    const out = await r.text();
+    // Un error de la clave del negocio no es culpa del comercio: no le pedimos que revise "su" clave.
+    if (r.status === 401 || r.status === 403 || r.status === 402) return error("La IA no está disponible ahora. Avisanos por WhatsApp.", 503);
+    return new Response(out, { status: r.status, headers: { ...cors, "Content-Type": "application/json" } });
+  } catch (_e) {
+    return error("No se pudo usar la IA ahora. Probá de nuevo en un rato.", 500);
+  }
+});

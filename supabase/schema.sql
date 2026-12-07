@@ -226,3 +226,29 @@ grant execute on function public.marcar_solicitud(bigint, text) to authenticated
 
 -- ---------- Después de entrar una vez al panel con tu email, corré esto (cambiá el email): ----------
 -- insert into public.admins (user_id) select id from auth.users where email = 'TU-EMAIL@gmail.com';
+
+-- ---------- IA incluida en el abono (7 de diciembre de 2026) ----------
+-- Cuántas veces usó la IA cada comercio por día. Solo la escribe la función "ia" del servidor.
+create table if not exists public.ia_uso (
+  comercio_id uuid not null references public.comercios(id) on delete cascade,
+  dia         date not null default current_date,
+  llamadas    int  not null default 0,
+  primary key (comercio_id, dia)
+);
+alter table public.ia_uso enable row level security;
+drop policy if exists ia_uso_admin on public.ia_uso;
+create policy ia_uso_admin on public.ia_uso for select using (public.es_admin());
+
+-- Suma una llamada si no pasó el límite del día. Devuelve true si puede usar la IA.
+create or replace function public.ia_contar(p_comercio uuid, p_limite int) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  insert into ia_uso (comercio_id, dia, llamadas) values (p_comercio, current_date, 1)
+  on conflict (comercio_id, dia) do update set llamadas = ia_uso.llamadas + 1
+  where ia_uso.llamadas < p_limite
+  returning llamadas into n;
+  return n is not null;
+end $$;
+revoke all on function public.ia_contar(uuid, int) from public, anon, authenticated;
+grant execute on function public.ia_contar(uuid, int) to service_role;

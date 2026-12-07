@@ -192,9 +192,21 @@
   const iaKey = () => { try { return localStorage.getItem(IA_KEY) || ''; } catch { return ''; } };
   const IA_MODEL = 'claude-opus-5-5';
 
+  // Sesión de la cuenta en la nube, si hay: con eso la IA va por el servidor, sin clave propia
+  async function sesionNube() {
+    const N = window.DDMApi;
+    if (!N || N.modo !== 'supabase' || !N.api) return null;
+    try {
+      const token = await N.api.token();
+      return token ? { token, url: N.config.supabaseUrl + '/functions/v1/ia', anon: N.config.supabaseKey } : null;
+    } catch { return null; }
+  }
+
   async function ia({ system, content, schema, maxTokens = 12000 }) {
     const key = iaKey();
-    if (!key) {
+    // Sin clave propia: si el comercio tiene cuenta, la IA viene incluida en el abono (pasa por el servidor)
+    const nube = !key ? await sesionNube() : null;
+    if (!key && !nube) {
       infoDlg('Falta activar la IA', '<p>Para usar la IA, cargá tu clave de Claude en <b>Ajustes</b>. La sacás en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p><p class="opt">Sin IA podés cargar todo a mano igual.</p>');
       throw new Error('');
     }
@@ -207,16 +219,24 @@
     if (schema) body.output_config.format = { type: 'json_schema', schema };
     let r;
     try {
-      r = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2026-10-21',
-          'anthropic-beta': 'server-side-fallback-2026-07-01', 'anthropic-dangerous-direct-browser-access': 'true',
-        },
-        body: JSON.stringify(body),
-      });
+      r = nube
+        ? await fetch(nube.url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: 'Bearer ' + nube.token, apikey: nube.anon },
+          body: JSON.stringify(body),
+        })
+        : await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2026-10-21',
+            'anthropic-beta': 'server-side-fallback-2026-07-01', 'anthropic-dangerous-direct-browser-access': 'true',
+          },
+          body: JSON.stringify(body),
+        });
     } catch { throw new Error('No se pudo conectar con la IA. Revisá internet.'); }
     const j = await r.json().catch(() => ({}));
+    // Los mensajes del servidor ya vienen en palabras simples (abono vencido, límite del día, etc.)
+    if (!r.ok && nube && j?.error?.message && r.status !== 529) throw new Error(j.error.message);
     if (!r.ok) {
       if (r.status === 401 || r.status === 403) throw new Error('La clave de IA no funciona. Revisala en Ajustes.');
       if (r.status === 429 || r.status === 529) throw new Error('La IA está ocupada. Probá de nuevo en un rato.');
