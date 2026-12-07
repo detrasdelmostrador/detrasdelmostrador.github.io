@@ -437,3 +437,9 @@ dialog.con-ayuda h2, dialog.esc h2 { padding-right: 52px; }
   .vhead .quick { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
   .vhead .quick [hidden] { display: none; }
 }
+
+/* Qué mirar primero (IA) */
+.ia-plan { border-left: 4px solid var(--gold); }
+.ia-pasos { margin: 4px 0 14px; padding-left: 22px; display: grid; gap: 14px; max-width: 70ch; }
+.ia-pasos p { margin: 4px 0 0; }
+.ia-pasos .tag { margin-left: 6px; white-space: nowrap; }

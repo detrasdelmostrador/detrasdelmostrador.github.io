@@ -1097,6 +1097,100 @@
     } finally { cargando(btn, false); }
   }
 
+  // ---------- Qué mirar primero (IA) ----------
+  // Las 3 cosas que más plata mueven este mes. Se guarda la última respuesta para no gastar IA cada vez que se abre Reportes.
+  const PLAN_KEY = 'ddm-ia-plan';
+  const SCH_PLAN = {
+    type: 'object', additionalProperties: false, required: ['prioridades'],
+    properties: {
+      prioridades: {
+        type: 'array',
+        items: {
+          type: 'object', additionalProperties: false,
+          required: ['titulo', 'que_hacer', 'por_que', 'plata_en_juego'],
+          properties: {
+            titulo: { type: 'string', description: 'Máximo 8 palabras' },
+            que_hacer: { type: 'string', description: 'Una acción concreta para esta semana, con productos y montos' },
+            por_que: { type: 'string', description: 'El dato que lo justifica, en una oración' },
+            plata_en_juego: { type: 'number', description: 'Pesos por mes que se ganan o se dejan de perder. 0 si no se puede estimar' },
+          },
+        },
+      },
+    },
+  };
+
+  function contextoPlan() {
+    const h = hoyKey(), d30 = dayKey(addDays(new Date(), -29));
+    const ant = D.totales(D.movsRango(dayKey(addDays(new Date(), -59)), dayKey(addDays(new Date(), -30))));
+    const t30 = D.totales(D.movsRango(d30, h));
+    // Fiado: solo totales, sin nombres de clientes
+    const sal = {};
+    for (const m of D.S.movs.slice().sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+      if (!m.clienteId) continue;
+      const o = sal[m.clienteId] || (sal[m.clienteId] = { saldo: 0, desde: null });
+      if (m.tipo === 'venta' && m.medio === 'fiado') { if (o.saldo <= 0) o.desde = m.fecha; o.saldo += m.monto; }
+      else if (m.tipo === 'cobro') { o.saldo -= m.monto; if (o.saldo <= 0) o.desde = null; }
+    }
+    const deudas = Object.values(sal).filter((o) => o.saldo > 0);
+    const viejas = deudas.filter((o) => o.desde && (Date.now() - new Date(o.desde)) / 864e5 >= 30);
+    let merma = 0;
+    for (const x of D.S.stock) if (x.tipo === 'merma' && dayKey(x.fecha) >= d30) merma += -x.cant * (prod(x.productoId)?.costo || 0);
+    const v30 = vendidos(d30);
+    const bajoCosto = D.S.productos.filter((p) => p.costo > 0 && p.precio > 0 && p.precio <= p.costo).map((p) => p.nombre);
+    const ganancia = Object.entries(v30).filter(([, o]) => o.costo > 0)
+      .map(([id, o]) => ({ nombre: prod(id)?.nombre || '(borrado)', vendido: Math.round(o.monto), ganancia: Math.round(o.monto - o.costo), margen_pct: Math.round(((o.monto - o.costo) / o.monto) * 100) }))
+      .sort((a, b) => b.vendido - a.vendido).slice(0, 40);
+    return {
+      ...contextoNegocio(),
+      ventas_30_dias_anteriores: Math.round(ant.ventas),
+      cantidad_ventas_30_dias: t30.nVentas, ticket_promedio: Math.round(t30.ticket),
+      cobros_por_medio_30_dias: Object.fromEntries(Object.entries(t30.medios).map(([k, v]) => [k, Math.round(v)])),
+      retiros_del_duenio_30_dias: Math.round(t30.retiros),
+      fiado: {
+        total_en_la_calle: Math.round(deudas.reduce((a, o) => a + o.saldo, 0)), clientes_que_deben: deudas.length,
+        deudas_de_mas_de_30_dias: Math.round(viejas.reduce((a, o) => a + o.saldo, 0)), clientes_con_deuda_vieja: viejas.length,
+        fiado_30_dias: Math.round(t30.fiado), cobrado_30_dias: Math.round(t30.cobros),
+      },
+      merma_30_dias_a_costo: Math.round(merma),
+      productos_vendidos_por_debajo_del_costo: bajoCosto,
+      ganancia_por_producto_30_dias: ganancia,
+      a_reponer: sugerido().slice(0, 30).map((x) => ({ nombre: x.p.nombre, stock: x.s, pedir: x.pedir })),
+    };
+  }
+
+  function pintarPlan(r) {
+    const out = $('#repIAout'), info = $('#repIAinfo'), btn = $('#repIAbtn');
+    if (!r?.prioridades?.length) { out.hidden = true; return; }
+    out.hidden = false;
+    out.innerHTML = r.prioridades.slice(0, 3).map((x) => `<li><b>${esc(x.titulo)}</b>` +
+      (x.plata_en_juego > 0 ? ` <span class="tag pedido">${money(x.plata_en_juego)} por mes</span>` : '') +
+      `<p>${esc(x.que_hacer)}</p><p class="opt small">${esc(x.por_que)}</p></li>`).join('');
+    info.textContent = `Armado el ${fechaLarga(r.fecha)} con los últimos 30 días.`;
+    btn.textContent = 'Actualizar';
+  }
+
+  async function armarPlan() {
+    const btn = $('#repIAbtn');
+    if (!D.S.movs.some((m) => m.tipo === 'venta')) { toast('Primero cargá algunas ventas.'); return; }
+    cargando(btn, true, 'Pensando…');
+    try {
+      const r = await ia({
+        system: 'Sos el asesor de un comercio de barrio en Mendoza, Argentina. Con los datos del negocio, elegí las 3 acciones que más plata le hacen ganar o dejar de perder este mes, ordenadas de mayor a menor plata en juego. ' +
+          'Cada acción tiene que ser concreta y hacerse esta semana: nombrá productos, montos y porcentajes reales de los datos. Escribí en español rioplatense, simple, como un amigo que sabe de números, sin palabras técnicas. ' +
+          'Mirá sobre todo: productos con poco margen o por debajo del costo, fiado viejo, merma, productos que se venden mucho y están por quedarse sin stock, y caída de ventas. ' +
+          'No inventes datos. Si falta información para algo importante (por ejemplo, productos sin costo cargado), una de las acciones puede ser cargarla. Estimá plata_en_juego por mes de forma conservadora.',
+        content: [{ type: 'text', text: `Datos del negocio (JSON):\n${JSON.stringify(contextoPlan())}` }],
+        schema: SCH_PLAN, maxTokens: 8000,
+      });
+      r.fecha = new Date().toISOString();
+      try { localStorage.setItem(PLAN_KEY, JSON.stringify(r)); } catch { /* sin almacenamiento */ }
+      pintarPlan(r);
+    } catch (err) {
+      if (err.message) toast(err.message);
+    } finally { cargando(btn, false); pintarPlan(JSON.parse(localStorage.getItem(PLAN_KEY) || 'null')); }
+  }
+  HOOKS.after.reportes.push(() => { try { pintarPlan(JSON.parse(localStorage.getItem(PLAN_KEY) || 'null')); } catch { /* nada guardado */ } });
+
   // ---------- Demo ----------
   HOOKS.demo.push((r) => {
     const S = D.S;
@@ -1210,6 +1304,7 @@
       case 'prod-nuevo': abrirProd(); break;
       case 'st-csv': bajarStockCSV(); break;
       case 'st-merma': abrirMerma(); break;
+      case 'ia-plan': armarPlan(); break;
       case 'st-precios': listaPreciosWA(); break;
       case 'st-scan': { const c = await escanear(); if (c) { const p = buscarProd(c); if (p) abrirProd(p.id); else { toast('Código nuevo: cargá el producto.'); abrirProd(null, { codigo: c }); } } break; }
       case 'pr-scan': { const c = await escanear(); if (c) $('#formProd').codigo.value = c; break; }
