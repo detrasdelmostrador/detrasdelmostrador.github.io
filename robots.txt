@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /panel/
+Disallow: /pagar/
+Sitemap: https://detrasdelmostrador.github.io/sitemap.xml
