@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha de tu comercio · Detrás del Mostrador</title>
+<meta name="description" content="Completá la ficha de tu comercio desde el celular para empezar con Detrás del Mostrador.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="Ficha de tu comercio · Detrás del Mostrador">
+<meta property="og:description" content="Completala desde el celular en 5 minutos.">
+<meta property="og:image" content="https://detrasdelmostrador.github.io/compartir.jpg">
+<link rel="icon" href="/app/icons/favicon-32.png">
+<style>
+:root { --bg:#12281f; --card:#fffaf0; --ink:#17261f; --muted:#5d6b63; --line:#e2d8bf; --gold:#e8a317; color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size:17px; line-height:1.45; display:grid; place-items:start center; padding:16px 12px 40px; }
+.card { background:var(--card); border-radius:14px; padding:22px 18px; width:min(520px, 100%); display:grid; gap:14px; }
+.brand { display:flex; align-items:center; gap:12px; font-weight:900; text-transform:uppercase; line-height:1; }
+.brand img { width:48px; height:48px; border-radius:10px; }
+h1 { margin:4px 0 0; font-size:26px; line-height:1.1; }
+h2 { margin:10px 0 0; font-size:18px; border-left:5px solid var(--gold); padding-left:8px; }
+.sub, .hint { margin:0; color:var(--muted); font-size:15px; }
+label { display:grid; gap:4px; font-weight:600; font-size:15px; }
+.opt { font-weight:400; color:var(--muted); }
+input, select, textarea { font: 17px system-ui, sans-serif; padding:11px 12px; border:2px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); width:100%; }
+input:focus, select:focus, textarea:focus { outline:none; border-color:var(--gold); }
+textarea { min-height:80px; resize:vertical; }
+fieldset { border:2px solid var(--line); border-radius:10px; padding:10px 12px; margin:0; display:grid; gap:6px; }
+legend { font-weight:600; font-size:15px; padding:0 4px; }
+.ch { display:flex; gap:10px; align-items:flex-start; font-weight:400; font-size:16px; }
+.ch input { width:22px; height:22px; flex:none; margin-top:1px; }
+button { font: 700 17px system-ui, sans-serif; border:0; background:var(--gold); color:var(--ink); border-radius:10px; padding:15px; cursor:pointer; width:100%; }
+.err { color:#a32a12; font-weight:600; font-size:15px; }
+.ok { background:#e7f2ea; border-radius:10px; padding:12px; }
+.foot { font-size:14px; color:var(--muted); }
+.foot a { color:var(--ink); }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><img src="/app/icons/icon-192.png" alt=""><span>Detrás del<br>Mostrador</span></div>
+  <h1>Ficha de tu comercio</h1>
+  <p class="sub">Completala desde el celular, te lleva 5 minutos. Con esto preparamos la puesta en marcha y tu primer informe. Lo que escribís se guarda en este teléfono hasta que lo envíes.</p>
+
+  <form id="f" novalidate>
+    <div style="display:grid;gap:12px">
+    <h2>1. Tu comercio</h2>
+    <label>Nombre del comercio<input name="Comercio" required autocomplete="organization"></label>
+    <label>Rubro
+      <select name="Rubro" required>
+        <option value="">Elegí una opción</option>
+        <option>Almacén / despensa</option><option>Kiosco</option><option>Verdulería</option><option>Carnicería</option>
+        <option>Panadería</option><option>Dietética</option><option>Ferretería</option><option>Otro</option>
+      </select></label>
+    <label>Nombre del dueño o encargado<input name="Dueño" required autocomplete="name"></label>
+    <label>WhatsApp<input name="WhatsApp" required inputmode="tel" autocomplete="tel" placeholder="261 ..."></label>
+    <label>Dirección<input name="Dirección" required autocomplete="street-address"></label>
+    <label>Días y horario de atención<input name="Horario" placeholder="Lun a sáb 8 a 13 y 17 a 21"></label>
+    <label>¿Cuántas personas atienden?<select name="Personas que atienden"><option>Solo yo</option><option>2</option><option>3 a 5</option><option>Más de 5</option></select></label>
+
+    <h2>2. Cómo trabajás hoy</h2>
+    <label>¿Dónde anotás las ventas hoy?
+      <select name="Registro actual"><option>No las anoto</option><option>Cuaderno</option><option>Excel o planilla</option><option>Un sistema o app</option><option>Caja registradora / posnet</option></select></label>
+    <label>¿Cuántos productos tenés, más o menos?
+      <select name="Cantidad de productos"><option>Menos de 100</option><option>100 a 300</option><option>300 a 1000</option><option>Más de 1000</option></select></label>
+    <label>¿Los productos tienen código de barras?
+      <select name="Código de barras"><option>La mayoría sí</option><option>Algunos</option><option>Casi ninguno (vendo suelto o por kilo)</option></select></label>
+    <label>¿Tenés lista de precios en Excel o WhatsApp? <select name="Lista de precios digital"><option>Sí</option><option>No, está en papel</option><option>No tengo lista</option></select></label>
+    <label>¿Das fiado? <select name="Fiado"><option>No</option><option>Sí, a pocos clientes</option><option>Sí, a muchos clientes</option></select></label>
+    <label>¿Cómo cobrás? <span class="opt">(podés marcar varias)</span></label>
+    <fieldset>
+      <label class="ch"><input type="checkbox" name="Cobro" value="Efectivo">Efectivo</label>
+      <label class="ch"><input type="checkbox" name="Cobro" value="Transferencia">Transferencia</label>
+      <label class="ch"><input type="checkbox" name="Cobro" value="QR / billetera">QR o billetera virtual</label>
+      <label class="ch"><input type="checkbox" name="Cobro" value="Tarjeta / posnet">Tarjeta o posnet</label>
+    </fieldset>
+    <label>Principales proveedores y cada cuánto te visitan <span class="opt">(opcional)</span><textarea name="Proveedores" placeholder="Ej: distribuidora X los lunes, verdura todos los días"></textarea></label>
+
+    <h2>3. Qué querés mejorar</h2>
+    <fieldset>
+      <legend>Marcá lo que más te preocupa</legend>
+      <label class="ch"><input type="checkbox" name="Preocupaciones" value="No sé cuánto gano">No sé cuánto gano de verdad</label>
+      <label class="ch"><input type="checkbox" name="Preocupaciones" value="Me falta o sobra mercadería">Me falta o me sobra mercadería</label>
+      <label class="ch"><input type="checkbox" name="Preocupaciones" value="Se me vence o pierde mercadería">Se me vence o se pierde mercadería</label>
+      <label class="ch"><input type="checkbox" name="Preocupaciones" value="Llego tarde a remarcar precios">Llego tarde a remarcar cuando sube el mayorista</label>
+      <label class="ch"><input type="checkbox" name="Preocupaciones" value="Fiados que no se cobran">Fiados que no se cobran</label>
+      <label class="ch"><input type="checkbox" name="Preocupaciones" value="No cierra la caja">La caja no me cierra</label>
+    </fieldset>
+    <label>¿Qué te gustaría lograr en los próximos 3 meses? <span class="opt">(opcional)</span><textarea name="Objetivo"></textarea></label>
+
+    <h2>4. Plan y asesoramiento</h2>
+    <label>Plan que te interesa
+      <select name="Plan"><option>Plan Barrio · Socio Fundador ($15.000/mes)</option><option>Plan Barrio + Precios al día</option><option>Plan Empresa (a cotizar)</option><option>Todavía no sé</option></select></label>
+    <label>Día y horario cómodo para la charla semanal<input name="Charla semanal" placeholder="Ej: martes 15 h"></label>
+    <label>¿Dónde preferís la charla? <select name="Lugar charla"><option>En el local</option><option>Videollamada</option><option>Me da igual</option></select></label>
+
+    <label class="ch"><input type="checkbox" name="Acepta" id="acepta" required>Leí las <a href="/legal/" target="_blank" rel="noopener">condiciones del servicio y la política de privacidad</a> y acepto que usen estos datos solo para darme el servicio.</label>
+    <p class="err" id="err" hidden></p>
+    <button type="submit">Enviar la ficha por WhatsApp</button>
+    <p class="hint">Se abre WhatsApp con tu ficha ya escrita: solo tocás enviar.</p>
+    </div>
+  </form>
+  <div class="ok" id="ok" hidden><b>¡Gracias!</b> Si WhatsApp no se abrió, <a id="reabrir" href="#">tocá acá</a>. Te escribimos para coordinar la puesta en marcha.</div>
+  <p class="foot">Detrás del Mostrador · Mendoza · <a href="/">detrasdelmostrador.github.io</a></p>
+</main>
+<script>
+(() => {
+  const NUM = '5492616975549', K = 'ddm-ficha-v1';
+  const f = document.getElementById('f');
+  const guardar = () => {
+    const d = {};
+    for (const el of f.elements) if (el.name) {
+      if (el.type === 'checkbox') { (d[el.name] ||= []); if (el.checked) d[el.name].push(el.value === 'on' ? 'sí' : el.value); }
+      else d[el.name] = el.value;
+    }
+    try { localStorage.setItem(K, JSON.stringify(d)); } catch {}
+    return d;
+  };
+  try {
+    const d = JSON.parse(localStorage.getItem(K) || '{}');
+    for (const el of f.elements) if (el.name && d[el.name] != null) {
+      if (el.type === 'checkbox') el.checked = d[el.name].includes(el.value === 'on' ? 'sí' : el.value);
+      else el.value = d[el.name];
+    }
+  } catch {}
+  f.addEventListener('input', guardar);
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    const err = document.getElementById('err');
+    const falta = [...f.elements].find(el => el.required && (el.type === 'checkbox' ? !el.checked : !el.value.trim()));
+    if (falta) {
+      err.textContent = falta.type === 'checkbox' ? 'Falta aceptar las condiciones.' : 'Falta completar: ' + falta.name + '.';
+      err.hidden = false; falta.focus(); return;
+    }
+    err.hidden = true;
+    const d = guardar();
+    const lineas = ['*Ficha de comercio · Detrás del Mostrador*', ''];
+    for (const [k, v] of Object.entries(d)) {
+      if (k === 'Acepta') continue;
+      const t = Array.isArray(v) ? v.join(', ') : String(v).trim();
+      if (t) lineas.push('*' + k + ':* ' + t);
+    }
+    lineas.push('', 'Acepto las condiciones del servicio y la política de privacidad.');
+    const url = 'https://wa.me/' + NUM + '?text=' + encodeURIComponent(lineas.join('\n'));
+    document.getElementById('reabrir').href = url;
+    document.getElementById('ok').hidden = false;
+    location.href = url;
+  });
+})();
+</script>
+</body>
+</html>
