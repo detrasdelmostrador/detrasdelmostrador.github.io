@@ -41,11 +41,12 @@ Si algún día cambiás el contrato: copiá la versión vieja a `legal/versiones
 Con esto los comercios usan la IA (leer facturas, preguntas, "Qué mirar primero") **sin sacar ninguna clave**: la pagás vos y va dentro del abono.
 1. Sacá una clave en https://console.anthropic.com/settings/keys y cargale saldo. Ponele un **límite de gasto mensual** en *Limits* para dormir tranquilo.
 2. Volvé a correr `schema.sql` entero en **SQL Editor** (agrega la tabla `ia_uso` y el límite diario).
-3. **Edge Functions → Secrets**: `ANTHROPIC_API_KEY` = tu clave. Opcional: `IA_LIMITE_DIA` (usos por comercio por día, 30 si no lo ponés).
+3. **Edge Functions → Secrets**: `ANTHROPIC_API_KEY` = tu clave. Opcionales: `IA_LIMITE_DIA` (usos por día con abono pago, 30 si no lo ponés) e `IA_LIMITE_PRUEBA` (usos por día en la prueba gratis, 5 si no lo ponés).
 4. Desplegar la función `ia` (con verificación de JWT, como `mp-suscribir`).
 
 Cómo funciona:
 - Solo la usan comercios con prueba o abono vigente (más 3 días de gracia). Si vence, la app le pide pagar.
-- Cada comercio tiene un tope por día. Cuántas veces la usó cada uno queda en la tabla `ia_uso`.
+- Cada comercio tiene un tope por día, más bajo durante la prueba gratis (así nadie gasta tu clave registrándose con muchos emails).
+- El servidor solo deja pasar lo que usa la app: nadie puede sumar herramientas pagas (búsqueda web, ejecución de código). Cuántas veces la usó cada uno queda en la tabla `ia_uso`.
 - Si un comercio cargó su propia clave en Ajustes, se usa esa y no gasta la tuya.
 - Mientras la función no esté desplegada, los que no tienen clave propia ven "La IA no está disponible ahora".
