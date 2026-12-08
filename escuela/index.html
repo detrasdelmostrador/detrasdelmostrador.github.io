@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escuela · Detrás del Mostrador</title>
+<meta name="description" content="La Escuela de Detrás del Mostrador: talleres en vivo y planillas para almacenes, kioscos y comercios de barrio. Precios con inflación, margen, stock y mermas.">
+<link rel="canonical" href="https://detrasdelmostrador.github.io/escuela/">
+<meta name="theme-color" content="#12281f">
+<link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="Detrás del Mostrador">
+<meta property="og:url" content="https://detrasdelmostrador.github.io/escuela/">
+<meta property="og:title" content="Escuela · Detrás del Mostrador">
+<meta property="og:description" content="Talleres en vivo y planillas para comercios de barrio. Próximo taller: Precios con inflación, jueves 17/12.">
+<meta property="og:image" content="https://detrasdelmostrador.github.io/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #12281f; --bg-2: #1b3a2d; --paper: #f6efdc; --ink: #17261f; --text: #efe8d4;
+  --muted: #a9b9ae; --gold: #e8a317; --line: #2f5646;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "DM Mono", ui-monospace, "Courier New", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 18px; line-height: 1.55; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; }
+.brand { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.hero { padding: 56px 0 64px; }
+.hero .wrap { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: start; }
+.kicker { font-family: var(--mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin: 0 0 14px; }
+h1 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(52px, 8vw, 104px); line-height: .9; margin: 0 0 22px; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--gold); }
+.lead { max-width: 34em; margin: 0 0 14px; }
+.ticket {
+  background: var(--paper); color: var(--ink); font-family: var(--mono); padding: 26px 24px 30px; transform: rotate(-1deg);
+  box-shadow: 0 18px 0 -8px rgba(0,0,0,.18);
+}
+.ticket h2 { font-family: var(--mono); font-weight: 500; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 14px; }
+.row { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; padding: 4px 0; }
+.row b { font-weight: 500; text-align: right; }
+.rule { border: 0; border-top: 2px dashed #9aa79f; margin: 14px 0; }
+.price { font-size: 40px; font-weight: 500; line-height: 1; }
+.price s { font-size: 18px; color: #6b776f; margin-left: 8px; }
+.note { font-size: 13px; color: #4a5a52; margin: 10px 0 0; }
+.btn { display: inline-block; text-decoration: none; font-weight: 600; font-size: 17px; padding: 14px 24px; border: 2px solid var(--gold); border-radius: 2px; text-align: center; }
+.btn.main { background: var(--gold); color: #1b1405; }
+.btn.main:hover { background: #f2b53a; }
+.btn.alt { color: var(--text); }
+.btn.alt:hover { background: rgba(232,163,23,.12); }
+.ticket .btn { display: block; margin-top: 18px; font-family: var(--body); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 0; }
+section { padding: 64px 0; border-top: 1px solid var(--line); }
+h2.sec { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(36px, 5vw, 58px); line-height: .95; margin: 0 0 28px; text-wrap: balance; }
+.split { display: grid; grid-template-columns: .8fr 1.2fr; gap: 56px; }
+ol.temario { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+ol.temario li { counter-increment: t; display: grid; grid-template-columns: 56px 1fr; gap: 14px; padding: 18px 0; border-top: 1px solid var(--line); }
+ol.temario li:first-child { border-top: 0; padding-top: 0; }
+ol.temario li::before { content: counter(t, decimal-leading-zero); font-family: var(--mono); color: var(--gold); font-size: 15px; padding-top: 4px; }
+ol.temario b { display: block; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 26px; line-height: 1.05; margin-bottom: 4px; }
+ol.temario span { color: var(--muted); }
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.card { background: var(--bg-2); padding: 22px; border-left: 4px solid var(--gold); }
+.card b { display: block; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 24px; line-height: 1.05; margin-bottom: 8px; }
+.card p { margin: 0; color: var(--muted); font-size: 16px; }
+.pasos { counter-reset: p; list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.pasos li { counter-increment: p; display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+.pasos li::before { content: counter(p); font-family: var(--display); font-weight: 900; font-size: 30px; color: var(--bg); background: var(--gold); width: 40px; height: 40px; display: grid; place-items: center; border-radius: 2px; line-height: 1; }
+.plain { max-width: 36em; color: var(--muted); margin: 0 0 14px; }
+details { border-top: 1px solid var(--line); padding: 14px 0; }
+details:last-child { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; }
+details p { color: var(--muted); margin: 8px 0 0; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+@media (max-width: 860px) {
+  .hero .wrap, .split { grid-template-columns: 1fr; gap: 36px; }
+  .cards { grid-template-columns: 1fr; }
+  .ticket { transform: none; }
+}
+</style>
+<style>
+.kicker{font-family:var(--mono);font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.sello{display:inline-block;font-family:var(--mono);font-size:13px;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:4px 10px;margin-bottom:18px}
+.esc-h1{font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(52px,9vw,112px);line-height:.88;margin:10px 0 18px;text-wrap:balance}
+.esc-h1 em{font-style:normal;color:var(--gold)}
+.offer{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.offer .card{display:flex;flex-direction:column;gap:10px}
+.offer .card .p{font-family:var(--display);font-weight:800;font-size:40px;color:var(--gold);line-height:1}
+.offer .card .btn{margin-top:auto;text-align:center}
+.tagp{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.vids{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.vids figure{margin:0}
+.vids video{width:100%;aspect-ratio:9/16;background:#000;border:1px solid var(--line);display:block}
+.vids figcaption{font-size:15px;color:var(--muted);margin-top:8px}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.datos b{display:block;font-family:var(--display);font-weight:900;font-size:56px;color:var(--gold);line-height:1}
+.datos span{color:var(--muted);font-size:16px}
+.aparte{background:var(--paper);color:var(--ink);padding:22px 24px;border-left:6px solid var(--gold)}
+.aparte a{font-weight:600}
+@media (max-width:860px){.offer,.datos{grid-template-columns:1fr}.vids{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/">Detrás del Mostrador <span style="color:var(--gold)">· Escuela</span></a>
+  <a class="btn alt" href="/taller/" style="padding:8px 14px;font-size:15px">Próximo taller</a>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap" style="display:block">
+  <span class="sello">Escuela del Mostrador</span>
+  <h1 class="esc-h1">Lo que funciona en las grandes cadenas, <em>en tu mostrador</em></h1>
+  <p class="lead" style="max-width:38em">Talleres en vivo y planillas para almacenes, kioscos, despensas y comercios de barrio. Cuentas simples para remarcar con inflación, cuidar el margen y controlar el stock, que se usan desde el celular.</p>
+  <div class="cta-row">
+    <a class="btn main" href="/taller/">Ver el taller del jueves 17</a>
+    <a class="btn alt" data-wa="consulta" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+  </div>
+</div></div>
+
+<section>
+  <div class="wrap">
+    <h2 class="sec">Talleres y herramientas</h2>
+    <div class="offer">
+      <div class="card"><span class="tagp">Taller en vivo · jue 17/12 · 20 h</span><b>Precios con inflación</b><p>60 minutos por Google Meet. Remarcá sin perder clientes ni margen. Incluye la planilla y la grabación.</p><span class="p">$8.000</span><a class="btn main" href="/taller/">Reservar lugar</a></div>
+      <div class="card"><span class="tagp">Planilla · pago único</span><b>El Remarcador</b><p>Cargás el % de aumento del mayorista y te da el precio nuevo de cada producto, qué vendés a pérdida y qué remarcar primero. Excel y Google Sheets.</p><span class="p">$5.000</span><a class="btn alt" id="pagar-rem" href="/pagar/">Comprar la planilla</a></div>
+      <div class="card"><span class="tagp">Próximamente</span><b>Fiado Bajo Control · Kit Merma Cero</b><p>Planillas para cobrar el fiado sin perder clientes y para encontrar dónde se pierde la mercadería.</p><a class="btn alt" data-wa="espera" target="_blank" rel="noopener">Avisame cuando salga</a></div>
+    </div>
+  </div>
+</section>
+
+<section style="background:var(--bg-2)">
+  <div class="wrap">
+    <h2 class="sec">Clases cortas</h2>
+    <p class="plain">Un minuto cada una. Las publicamos en Instagram, TikTok y YouTube.</p>
+    <div class="vids"><figure><video src="videos/reel1.mp4" poster="videos/reel1.jpg" controls playsinline preload="none"></video><figcaption>Estás perdiendo plata con la yerba</figcaption></figure><figure><video src="videos/reel2.mp4" poster="videos/reel2.jpg" controls playsinline preload="none"></video><figcaption>Sumar 30% al costo no es ganar 30%</figcaption></figure><figure><video src="videos/reel3.mp4" poster="videos/reel3.jpg" controls playsinline preload="none"></video><figcaption>3 errores que hacen perder plata</figcaption></figure><figure><video src="videos/reel4.mp4" poster="videos/reel4.jpg" controls playsinline preload="none"></video><figcaption>Remarcá toda la lista en 2 minutos</figcaption></figure><figure><video src="videos/reel5.mp4" poster="videos/reel5.jpg" controls playsinline preload="none"></video><figcaption>Taller en vivo: jue 17/12</figcaption></figure></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <h2 class="sec">Para cadenas y franquicias</h2>
+    <div>
+      <p class="plain">Trabajamos con empresas que necesitan ordenar la operación de sus locales. Cada trabajo se cotiza según el alcance.</p>
+      <ol class="temario">
+        <li><div><b>Apertura de locales</b><span>Puesta en marcha, layout, stock inicial, procesos y equipo de los primeros 90 días.</span></div></li>
+        <li><div><b>Inventario y mermas</b><span>Diagnóstico de diferencias de stock, rutinas de control y tablero de indicadores.</span></div></li>
+        <li><div><b>Equipos y procesos</b><span>Estándares de atención y venta, manuales por puesto y capacitación de encargados.</span></div></li>
+      </ol>
+      <div class="cta-row"><a class="btn alt" data-wa="empresa" target="_blank" rel="noopener">Contanos qué necesita tu empresa</a></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split">
+    <h2 class="sec">Quién enseña</h2>
+    <div>
+      <p class="plain">Los talleres los da un gerente de retail con más de 15 años en supermercados, delivery y farmacias, que lideró equipos de hasta 50 personas y abrió locales desde cero. Enseñamos lo que funcionó en las grandes cadenas, adaptado a un comercio de barrio.</p>
+      <div class="datos">
+        <div><b>99,8%</b><span>de efectividad de inventario en tiendas de delivery</span></div>
+        <div><b>&lt;1,2%</b><span>de mermas en esas tiendas</span></div>
+        <div><b>+20%</b><span>de ventas interanual en el primer año</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="aparte"><b>¿Buscás la app de caja, fiado y stock?</b> La Escuela enseña con planillas y talleres; la app es otro producto de Detrás del Mostrador. <a href="/">Conocé la app</a>.</div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>Escuela · Detrás del Mostrador · Mendoza</span>
+  <span><a href="/">Inicio</a> · <a href="/taller/">Taller</a> · <a href="/legal/">Términos y privacidad</a> · <a data-wa="consulta" target="_blank" rel="noopener">WhatsApp</a></span>
+</div></footer>
+
+<script src="/app/nube-config.js"></script>
+<script>
+(() => {
+  const num = (window.DDM_NUBE && window.DDM_NUBE.whatsapp) || '5492616975549';
+  const msg = {
+    consulta: 'Hola, tengo una consulta sobre la Escuela de Detrás del Mostrador.',
+    espera: 'Hola, quiero que me avisen cuando salgan Fiado Bajo Control y el Kit Merma Cero.',
+    empresa: 'Hola, quiero consultar por un trabajo para mi empresa. Somos: ',
+  };
+  document.querySelectorAll('[data-wa]').forEach((a) => { a.href = `https://wa.me/${num}?text=${encodeURIComponent(msg[a.dataset.wa])}`; });
+  document.getElementById('pagar-rem').href = '/pagar/?' + new URLSearchParams({ m: 5000, p: 'la planilla El Remarcador' });
+})();
+</script>
+</body>
+</html>
