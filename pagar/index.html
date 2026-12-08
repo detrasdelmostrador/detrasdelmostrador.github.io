@@ -59,10 +59,15 @@ button, .btn { font: 600 16px system-ui, sans-serif; border:2px solid var(--ink)
   $('#alias').textContent = C.alias || 'Pedinos el alias por WhatsApp';
   if (!C.alias) $('#copiar').hidden = true;
   $('#titular').textContent = [C.titular && `A nombre de ${C.titular}`, C.banco].filter(Boolean).join(' · ');
-  if (monto) $('.sub').textContent = `Transferí $ ${monto.toLocaleString('es-AR')} desde cualquier banco o billetera virtual y mandanos el comprobante. Apenas lo confirmamos, la app queda activa.`;
+  // ?p= describe otro producto (por ejemplo, un taller) en lugar del abono de la app.
+  const prod = (q.get('p') || '').slice(0, 80);
+  if (prod) { $('h1').textContent = 'Pagá tu lugar'; document.title = 'Pagar · Detrás del Mostrador'; }
+  const fin = prod ? 'Apenas lo confirmamos, te mandamos todo por WhatsApp.' : 'Apenas lo confirmamos, la app queda activa.';
+  if (monto || prod) $('.sub').textContent = `Transferí ${monto ? `$ ${monto.toLocaleString('es-AR')} ` : ''}${prod ? `para ${prod} ` : ''}desde cualquier banco o billetera virtual y mandanos el comprobante. ${fin}`;
   const wa = (t) => `https://wa.me/${C.whatsapp || '5492616975549'}?text=${encodeURIComponent(t)}`;
-  $('#wa').href = wa(`Hola${comercio ? `, soy de ${comercio}` : ''}. Te mando el comprobante de la transferencia del abono.`);
-  $('#wa2').href = wa('Hola, tengo una consulta sobre el pago del abono.');
+  const que = prod || 'el abono';
+  $('#wa').href = wa(`Hola${comercio ? `, soy de ${comercio}` : ''}. Te mando el comprobante de la transferencia por ${que}.`);
+  $('#wa2').href = wa(`Hola, tengo una consulta sobre el pago de ${que}.`);
   $('#copiar').onclick = async (e) => { try { await navigator.clipboard.writeText(C.alias); e.target.textContent = '¡Copiado!'; } catch { prompt('Copiá el alias:', C.alias); } };
   try { new QRCode($('#qr'), { text: location.origin + '/pagar/', width: 200, height: 200, correctLevel: QRCode.CorrectLevel.H }); } catch { $('.qr').hidden = true; }
 })();
