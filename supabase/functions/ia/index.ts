@@ -34,10 +34,25 @@ Deno.serve(async (req) => {
       (c.pago_hasta && Date.parse(c.pago_hasta) + GRACIA_DIAS * 864e5 > ahora);
     if (!vigente) return error("Tu abono está vencido. Pagalo desde Ajustes para seguir usando la IA.", 402);
 
-    const body = await req.json();
-    if (!MODELOS.includes(body?.model)) return error("Modelo no permitido.", 400);
-    body.max_tokens = Math.min(Number(body.max_tokens) || 4000, MAX_TOKENS);
-    delete body.stream;
+    const pedido = await req.json();
+    if (!MODELOS.includes(pedido?.model)) return error("Modelo no permitido.", 400);
+    if (!Array.isArray(pedido.messages)) return error("Pedido inválido.", 400);
+    // Solo pasan los campos que usa la app. Así nadie puede sumar herramientas pagas
+    // (búsqueda web, ejecución de código, etc.) que se cobrarían de la clave del negocio.
+    const body: Record<string, unknown> = {
+      model: pedido.model,
+      max_tokens: Math.min(Number(pedido.max_tokens) || 4000, MAX_TOKENS),
+      messages: pedido.messages,
+    };
+    if (pedido.system !== undefined) body.system = pedido.system;
+    if (pedido.fallbacks !== undefined) body.fallbacks = pedido.fallbacks;
+    const oc = pedido.output_config;
+    if (oc && typeof oc === "object") {
+      body.output_config = {
+        ...(oc.effort !== undefined && { effort: oc.effort }),
+        ...(oc.format !== undefined && { format: oc.format }),
+      };
+    }
 
     const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
     const limite = Number(Deno.env.get("IA_LIMITE_DIA")) || 30;
