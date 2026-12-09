@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La pirámide de la IA para tu comercio · Detrás del Mostrador</title>
+<meta name="description" content="Las herramientas de inteligencia artificial que de verdad le sirven a un almacén, kiosco o comercio de barrio. Casi todas gratis, con instrucciones listas para copiar.">
+<link rel="canonical" href="https://detrasdelmostrador.github.io/ia/">
+<meta name="theme-color" content="#12281f">
+<link rel="icon" type="image/png" sizes="32x32" href="/app/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_AR">
+<meta property="og:site_name" content="Detrás del Mostrador">
+<meta property="og:url" content="https://detrasdelmostrador.github.io/ia/">
+<meta property="og:title" content="La pirámide de la IA para tu comercio">
+<meta property="og:description" content="Solo las herramientas de IA que le sirven a un comercio de barrio. Casi todas gratis, con instrucciones para copiar y pegar.">
+<meta property="og:image" content="https://detrasdelmostrador.github.io/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #12281f; --bg-2: #1b3a2d; --paper: #f6efdc; --ink: #17261f; --text: #efe8d4;
+  --muted: #a9b9ae; --gold: #e8a317; --line: #2f5646;
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "DM Mono", ui-monospace, "Courier New", monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--body); font-size: 18px; line-height: 1.55; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.top { border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; }
+.brand { font-family: var(--display); font-weight: 800; font-size: 22px; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+.hero { padding: 56px 0 40px; }
+.kicker { font-family: var(--mono); font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--gold); margin: 0 0 14px; }
+h1 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(52px, 8vw, 104px); line-height: .9; margin: 0 0 22px; text-wrap: balance; }
+h1 em { font-style: normal; color: var(--gold); }
+.lead { max-width: 36em; margin: 0 0 14px; }
+.btn { display: inline-block; text-decoration: none; font-weight: 600; font-size: 17px; padding: 14px 24px; border: 2px solid var(--gold); border-radius: 2px; text-align: center; }
+.btn.main { background: var(--gold); color: #1b1405; }
+.btn.main:hover { background: #f2b53a; }
+.btn.alt { color: var(--text); }
+.btn.alt:hover { background: rgba(232,163,23,.12); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 0; }
+section { padding: 64px 0; border-top: 1px solid var(--line); }
+h2.sec { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(36px, 5vw, 58px); line-height: .95; margin: 0 0 18px; text-wrap: balance; }
+.plain { max-width: 38em; color: var(--muted); margin: 0 0 14px; }
+
+/* Pirámide */
+.piramide { list-style: none; margin: 36px 0 0; padding: 0; display: grid; gap: 8px; justify-items: center; }
+.piramide li { width: var(--w); background: var(--bg-2); border-top: 4px solid var(--gold); padding: 14px 18px; text-align: center; }
+.piramide li.top { background: transparent; border: 2px dashed var(--line); color: var(--muted); }
+.piramide a { text-decoration: none; display: block; }
+.piramide b { display: block; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 24px; line-height: 1.05; }
+.piramide span { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.piramide .n { color: var(--gold); margin-right: 6px; }
+
+/* Niveles */
+.nivel-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.nivel-head .n { font-family: var(--mono); color: var(--gold); font-size: 15px; }
+.tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 26px; }
+.tool { background: var(--bg-2); padding: 22px; border-left: 4px solid var(--gold); }
+.tool b { display: block; font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: 26px; line-height: 1.05; }
+.tool .tag { display: inline-block; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin: 4px 0 10px; }
+.tool p { margin: 0; color: var(--muted); font-size: 16px; }
+
+/* Instrucciones para copiar */
+.prompts { display: grid; gap: 18px; margin-top: 26px; }
+.prompt { background: var(--paper); color: var(--ink); padding: 20px 22px; font-family: var(--mono); font-size: 15px; line-height: 1.5; position: relative; }
+.prompt h3 { font-family: var(--body); font-size: 17px; margin: 0 0 10px; }
+.prompt p { margin: 0; white-space: pre-line; }
+.prompt button { margin-top: 14px; font: 600 15px var(--body); background: var(--ink); color: var(--paper); border: 0; padding: 10px 16px; border-radius: 2px; cursor: pointer; }
+.prompt button:hover { background: #2a3d33; }
+
+.aparte { background: var(--bg-2); padding: 22px 24px; border-left: 4px solid var(--gold); max-width: 46em; }
+.no { columns: 2; gap: 40px; padding-left: 1.1em; color: var(--muted); }
+.no li { margin-bottom: 8px; break-inside: avoid; }
+.no b { color: var(--text); }
+details { border-top: 1px solid var(--line); padding: 14px 0; max-width: 46em; }
+details:last-child { border-bottom: 1px solid var(--line); }
+summary { cursor: pointer; font-weight: 600; }
+details p { color: var(--muted); margin: 8px 0 0; }
+footer { border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--muted); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+@media (max-width: 860px) {
+  .tools { grid-template-columns: 1fr; }
+  .no { columns: 1; }
+  .piramide li { width: calc(40% + var(--w) * .6); padding: 12px 10px; }
+  .piramide b { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/escuela/">Detrás del Mostrador <span style="color:var(--gold)">· Escuela</span></a>
+  <a class="btn alt" data-wa="consulta" target="_blank" rel="noopener" style="padding:8px 14px;font-size:15px">Consultar</a>
+</div></header>
+
+<main>
+<div class="hero"><div class="wrap">
+  <p class="kicker">Guía gratis · 10 minutos de lectura</p>
+  <h1>La pirámide de la IA <em>para tu comercio</em></h1>
+  <p class="lead">Todos hablan de inteligencia artificial, pero hay cientos de herramientas y casi ninguna está pensada para alguien que atiende un almacén, un kiosco o una despensa. Esta guía tiene solo las que te sirven en el mostrador. Casi todas son gratis y se usan desde el celular.</p>
+  <p class="lead" style="color:var(--muted)">Se lee de abajo para arriba: no subas un escalón hasta tener el de abajo andando.</p>
+
+  <ol class="piramide" aria-label="Los niveles de la pirámide, de arriba hacia abajo">
+    <li class="top" style="--w:30%"><a href="#no"><b>Lo que no necesitás</b><span>todavía</span></a></li>
+    <li style="--w:46%"><a href="#n4"><b><span class="n">4</span>Que trabaje solo</b><span>respuestas y cuentas automáticas</span></a></li>
+    <li style="--w:62%"><a href="#n3"><b><span class="n">3</span>Carteles y redes</b><span>imagen y video sin diseñador</span></a></li>
+    <li style="--w:78%"><a href="#n2"><b><span class="n">2</span>Tu ayudante de IA</b><span>escribe, calcula y te explica</span></a></li>
+    <li style="--w:94%"><a href="#n1"><b><span class="n">1</span>Lo básico</b><span>que te encuentren y te puedan escribir y pagar</span></a></li>
+  </ol>
+</div></div>
+
+<section id="n1"><div class="wrap">
+  <div class="nivel-head"><span class="n">Nivel 1</span><h2 class="sec">Lo básico</h2></div>
+  <p class="plain">No es inteligencia artificial, pero sin esto la IA no sirve de nada: es donde te encuentran tus clientes. Aburrido, pero necesario.</p>
+  <div class="tools">
+    <div class="tool"><b>WhatsApp Business</b><span class="tag">Gratis · pedidos</span><p>Separado de tu WhatsApp personal. Cargá el catálogo, el horario y respuestas rápidas ("/precio", "/delivery"). Es la base del nivel 4.</p></div>
+    <div class="tool"><b>Perfil de Google</b><span class="tag">Gratis · que te encuentren</span><p>Cuando alguien busca "almacén cerca" en Google Maps, aparecés vos. Poné fotos, horario y teléfono, y contestá las reseñas.</p></div>
+    <div class="tool"><b>Cobro con QR</b><span class="tag">Mercado Pago o tu banco</span><p>Que nadie se vaya porque no tiene efectivo. Tené el QR a la vista y anotá cada cobro, para saber cuánto entró por cada medio.</p></div>
+  </div>
+</div></section>
+
+<section id="n2"><div class="wrap">
+  <div class="nivel-head"><span class="n">Nivel 2</span><h2 class="sec">Tu ayudante de IA</h2></div>
+  <p class="plain">Un chat al que le escribís (o le hablás) como a un empleado que sabe de todo. Elegí <b>uno</b> y usalo todos los días: los tres tienen versión gratis y app para el celular.</p>
+  <div class="tools">
+    <div class="tool"><b>ChatGPT</b><span class="tag">Gratis · el más conocido</span><p>Bueno para escribir mensajes, ideas de promociones y explicarte cualquier cosa. Le podés mandar audios.</p></div>
+    <div class="tool"><b>Claude</b><span class="tag">Gratis · el más prolijo</span><p>Muy bueno para cuentas, planillas y leer documentos largos: contratos con proveedores, facturas, condiciones de un crédito.</p></div>
+    <div class="tool"><b>Gemini</b><span class="tag">Gratis · el de Google</span><p>Si ya usás Gmail y Google Drive, está todo junto. Lo tenés en el celular Android sin instalar nada.</p></div>
+  </div>
+
+  <h3 style="font-family:var(--display);text-transform:uppercase;font-size:30px;margin:48px 0 0">Instrucciones para copiar y pegar</h3>
+  <p class="plain">Copiá, pegá en el chat y cambiá lo que está entre corchetes.</p>
+  <div class="prompts">
+    <div class="prompt"><h3>Cartel de precios que no espante</h3><p>Tengo un almacén de barrio en [barrio]. Subieron los precios de [productos]. Escribime 3 opciones de cartel corto y amable para el mostrador, que explique la suba sin quejarse y sin echarle la culpa a nadie. Máximo 20 palabras cada uno.</p><button type="button">Copiar</button></div>
+    <div class="prompt"><h3>Cuánto cobrar</h3><p>Compro [producto] a $[costo] por unidad y quiero ganar un [30]% de margen sobre el precio de venta (no un recargo sobre el costo). ¿A cuánto lo tengo que vender? Mostrame la cuenta paso a paso y redondeá a un precio fácil de cobrar.</p><button type="button">Copiar</button></div>
+    <div class="prompt"><h3>Leer una factura del mayorista</h3><p>Te paso una foto de la factura de mi proveedor. Haceme una tabla con: producto, cantidad, precio unitario y total. Al final decime si alguna cuenta no da y qué productos subieron más de un 10% respecto de estos precios anteriores: [pegá los precios viejos].</p><button type="button">Copiar</button></div>
+    <div class="prompt"><h3>Cobrar el fiado sin perder al cliente</h3><p>Un cliente de muchos años me debe $[monto] desde hace [tiempo]. Escribime un mensaje de WhatsApp corto, respetuoso y firme para pedirle que pase a pagar o que arreglemos en cuotas. Que no suene a amenaza.</p><button type="button">Copiar</button></div>
+    <div class="prompt"><h3>Promo para los productos que no salen</h3><p>Tengo estos productos que se venden poco o están por vencer: [lista con fecha de vencimiento]. Proponeme 3 promociones simples (combos, 2x1, precio por cantidad) que no me hagan perder plata, con el texto para publicarlas en el estado de WhatsApp.</p><button type="button">Copiar</button></div>
+  </div>
+  <p class="plain" style="margin-top:22px"><b>Ojo:</b> la IA a veces se equivoca con confianza. Las cuentas importantes revisalas con la calculadora, y no le pases datos de tarjetas ni claves.</p>
+</div></section>
+
+<section id="n3"><div class="wrap">
+  <div class="nivel-head"><span class="n">Nivel 3</span><h2 class="sec">Carteles y redes</h2></div>
+  <p class="plain">Para que el local se vea prolijo en la vidriera y en el estado de WhatsApp sin pagarle a un diseñador.</p>
+  <div class="tools">
+    <div class="tool"><b>Canva</b><span class="tag">Gratis · carteles</span><p>Plantillas de ofertas, listas de precios y flyers. Tiene IA: le escribís "cartel de oferta de yerba, colores verde y amarillo" y te lo arma.</p></div>
+    <div class="tool"><b>CapCut</b><span class="tag">Gratis · videos cortos</span><p>Grabá 15 segundos de la mercadería que llegó y le pone subtítulos y música solo. Ideal para estados e Instagram.</p></div>
+    <div class="tool"><b>Tu ayudante (nivel 2)</b><span class="tag">Gratis · los textos</span><p>Pedile ideas de publicaciones para la semana. Él escribe, Canva y CapCut ponen la imagen.</p></div>
+  </div>
+</div></section>
+
+<section id="n4"><div class="wrap">
+  <div class="nivel-head"><span class="n">Nivel 4</span><h2 class="sec">Que trabaje solo</h2></div>
+  <p class="plain">Lo armás una vez y te ahorra tiempo todos los días. Recién acá vale la pena gastar algo de plata.</p>
+  <div class="tools">
+    <div class="tool"><b>Respuestas automáticas</b><span class="tag">WhatsApp Business · gratis</span><p>Mensaje de bienvenida y de "estamos cerrados, mañana te respondemos". Configuración → Herramientas para la empresa.</p></div>
+    <div class="tool"><b>La app Detrás del Mostrador</b><span class="tag">Caja, fiado y stock · con IA</span><p>Le sacás una foto a la factura del mayorista y carga los productos y remarca solo. Te dice qué mirar primero y cuánto ganás de verdad por producto. Anda sin internet.</p></div>
+    <div class="tool"><b>Recordatorios</b><span class="tag">Calendario del celular · gratis</span><p>Vencimientos de impuestos, pedidos al proveedor y el control de fechas de vencimiento, con aviso un día antes.</p></div>
+  </div>
+  <div class="cta-row">
+    <a class="btn main" href="/app/">Probar la app 14 días gratis</a>
+    <a class="btn alt" href="/">Conocer la app</a>
+  </div>
+</div></section>
+
+<section id="no"><div class="wrap">
+  <h2 class="sec">Lo que no necesitás (todavía)</h2>
+  <p class="plain">Vas a ver mucha publicidad de estas herramientas. Son buenas, pero para un comercio de barrio son gasto sin retorno, por lo menos hasta tener los cuatro niveles andando:</p>
+  <ul class="no">
+    <li><b>Generadores de imágenes artísticas</b> (Midjourney y parecidos): Canva alcanza para carteles.</li>
+    <li><b>Música y voces con IA</b> (Suno, ElevenLabs): no hacen falta para vender más.</li>
+    <li><b>Automatizaciones avanzadas</b> (n8n, Make, Zapier): sirven cuando tenés varios sistemas que conectar.</li>
+    <li><b>Crear apps o páginas con IA</b> (Lovable, Bolt): con el perfil de Google y WhatsApp ya te encuentran.</li>
+    <li><b>Pagar dos o tres chats de IA</b> a la vez: con uno gratis y bien usado sobra.</li>
+  </ul>
+</div></section>
+
+<section><div class="wrap">
+  <h2 class="sec">Preguntas</h2>
+  <details><summary>¿Tengo que pagar algo?</summary><p>No. Todo lo de los niveles 1 a 3 tiene versión gratis. Las versiones pagas de los chats de IA (unos 20 dólares por mes) solo valen la pena si lo usás todos los días y se te acaba el límite gratis.</p></details>
+  <details><summary>¿La IA me puede reemplazar al empleado?</summary><p>No. Te saca tareas de escritorio (carteles, cuentas, mensajes, cargar facturas) para que vos y tu equipo estén más tiempo atendiendo, que es lo que hace volver al cliente.</p></details>
+  <details><summary>¿Es seguro pasarle datos de mi negocio?</summary><p>Para precios, productos y mensajes, sí. No le pases números de tarjeta, claves ni datos personales de tus clientes (DNI, domicilio).</p></details>
+  <details><summary>No me animo a empezar. ¿Qué hago primero?</summary><p>Instalá uno de los chats del nivel 2 y copiá la instrucción "Cartel de precios que no espante". En cinco minutos vas a tener tu primer resultado. Si te trabás, escribinos por WhatsApp.</p></details>
+  <div class="cta-row">
+    <a class="btn main" href="/taller/">Ver el próximo taller</a>
+    <a class="btn alt" data-wa="consulta" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Escuela · Detrás del Mostrador · Mendoza</span>
+  <span><a href="/">Inicio</a> · <a href="/escuela/">Escuela</a> · <a href="/taller/">Taller</a> · <a href="/legal/">Términos y privacidad</a> · <a data-wa="consulta" target="_blank" rel="noopener">WhatsApp</a></span>
+</div></footer>
+
+<script src="/app/nube-config.js"></script>
+<script>
+(() => {
+  const num = (window.DDM_NUBE && window.DDM_NUBE.whatsapp) || '5492616975549';
+  const msg = { consulta: 'Hola, leí la guía "La pirámide de la IA para tu comercio" y tengo una consulta.' };
+  document.querySelectorAll('[data-wa]').forEach((a) => { a.href = `https://wa.me/${num}?text=${encodeURIComponent(msg[a.dataset.wa])}`; });
+  document.querySelectorAll('.prompt button').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const texto = b.parentElement.querySelector('p').textContent.trim();
+      try { await navigator.clipboard.writeText(texto); b.textContent = '¡Copiado!'; }
+      catch { const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector('p')); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Seleccionado: mantené apretado y copiá'; }
+      setTimeout(() => { b.textContent = 'Copiar'; }, 2500);
+    });
+  });
+})();
+</script>
+</body>
+</html>
