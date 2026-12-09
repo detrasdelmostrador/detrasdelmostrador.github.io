@@ -268,3 +268,20 @@ grant execute on function public.extender_prueba(uuid, int) to authenticated;
 grant execute on function public.set_abono(uuid, text, numeric, text) to authenticated;
 grant execute on function public.aceptar_terminos(text, text) to authenticated;
 grant execute on function public.marcar_solicitud(bigint, text) to authenticated;
+
+-- ---------- Avisos automáticos por WhatsApp (9 de diciembre de 2026) ----------
+-- Qué aviso se le mandó a cada comercio (bienvenida, fin de prueba, abono por vencer). Lo escribe la función "avisos".
+-- La clave evita repetir: "bienvenida", "prueba_3dias:2026-12-18", "pago_vence:2027-01-09"...
+create table if not exists public.avisos_enviados (
+  id          bigint generated always as identity primary key,
+  comercio_id uuid not null references public.comercios(id) on delete cascade,
+  tipo        text not null,
+  clave       text not null,
+  ok          boolean not null default true,
+  detalle     text default '',
+  enviado     timestamptz not null default now(),
+  unique (comercio_id, clave)
+);
+alter table public.avisos_enviados enable row level security;
+drop policy if exists avisos_admin on public.avisos_enviados;
+create policy avisos_admin on public.avisos_enviados for select using (public.es_admin());
