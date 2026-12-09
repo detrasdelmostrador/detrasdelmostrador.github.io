@@ -252,3 +252,19 @@ begin
 end $$;
 revoke all on function public.ia_contar(uuid, int) from public, anon, authenticated;
 grant execute on function public.ia_contar(uuid, int) to service_role;
+
+-- ---------- Funciones cerradas a visitantes sin sesión (9 de diciembre de 2026) ----------
+-- Estas funciones ya exigen entrar con email; además se les quita el permiso a los visitantes.
+-- pedir_baja queda abierta a propósito: el botón de baja funciona sin entrar.
+revoke execute on function public.crear_comercio(text, text, text, text, boolean) from public, anon;
+revoke execute on function public.registrar_pago(uuid, int, numeric, text) from public, anon;
+revoke execute on function public.extender_prueba(uuid, int) from public, anon;
+revoke execute on function public.set_abono(uuid, text, numeric, text) from public, anon;
+revoke execute on function public.aceptar_terminos(text, text) from public, anon;
+revoke execute on function public.marcar_solicitud(bigint, text) from public, anon;
+grant execute on function public.crear_comercio(text, text, text, text, boolean) to authenticated;
+grant execute on function public.registrar_pago(uuid, int, numeric, text) to authenticated;
+grant execute on function public.extender_prueba(uuid, int) to authenticated;
+grant execute on function public.set_abono(uuid, text, numeric, text) to authenticated;
+grant execute on function public.aceptar_terminos(text, text) to authenticated;
+grant execute on function public.marcar_solicitud(bigint, text) to authenticated;
