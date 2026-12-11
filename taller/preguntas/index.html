@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tus preguntas del taller · Detrás del Mostrador</title>
+<meta name="description" content="Dejanos tu pregunta sobre el taller Precios con inflación y te la respondemos en forma personal.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/app/icons/favicon-32.png">
+<style>
+:root { --bg:#12281f; --text:#efe8d4; --muted:#a9b9ae; --gold:#e8a317; --line:#2f5646; --card:#183427; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size:17px; line-height:1.55; }
+.wrap { width:min(560px, 100% - 32px); margin-inline:auto; padding:24px 0 56px; }
+a { color:var(--gold); }
+header.top { display:flex; align-items:center; gap:12px; }
+header.top img { width:48px; height:48px; border-radius:12px; }
+header.top b { display:block; }
+header.top span { color:var(--muted); font-size:14px; }
+h1 { font-size:28px; line-height:1.15; margin:20px 0 6px; }
+form { display:grid; gap:12px; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:16px; }
+label { display:grid; gap:4px; font-size:15px; font-weight:600; }
+input, textarea { font:inherit; padding:11px 12px; border-radius:10px; border:1px solid var(--line); background:#0e2018; color:var(--text); width:100%; }
+.go { padding:14px; border:0; border-radius:10px; background:var(--gold); color:#12281f; font:inherit; font-weight:800; cursor:pointer; }
+.muted { color:var(--muted); font-size:15px; }
+.ok { background:var(--card); border:2px solid var(--gold); border-radius:14px; padding:16px; margin-top:16px; }
+.btns { display:grid; gap:8px; margin-top:12px; }
+.btns a { display:block; text-align:center; padding:12px; border-radius:10px; border:2px solid var(--gold); text-decoration:none; font-weight:700; }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><img src="/app/icons/icon-192.png" alt="Logo de Detrás del Mostrador"><div><b>Detrás del Mostrador · Escuela</b><span>Taller Precios con inflación</span></div></header>
+
+<h1>Tus preguntas del taller</h1>
+<p class="muted">Escribí tu pregunta sobre precios, margen o la planilla El Remarcador. La respondemos a cada participante en forma personal, por WhatsApp o por mail.</p>
+
+<form id="f">
+  <label>Tu nombre<input name="nombre" required maxlength="80" autocomplete="name"></label>
+  <label>Nombre del comercio<input name="comercio" required maxlength="80" placeholder="Almacén La Esquina"></label>
+  <label>WhatsApp o mail para responderte<input name="contacto" required maxlength="120" placeholder="261 15... o tunegocio@gmail.com"></label>
+  <label>Tu pregunta<textarea name="pregunta" required rows="5" maxlength="1500"></textarea></label>
+  <button class="go" type="submit">Enviar mi pregunta</button>
+  <p class="muted">Al tocar el botón se abre WhatsApp con tu pregunta ya escrita: solo tenés que enviarla. Usamos tus datos únicamente para responderte.</p>
+</form>
+
+<div class="ok" id="ok" hidden>
+  <b>Tu pregunta está lista para enviar.</b>
+  <p class="muted">Si WhatsApp no se abrió, usá uno de estos botones.</p>
+  <div class="btns">
+    <a id="wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+    <a id="mail">Enviar por mail</a>
+  </div>
+</div>
+
+<p class="muted" style="margin-top:24px"><a href="/taller/">Volver al taller</a> · <a href="/legal/">Términos y privacidad</a></p>
+</div>
+
+<script src="/app/nube-config.js"></script>
+<script>
+(() => {
+  const C = window.DDM_NUBE || {};
+  const $ = (s) => document.querySelector(s);
+  $('#f').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target;
+    const d = { nombre: f.nombre.value.trim(), comercio: f.comercio.value.trim(), contacto: f.contacto.value.trim(), pregunta: f.pregunta.value.trim() };
+    const msg = `Pregunta del taller "Precios con inflación"\nNombre: ${d.nombre}\nComercio: ${d.comercio}\nContacto: ${d.contacto}\nPregunta: ${d.pregunta}`;
+    const wa = `https://wa.me/${C.whatsapp || '5492616975549'}?text=${encodeURIComponent(msg)}`;
+    $('#wa').href = wa;
+    $('#mail').href = `mailto:detrasdelmostrador.ar@gmail.com?subject=${encodeURIComponent('Pregunta del taller · ' + d.comercio)}&body=${encodeURIComponent(msg)}`;
+    f.hidden = true; $('#ok').hidden = false;
+    window.open(wa, '_blank', 'noopener');
+  });
+})();
+</script>
+</body>
+</html>
