@@ -13,7 +13,7 @@
     retiro:  { label: 'Retiro',  signo: -1, medios: ['efectivo'] },
     ingreso: { label: 'Ingreso', signo: 1,  medios: ['efectivo'] },
   };
-  const MEDIOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', debito: 'Débito', credito: 'Crédito', fiado: 'Fiado' };
+  const MEDIOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', debito: 'Débito', credito: 'Crédito', fiado: 'Fiado', divisa: 'Dólares, reales o euros' };
 
   const blank = () => ({ cfg: { nombre: '', cats: CATS.slice() }, movs: [], clientes: [], cajas: {}, productos: [], proveedores: [], compras: [], stock: [] });
   // ¿Hay algo cargado? (cualquier lista, no solo ventas)
@@ -122,6 +122,8 @@
     const c = S.cajas[k] || {};
     let e = Number(c.inicial) || 0;
     for (const m of movsRango(k, k)) {
+      // Venta a turista: entran dólares/reales (no pesos) y sale el vuelto en pesos
+      if (m.medio === 'divisa') { e -= Number(m.vueltoPesos) || 0; continue; }
       if (m.medio !== 'efectivo') continue;
       e += TIPOS[m.tipo].signo * m.monto;
     }
@@ -243,6 +245,12 @@
     const efVentas = list.filter((m) => m.tipo === 'venta' && m.medio === 'efectivo').reduce((a, m) => a + m.monto, 0);
     const efCobros = list.filter((m) => m.tipo === 'cobro' && m.medio === 'efectivo').reduce((a, m) => a + m.monto, 0);
     const efGastos = list.filter((m) => m.tipo === 'gasto' && m.medio === 'efectivo').reduce((a, m) => a + m.monto, 0);
+    const divisas = list.filter((m) => m.medio === 'divisa');
+    const vueltos = divisas.reduce((a, m) => a + (Number(m.vueltoPesos) || 0), 0);
+    const porMon = {};
+    for (const m of divisas) if (m.moneda) porMon[m.moneda] = (porMon[m.moneda] || 0) + (Number(m.montoMoneda) || 0);
+    const SIMB = { usd: 'US$', brl: 'R$', eur: '€' };
+    const txtMon = Object.entries(porMon).map(([mo, v]) => `${SIMB[mo] || mo.toUpperCase()} ${v.toLocaleString('es-AR', { maximumFractionDigits: 2 })}`).join(' · ');
     const esperado = efectivoDia(k);
     const cerrado = c.contado != null && c.contado !== '';
     const diff = cerrado ? Number(c.contado) - esperado : 0;
@@ -256,8 +264,10 @@
       ${t.ingresos ? `<div class="tr"><span>+ Ingresos</span><b>${money(t.ingresos)}</b></div>` : ''}
       <div class="tr"><span>− Gastos en efectivo</span><b>${money(efGastos)}</b></div>
       ${t.retiros ? `<div class="tr"><span>− Retiros</span><b>${money(t.retiros)}</b></div>` : ''}
+      ${vueltos ? `<div class="tr"><span>− Vuelto en pesos a turistas</span><b>${money(vueltos)}</b></div>` : ''}
       <hr class="dash">
       <div class="tr big"><span>Debería haber</span><b>${money(esperado)}</b></div>
+      ${txtMon ? `<div class="tr"><span>Además, en divisas</span><b>${txtMon}</b></div>` : ''}
       ${cerrado ? `<div class="tr"><span>Contaste</span><b>${money(Number(c.contado))}</b></div>
         <p class="estado ${Math.abs(diff) < 1 ? 'up' : 'down'}">${Math.abs(diff) < 1 ? 'La caja cierra justo.' : diff > 0 ? `Sobran ${money(diff)}.` : `Faltan ${money(-diff)}.`}</p>` : ''}
       <hr class="dash">
@@ -434,7 +444,7 @@
   function segs() {
     $('#segTipo').innerHTML = Object.entries(TIPOS).map(([k, t]) => `<button type="button" role="radio" aria-checked="${k === tipoSel}" data-tipo-sel="${k}">${t.label}</button>`).join('');
     const medios = TIPOS[tipoSel].medios;
-    if (!medios.includes(medioSel)) medioSel = medios[0];
+    if (!medios.includes(medioSel) && !(medioSel === 'divisa' && tipoSel === 'venta')) medioSel = medios[0];
     $('#segMedio').innerHTML = medios.map((m) => `<button type="button" role="radio" aria-checked="${m === medioSel}" data-medio-sel="${m}">${MEDIOS[m]}</button>`).join('');
     $('.f-medio').hidden = medios.length < 2;
     const necesitaCli = tipoSel === 'cobro' || (tipoSel === 'venta' && medioSel === 'fiado');
@@ -595,7 +605,7 @@
   }
   function efectivoDiaCon(movs, caja, k) {
     let e = Number(caja.inicial) || 0;
-    for (const m of movs) if (m.medio === 'efectivo' && dayKey(m.fecha) === k) e += TIPOS[m.tipo].signo * m.monto;
+    for (const m of movs) if (dayKey(m.fecha) === k) { if (m.medio === 'divisa') e -= Number(m.vueltoPesos) || 0; else if (m.medio === 'efectivo') e += TIPOS[m.tipo].signo * m.monto; }
     return e;
   }
 

@@ -2,9 +2,9 @@
    Guarda la app en el celular para que abra sin internet.
    Con internet trae siempre la última versión; sin internet usa la copia guardada.
    Los datos del negocio NO pasan por acá: quedan en el teléfono (localStorage). */
-const VERSION = 'mostrador-v15';
+const VERSION = 'mostrador-v16';
 const SHELL = [
-  './', './index.html', './app.css?v=7', './app.js?v=3', './surtidos.js?v=1', './stock.js?v=7', './escaner.js?v=2', './ayuda.js?v=3', './vendor/zxing.min.js?v=1', './pedidos.js?v=3', './turista.js?v=1', './peluqueria.js?v=2', './carta.html', './nube.css?v=5', './nube-config.js?v=5', './nube-api.js?v=6', './nube.js?v=6', './manifest.webmanifest',
+  './', './index.html', './app.css?v=8', './app.js?v=4', './surtidos.js?v=1', './stock.js?v=7', './escaner.js?v=2', './ayuda.js?v=3', './vendor/zxing.min.js?v=1', './pedidos.js?v=3', './turista.js?v=2', './peluqueria.js?v=2', './carta.html', './nube.css?v=5', './nube-config.js?v=5', './nube-api.js?v=7', './nube.js?v=7', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png',
   './icons/apple-touch-icon.png', './icons/favicon-32.png', './como-se-usa.jpg?v=1',
 ];

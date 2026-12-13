@@ -74,11 +74,12 @@
     if (!(pago > 0)) { toast(`Poné cuántos ${MON[tuMon].n.toLowerCase()} te dio.`); return; }
     if (!r) { toast('Primero cargá el cambio del día.'); return; }
     if (pago * r < total - 0.5) { toast('No alcanza para el total.'); return; }
-    D.S.movs.push({ id: uid(), tipo: 'venta', medio: 'efectivo', monto: total, fecha: new Date().toISOString(), clienteId: '',
-      nota: `Turista: ${ext(pago, tuMon)} a ${money(r)}${f.nota.value.trim() ? ' · ' + f.nota.value.trim() : ''}`.slice(0, 80),
-      moneda: tuMon, montoMoneda: pago, cambio: r });
-    D.save();
     const vuelto = pago * r - total;
+    // medio "divisa": la caja en pesos no suma estos billetes y sí descuenta el vuelto que diste en pesos
+    D.S.movs.push({ id: uid(), tipo: 'venta', medio: 'divisa', monto: total, fecha: new Date().toISOString(), clienteId: '',
+      nota: `Turista: ${ext(pago, tuMon)} a ${money(r)}${f.nota.value.trim() ? ' · ' + f.nota.value.trim() : ''}`.slice(0, 80),
+      moneda: tuMon, montoMoneda: pago, cambio: r, vueltoPesos: vuelto > 0.5 ? Math.round(vuelto) : 0 });
+    D.save();
     toast(`Venta de ${money(total)} guardada${vuelto > 0.5 ? `. Vuelto ${money(vuelto)}` : ''}.`);
     f.reset();
     renderTuristas();
