@@ -1,6 +1,8 @@
 /* Detrás del Mostrador · panel del dueño: todos los comercios, sus números y el abono */
 (() => {
   'use strict';
+  // Montos como se escriben en Argentina: 15.000 o 15.000,50
+  const montoAR = (v) => { let t = String(v || '').replace(/[\s$]/g, ''); if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if ((t.match(/\./g) || []).length > 1 || /\.\d{3}$/.test(t)) t = t.replace(/\./g, ''); const n = Number(t); return Number.isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : 0; };
   const { modo, api, estadoDe, diasHasta, config: C } = window.DDMApi;
   const $ = (s, el = document) => el.querySelector(s);
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -66,7 +68,8 @@
     const conDatos = lista.filter((c) => c.kpis && c.kpis.ventasMes);
     const ventasRed = conDatos.reduce((s, c) => s + c.kpis.ventasMes, 0);
     const prom = conDatos.length ? ventasRed / conDatos.length : 0;
-    const cobradoMes = lista.flatMap((c) => c.pagos || []).filter((p) => new Date(p.creado).getMonth() === new Date().getMonth()).reduce((s, p) => s + Number(p.monto || 0), 0);
+    const hoyD = new Date();
+    const cobradoMes = lista.flatMap((c) => c.pagos || []).filter((p) => { const d = new Date(p.creado); return d.getMonth() === hoyD.getMonth() && d.getFullYear() === hoyD.getFullYear(); }).reduce((s, p) => s + Number(p.monto || 0), 0);
 
     const alertas = [];
     // Botón de baja / arrepentimiento: hay que confirmar con el código dentro de las 24 h (Disp. 954/2025)
@@ -195,7 +198,7 @@
   });
   $('#formPago').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
-    try { await api.registrarPago(pagoId, Number(f.meses.value), Number(String(f.monto.value).replace(/\D/g, '')) || 0, f.medio.value); $('#dlgPago').close(); toast('Pago registrado. El comercio ya puede usar la app.'); cargar(); }
+    try { await api.registrarPago(pagoId, Number(f.meses.value), montoAR(f.monto.value), f.medio.value); $('#dlgPago').close(); toast('Pago registrado. El comercio ya puede usar la app.'); cargar(); }
     catch (er) { toast(er.message); }
   });
   // ---------- Servicio y precio de cada comercio ----------
@@ -222,7 +225,7 @@
   $('#formAbono').addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target;
     try {
-      await api.setAbono(abonoId, f.servicio.value.trim(), Number(String(f.precio.value).replace(/\D/g, '')) || 0, f.plan.value);
+      await api.setAbono(abonoId, f.servicio.value.trim(), montoAR(f.precio.value), f.plan.value);
       $('#dlgAbono').close(); toast('Servicio guardado. El cliente ya ve su precio.'); cargar();
     } catch (er) { toast(er.message); }
   });

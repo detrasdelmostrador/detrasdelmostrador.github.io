@@ -10,7 +10,9 @@
   const nf = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
   const money = (n) => '$ ' + nf.format(Math.round(n || 0));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const hoyISO = () => new Date().toISOString().slice(0, 10);
+  // Fechas en hora local (después de las 21 h, toISOString ya da el día siguiente)
+  const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const hoyISO = () => isoLocal(new Date());
   const fechaC = (iso) => iso ? new Date(iso.length === 10 ? iso + 'T12:00' : iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) : '';
   const SERV = C.servicios || [];
   const WA_YO = C.whatsapp || '';
@@ -256,7 +258,7 @@
   const RUBROS = ['Almacén', 'Kiosco', 'Despensa', 'Verdulería', 'Minimarket', 'Dietética', 'Carnicería', 'Panadería', 'Emprendedor (redes)', 'Turismo (bicis, cabañas, guías)', 'Otro'];
   const PASOS = ['Volver a visitar', 'Mandar presentación', 'Mandar propuesta', 'Instalar la app', 'Pedir fotos y facturas', 'Cobrar el abono', 'Medir el después'];
   const CUANDO = [['Mañana', 1], ['En 2 días', 2], ['En 1 semana', 7], ['En 30 días', 30]];
-  const enDias = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
+  const enDias = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return isoLocal(x); };
   // Opciones para tocar: guardan el valor en un campo oculto del formulario
   const chips = (name, ops, val, permiteOtro) => `<input type="hidden" name="${name}" form="fFicha" value="${esc(val || '')}"><div class="chips" data-chips="${name}">${ops.map(([v, t]) => `<button type="button" aria-pressed="${val === v}" data-chip="${esc(v)}">${esc(t)}</button>`).join('')}</div>`;
   const tp = (o) => { const v = Number(o?.ventaDia) || 0, t = Number(o?.tickets) || 0; return v && t ? money(v / t) : ''; };
@@ -313,7 +315,7 @@
   };
   async function vistaPlan() {
     const fs = await todas();
-    const ahora = new Date(); const mes = ahora.toISOString().slice(0, 7);
+    const ahora = new Date(); const mes = isoLocal(ahora).slice(0, 7);
     const lunes = new Date(ahora); lunes.setHours(0, 0, 0, 0); lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7));
     const visitas = fs.flatMap((f) => (f.notas || []).filter((n) => n.visita));
     const visMes = visitas.filter((n) => n.fecha.startsWith(mes)).length + fs.filter((f) => f.visitadaEl?.startsWith(mes) && !(f.notas || []).some((n) => n.visita)).length;
