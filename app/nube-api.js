@@ -56,6 +56,8 @@
         ok(await s.from('datos').upsert({ comercio_id: cid, estado, kpis, actualizado: new Date().toISOString() }));
       },
       async bajar(cid) { const s = await cliente(); return ok(await s.from('datos').select('estado, actualizado').eq('comercio_id', cid).maybeSingle()); },
+      // Solo la marca de versión de la copia (para saber si otro celular subió algo, sin bajar todo)
+      async rev(cid) { const s = await cliente(); const d = ok(await s.from('datos').select('rev:estado->>_rev').eq('comercio_id', cid).maybeSingle()); return d ? d.rev || '' : null; },
       async linkPago() {
         const s = await cliente();
         const r = ok(await s.functions.invoke('mp-suscribir', { body: {} }));
@@ -102,6 +104,7 @@
       async aceptarTerminos(version) { const db = leer(); const s = ses(); const c = db.comercios.find((x) => x.owner === s?.id); if (!c) return null; Object.assign(c, { terminos_version: version, terminos_fecha: new Date().toISOString() }); guardar(db); return c; },
       async subir(cid, estado, kpis) { const db = leer(); db.datos[cid] = { estado, kpis, actualizado: new Date().toISOString() }; guardar(db); },
       async bajar(cid) { return leer().datos[cid] || null; },
+      async rev(cid) { const d = leer().datos[cid]; return d ? (d.estado && d.estado._rev) || '' : null; },
       async linkPago() { await espera(); const s = ses(); const c = leer().comercios.find((x) => x.owner === s?.id); if (!c || !(c.precio > 0)) throw new Error('Todavía no tenés un servicio elegido. Escribinos por WhatsApp y lo armamos.'); return 'https://www.mercadopago.com.ar/'; },
       async esAdmin() { return true; },
       async solicitudes() { return (leer().solicitudes || []).filter((x) => x.estado !== 'resuelta'); },

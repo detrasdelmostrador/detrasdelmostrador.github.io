@@ -448,3 +448,4 @@ dialog.con-ayuda h2, dialog.esc h2 { padding-right: 52px; }
 .video-dlg video{display:block;width:100%;max-height:70vh;aspect-ratio:9/16;object-fit:contain;background:#12281f;border-radius:12px;margin:8px 0}
 .surtido-box{border:1px dashed currentColor;border-radius:12px;padding:10px 12px;margin:6px 0 12px}
 .surtido-box select{flex:1}
+.side-foot .copy { margin: 10px 0 0; font-size: 11px; line-height: 1.3; color: var(--muted); }

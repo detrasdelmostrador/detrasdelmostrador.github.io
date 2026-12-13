@@ -87,21 +87,98 @@
   const LISTAS = ['movs', 'clientes', 'productos', 'proveedores', 'compras', 'stock', 'pedidos', 'turnos', 'servicios'];
   const cuenta = (x) => LISTAS.reduce((n, k) => n + (x && Array.isArray(x[k]) ? x[k].length : 0), 0);
   function programarSubida(ms = 4000) { clearTimeout(timer); timer = setTimeout(subir, ms); }
+  // ---------- Dos celulares en la misma cuenta ----------
+  // Cada copia que sube lleva una marca (_rev). Si al subir la marca de la nube no es la nuestra,
+  // otro celular subió algo: bajamos su copia y la juntamos con la nuestra renglón por renglón (por id),
+  // usando la "huella" de la última copia que compartimos para saber qué cambió de cada lado.
+  const KR = 'ddm-nube-rev', KB = 'ddm-nube-base', KH = 'ddm-nube-hash';
+  const hash = (o) => { const t = JSON.stringify(o === undefined ? null : o); let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  const sinMeta = (S) => { const c = Object.assign({}, S); delete c._rev; return c; };
+  function huella(S) {
+    const b = { l: {}, c: {}, cfg: hash(S.cfg) };
+    for (const k of LISTAS) { const m = {}; for (const x of S[k] || []) if (x && x.id) m[x.id] = hash(x); b.l[k] = m; }
+    for (const d in S.cajas || {}) b.c[d] = hash(S.cajas[d]);
+    return b;
+  }
+  const leerBase = () => { try { return JSON.parse(localStorage.getItem(KB)) || null; } catch { return null; } };
+  function marcarSincronizado(S, rev) {
+    try {
+      setItem.call(localStorage, KB, JSON.stringify(huella(S)));
+      setItem.call(localStorage, KR, rev || '');
+      setItem.call(localStorage, KH, hash(sinMeta(S)));
+    } catch {}
+  }
+  function mezclar(local, remoto, base) {
+    base = base || { l: {}, c: {}, cfg: '' }; // sin huella: se juntan los dos lados sin borrar nada
+    const out = Object.assign({}, remoto, local);
+    for (const k of LISTAS) {
+      const L = Array.isArray(local[k]) ? local[k] : [], R = Array.isArray(remoto[k]) ? remoto[k] : [], B = (base.l || {})[k] || {};
+      if (!L.length && !R.length) continue;
+      const mL = new Map(), mR = new Map();
+      for (const x of L) if (x && x.id) mL.set(x.id, x);
+      for (const x of R) if (x && x.id) mR.set(x.id, x);
+      const res = [];
+      for (const x of L) {
+        if (!x || !x.id) { res.push(x); continue; }
+        const r = mR.get(x.id), hx = hash(x);
+        if (r) res.push(hx === B[x.id] && hash(r) !== B[x.id] ? r : x); // si solo cambió allá, gana lo de allá
+        else if (!(x.id in B) || hx !== B[x.id]) res.push(x);           // nuevo acá, o cambiado acá: se queda
+        // estaba compartido, no se tocó acá y allá lo borraron: se borra
+      }
+      for (const r of R) {
+        if (!r || !r.id || mL.has(r.id)) continue;
+        if (!(r.id in B) || hash(r) !== B[r.id]) res.push(r);           // nuevo allá, o cambiado allá: entra
+      }
+      out[k] = res;
+    }
+    const cL = local.cajas || {}, cR = remoto.cajas || {}, cB = base.c || {}, cajas = {};
+    for (const d of new Set([...Object.keys(cL), ...Object.keys(cR)])) {
+      const a = cL[d], b = cR[d];
+      if (a && b) cajas[d] = hash(a) === cB[d] && hash(b) !== cB[d] ? b : a;
+      else if (a) { if (!(d in cB) || hash(a) !== cB[d]) cajas[d] = a; }
+      else if (b) { if (!(d in cB) || hash(b) !== cB[d]) cajas[d] = b; }
+    }
+    out.cajas = cajas;
+    out.cfg = hash(local.cfg) === base.cfg && hash(remoto.cfg) !== base.cfg ? remoto.cfg : local.cfg;
+    delete out._rev;
+    return out;
+  }
+  window.DDMNubeMezclar = mezclar; // para pruebas
+
   // Devuelve true solo si la copia de la nube quedó igual a lo que hay en el celular.
   async function subir() {
     if (!comercio || !navigator.onLine) return false;
     if (subiendo) { pendiente = true; return false; }
-    const S = leerLocal(); if (!S) return false;
+    let S = leerLocal(); if (!S) return false;
     // Nunca pisar la copia de la nube con datos de ejemplo ni con un celular vacío (después de "Borrar todo")
     if (S.cfg && S.cfg.demo) return false;
     if (!cuenta(S)) return false;
     subiendo = true; pendiente = false;
     let ok = false;
     try {
-      await api.subir(comercio.id, S, kpis(S));
-      localStorage.setItem(KS, new Date().toISOString());
-      pintarEstadoNube();
-      ok = true;
+      const miRev = localStorage.getItem(KR);
+      const suRev = api.rev ? await api.rev(comercio.id) : miRev;
+      if (suRev != null && suRev !== miRev) {
+        // Otro celular subió cambios: los traemos y juntamos antes de subir
+        if (document.querySelector('dialog[open]')) { subiendo = false; programarSubida(5000); return false; } // no tocar mientras cargás algo
+        const remoto = await api.bajar(comercio.id);
+        if (remoto && remoto.estado) {
+          const M = mezclar(sinMeta(S), sinMeta(remoto.estado), miRev ? leerBase() : null);
+          if (hash(M) !== hash(sinMeta(S))) reemplazarLocal(M);
+          S = M;
+        }
+      } else if (suRev === miRev && localStorage.getItem(KH) === hash(sinMeta(S))) {
+        ok = true; // la nube ya tiene exactamente esto
+      }
+      if (!ok) {
+        const rev = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+        const subida = Object.assign(sinMeta(S), { _rev: rev });
+        await api.subir(comercio.id, subida, kpis(S));
+        marcarSincronizado(sinMeta(S), rev);
+        localStorage.setItem(KS, new Date().toISOString());
+        pintarEstadoNube();
+        ok = true;
+      }
     } catch (e) { /* se reintenta en el próximo guardado o al volver internet */ }
     subiendo = false;
     if (pendiente) { pendiente = false; programarSubida(500); }
@@ -111,6 +188,8 @@
   const setItem = Storage.prototype.setItem;
   Storage.prototype.setItem = function (k, v) { setItem.call(this, k, v); if (this === localStorage && k === KEY) programarSubida(); };
   window.addEventListener('online', () => programarSubida(500));
+  // Al volver a la app, traer lo que haya cargado el otro celular
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') programarSubida(800); });
 
   function reemplazarLocal(estado) {
     if (window.DDM && typeof window.DDM.reemplazar === 'function') return window.DDM.reemplazar(estado);
@@ -364,7 +443,7 @@
       }
     }
     await api.salir().catch(() => {});
-    try { localStorage.removeItem(KC); localStorage.removeItem(KS); localStorage.removeItem(KEY); } catch {}
+    try { localStorage.removeItem(KC); localStorage.removeItem(KS); localStorage.removeItem(KEY); localStorage.removeItem(KR); localStorage.removeItem(KB); localStorage.removeItem(KH); } catch {}
     location.reload();
   }
   document.addEventListener('click', async (e) => {
@@ -384,14 +463,14 @@
     const local = leerLocal();
     const localVacio = !local || !cuenta(local) || !!(local.cfg && local.cfg.demo);
     const remotoTiene = remoto && remoto.estado && cuenta(remoto.estado);
-    if (remotoTiene && localVacio) { reemplazarLocal(remoto.estado); localStorage.setItem(KS, remoto.actualizado); }
+    if (remotoTiene && localVacio) { reemplazarLocal(sinMeta(remoto.estado)); marcarSincronizado(sinMeta(remoto.estado), remoto.estado._rev || ''); localStorage.setItem(KS, remoto.actualizado); }
     else if (remotoTiene && !localStorage.getItem(KS) && remoto.actualizado) {
       // Primera vez en este celular, y hay datos en los dos lados
       const r = remoto.estado, l = local;
       const n = (x, k) => (Array.isArray(x[k]) ? x[k].length : 0);
       if (confirm(`Hay datos en la nube (${n(r, 'movs')} movimientos, ${n(r, 'productos')} productos, ${n(r, 'clientes')} clientes) y también en este celular (${n(l, 'movs')} movimientos, ${n(l, 'productos')} productos, ${n(l, 'clientes')} clientes).\n\nAceptar: traer los de la nube a este celular (se reemplaza lo de acá).\nCancelar: quedarte con los de este celular (se reemplaza la copia de la nube).`)) {
-        reemplazarLocal(remoto.estado); localStorage.setItem(KS, remoto.actualizado);
-      } else programarSubida(500);
+        reemplazarLocal(sinMeta(remoto.estado)); marcarSincronizado(sinMeta(remoto.estado), remoto.estado._rev || ''); localStorage.setItem(KS, remoto.actualizado);
+      } else { try { setItem.call(localStorage, KR, (remoto.estado && remoto.estado._rev) || ''); } catch {} localStorage.removeItem(KB); programarSubida(500); }
     } else programarSubida(500);
   }
 
