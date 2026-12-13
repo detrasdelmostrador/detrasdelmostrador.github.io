@@ -1,5 +1,6 @@
 /* Detrás del Mostrador · app de gestión
-   Todo funciona en el navegador. Los datos se guardan en localStorage. */
+   Todo funciona en el navegador. Los datos se guardan en IndexedDB (almacen.js), sin el límite de
+   5 MB de localStorage; localStorage queda como copia rápida mientras entre. */
 (() => {
   'use strict';
 
@@ -21,6 +22,13 @@
     .some((k) => Array.isArray(x[k]) && x[k].length);
   // Puntos de enganche para los módulos (stock.js)
   const HOOKS = { alertas: [], demo: [], movAbrir: [], movSegs: [], movGuardar: [], after: {} };
+  // ---------- Dónde se guardan los datos ----------
+  const KTS = 'ddm-guardado-ts', KIDB = 'ddm-en-idb';
+  const ALM = window.DDMAlmacen || null;
+  let listo = !ALM;            // hasta leer IndexedDB no se guarda nada (para no pisar datos con un estado vacío)
+  let almFallo = false, usoPct = null;
+  let cargadoOk; const cargado = new Promise((r) => { cargadoOk = r; });
+  const normalizar = (d) => { const b = blank(); return Object.assign(b, d, { cfg: Object.assign(b.cfg, d && d.cfg) }); };
   let S = load();
 
   function load() {
@@ -38,10 +46,52 @@
       return blank();
     }
   }
+  const AVISO_NO_GUARDA = '¡Ojo! No se pudo guardar en este celular. No cierres la app: bajá una copia desde Ajustes y escribinos.';
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); }
-    catch (e) { toast('¡Ojo! No se pudo guardar: la memoria del navegador está llena. Bajá una copia ya desde Ajustes y escribinos.'); }
+    if (!listo) { if (!almFallo) cargado.then(() => { if (listo) save(); }); else toast(AVISO_NO_GUARDA); return; } // todavía abriendo los datos: se guarda apenas termine
+    S._ts = Date.now();
+    let json;
+    try { json = JSON.stringify(S); } catch (e) { toast(AVISO_NO_GUARDA); return; }
+    // 1) copia rápida en localStorage, si entra
+    let enLS = false;
+    try { localStorage.setItem(KEY, json); enLS = true; } catch (e) { /* lleno: queda solo en IndexedDB */ }
+    try { if (enLS) localStorage.removeItem(KIDB); else { localStorage.removeItem(KEY); localStorage.setItem(KIDB, '1'); } } catch (e) {}
+    // 2) copia principal en IndexedDB (sin límite práctico)
+    if (ALM && !almFallo) {
+      const ts = S._ts;
+      ALM.set(KEY, json).then(() => { try { localStorage.setItem(KTS, String(ts)); } catch (e) {} })
+        .catch(() => { almFallo = true; if (!enLS) toast(AVISO_NO_GUARDA); render(); });
+    } else if (!enLS) toast(AVISO_NO_GUARDA);
+    window.dispatchEvent(new Event('ddm-guardado'));
   }
+  // Arranque: leer IndexedDB y quedarse con la copia más nueva (la primera vez, pasa los datos de localStorage a IndexedDB)
+  function abrirDatos() {
+    if (!ALM) { cargadoOk(); return; }
+    let enIDB = false;
+    try { enIDB = localStorage.getItem(KIDB) === '1'; } catch (e) { enIDB = true; }
+    if (enIDB) document.documentElement.classList.add('abriendo-datos');
+    ALM.get(KEY).then((json) => {
+      let d = null;
+      if (json) { try { d = JSON.parse(json); } catch (e) { try { ALM.set(KEY + '-danado-' + Date.now(), json); } catch (e2) {} } }
+      if (d && (d._ts || 0) >= (S._ts || 0)) S = normalizar(d);
+      listo = true;
+      if (!d || (S._ts || 0) > (d._ts || 0)) { if (tieneDatos(S) || S.cfg.nombre) save(); } // migrar lo que estaba en localStorage
+    }).catch(() => {
+      almFallo = true;
+      if (enIDB) {
+        // Los datos están en IndexedDB y no abre: no arrancamos en blanco (se pisarían). Pedimos reabrir.
+        document.documentElement.classList.add('datos-error');
+        return;
+      }
+      listo = true;
+    }).finally(() => {
+      document.documentElement.classList.remove('abriendo-datos');
+      cargadoOk();
+      if (listo) render();
+    });
+    if (ALM.uso) ALM.uso().then((u) => { if (u && u.total) { usoPct = u.usado / u.total; render(); } });
+  }
+  function reemplazar(estado) { S = normalizar(estado); save(); render(); }
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
   // ---------- Utilidades ----------
@@ -217,6 +267,9 @@
 
     // alertas
     const al = [];
+    if (almFallo) al.push(['bad', 'Este navegador no deja guardar en su base de datos. Tus datos van a la memoria chica (unos 5 MB): bajá una copia seguido desde Ajustes y escribinos.']);
+    if (usoPct != null && usoPct > 0.7) al.push(['bad', `El espacio del celular para la app está al ${Math.round(usoPct * 100)}%. Liberá espacio en el teléfono (fotos, videos) y bajá una copia desde Ajustes.`]);
+    if (almFallo) { const largo = (() => { try { return (localStorage.getItem(KEY) || '').length; } catch (e) { return 0; } })(); if (largo > 3.5e6) al.push(['bad', `La memoria chica del navegador está al ${Math.round(largo / 5e4)}%. Bajá una copia ya desde Ajustes.`]); }
     if (S.cfg.demo) al.push(['bad', 'Estás viendo datos de ejemplo: no se guardan en la nube. Cuando quieras empezar con lo tuyo, andá a Ajustes y tocá “Borrar todo”.']);
     if (!S.cajas[hoy]) al.push(['', 'Todavía no abriste la caja de hoy. Anotá con cuánto efectivo arrancás.']);
     const viejos = S.clientes.map((c) => ({ c, s: saldoCliente(c.id) })).filter((x) => x.s.saldo > 0 && x.s.dias >= 30).sort((a, b) => b.s.dias - a.s.dias);
@@ -710,7 +763,10 @@
     if (e.key === 'g' || e.key === 'G') { e.preventDefault(); abrirMov({ tipo: 'gasto' }); }
   });
   window.addEventListener('hashchange', route);
-  window.addEventListener('storage', (e) => { if (e.key === KEY) { S = load(); render(); } });
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEY && e.newValue) { S = load(); render(); }
+    else if (e.key === KTS && ALM && listo) ALM.get(KEY).then((json) => { try { const d = JSON.parse(json); if (d && (d._ts || 0) > (S._ts || 0)) { S = normalizar(d); render(); } } catch (er) {} }).catch(() => {});
+  });
 
     // ---------- App en el celular (instalable y sin internet) ----------
   const instalada = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -767,7 +823,7 @@
   Object.assign(RENDER, { inicio: renderInicio, caja: renderCaja, reportes: renderReportes, clientes: renderClientes });
   // Lo que usan los módulos
   window.DDM = {
-    get S() { return S; }, save, render, route, toast, uid, $, $$, esc, money, short, pct, nf, dayKey, hoyKey, fromKey, addDays,
+    get S() { return S; }, save, render, reemplazar, cargado, listo: () => listo, route, toast, uid, $, $$, esc, money, short, pct, nf, dayKey, hoyKey, fromKey, addDays,
     fechaLarga, hora, localInput, parseMonto, parseCant, cent, tieneDatos, kpi, vacio, movsRango, totales, confirmar, descargar, abrirMov, vista,
     rangoPeriodo, waLink, HOOKS, RENDER, TITULOS, TIPOS, MEDIOS,
   };
@@ -782,6 +838,7 @@
   // Pedirle al navegador que no borre los datos del comercio cuando le falta espacio
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then((p) => p || navigator.storage.persist()).catch(() => {}); } catch (err) {}
   $('#dlgVideo').addEventListener('close', () => { try { $('#viVideo').pause(); } catch (err) {} });
+  abrirDatos();
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', route);
   else setTimeout(route);
 })();
