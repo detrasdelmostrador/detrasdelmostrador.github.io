@@ -16,20 +16,31 @@
   const MEDIOS = { efectivo: 'Efectivo', transferencia: 'Transferencia', debito: 'Débito', credito: 'Crédito', fiado: 'Fiado' };
 
   const blank = () => ({ cfg: { nombre: '', cats: CATS.slice() }, movs: [], clientes: [], cajas: {}, productos: [], proveedores: [], compras: [], stock: [] });
+  // ¿Hay algo cargado? (cualquier lista, no solo ventas)
+  const tieneDatos = (x) => !!x && ['movs', 'clientes', 'productos', 'proveedores', 'compras', 'stock', 'pedidos', 'turnos', 'servicios']
+    .some((k) => Array.isArray(x[k]) && x[k].length);
   // Puntos de enganche para los módulos (stock.js)
   const HOOKS = { alertas: [], demo: [], movAbrir: [], movSegs: [], movGuardar: [], after: {} };
   let S = load();
 
   function load() {
+    let raw = null;
+    try { raw = localStorage.getItem(KEY); } catch (e) { /* sin almacenamiento */ }
+    if (!raw) return blank();
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) return Object.assign(blank(), JSON.parse(raw));
-    } catch (e) { /* sin almacenamiento */ }
-    return blank();
+      const d = JSON.parse(raw);
+      const b = blank();
+      return Object.assign(b, d, { cfg: Object.assign(b.cfg, d && d.cfg) });
+    } catch (e) {
+      // Datos dañados: los guardamos aparte antes de arrancar en blanco, para poder recuperarlos.
+      try { localStorage.setItem(KEY + '-danado-' + Date.now(), raw); } catch (e2) {}
+      setTimeout(() => toast('No pudimos leer tus datos. Guardamos una copia aparte: escribinos antes de cargar nada.'), 800);
+      return blank();
+    }
   }
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
-    catch (e) { toast('No se pudo guardar en este navegador. Bajá una copia.'); }
+    catch (e) { toast('¡Ojo! No se pudo guardar: la memoria del navegador está llena. Bajá una copia ya desde Ajustes y escribinos.'); }
   }
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -64,6 +75,17 @@
     else if ((s.match(/\./g) || []).length > 1 || /\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
     return Number(s);
   }
+
+  // Cantidades (kilos, litros, unidades): "0.250" o "0,250" es un cuarto kilo, no 250.
+  function parseCant(v) {
+    const s = String(v || '').replace(/[\s$]/g, '');
+    if (!s) return NaN;
+    if (s.includes(',')) return Number(s.replace(/\./g, '').replace(',', '.'));
+    if ((s.match(/\./g) || []).length > 1) return Number(s.replace(/\./g, ''));
+    return Number(s);
+  }
+  // Redondeo a centavos para saldos (evita que una cuenta pagada quede debiendo $ 0)
+  const cent = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
   let toastT;
   function toast(msg) {
@@ -110,8 +132,8 @@
     let saldo = 0, desde = null;
     const ms = S.movs.filter((m) => m.clienteId === id).sort((a, b) => a.fecha.localeCompare(b.fecha));
     for (const m of ms) {
-      if (m.tipo === 'venta' && m.medio === 'fiado') { if (saldo <= 0) desde = m.fecha; saldo += m.monto; }
-      else if (m.tipo === 'cobro') { saldo -= m.monto; if (saldo <= 0) desde = null; }
+      if (m.tipo === 'venta' && m.medio === 'fiado') { if (saldo <= 0) desde = m.fecha; saldo = cent(saldo + m.monto); }
+      else if (m.tipo === 'cobro') { saldo = cent(saldo - m.monto); if (saldo <= 0) desde = null; }
     }
     const dias = desde ? Math.floor((Date.now() - new Date(desde)) / 864e5) : 0;
     return { saldo, desde, dias, movs: ms };
@@ -192,6 +214,7 @@
 
     // alertas
     const al = [];
+    if (S.cfg.demo) al.push(['bad', 'Estás viendo datos de ejemplo: no se guardan en la nube. Cuando quieras empezar con lo tuyo, andá a Ajustes y tocá “Borrar todo”.']);
     if (!S.cajas[hoy]) al.push(['', 'Todavía no abriste la caja de hoy. Anotá con cuánto efectivo arrancás.']);
     const viejos = S.clientes.map((c) => ({ c, s: saldoCliente(c.id) })).filter((x) => x.s.saldo > 0 && x.s.dias >= 30).sort((a, b) => b.s.dias - a.s.dias);
     if (viejos.length) al.push(['bad', `${viejos.length === 1 ? esc(viejos[0].c.nombre) + ' te debe' : viejos.length + ' clientes te deben'} hace más de 30 días. ${viejos.length === 1 ? money(viejos[0].s.saldo) + '.' : 'Mirá la lista en Clientes.'}`]);
@@ -378,7 +401,7 @@
     let n = (c.tel || '').replace(/\D/g, '');
     if (!n) return '';
     n = n.replace(/^0/, '');
-    if (!n.startsWith('54')) n = '549' + n.replace(/^(\d{2,4})15/, '$1');
+    if (!n.startsWith('54')) n = '549' + (n.length === 12 ? n.replace(/^(\d{2,4})15/, '$1') : n);
     const msg = `Hola ${c.nombre.split(' ')[0]}, te escribo de ${S.cfg.nombre || 'el comercio'}. Te paso tu saldo de cuenta: ${money(saldo)}. Cuando puedas pasás. ¡Gracias!`;
     return `https://wa.me/${n}?text=${encodeURIComponent(msg)}`;
   }
@@ -565,6 +588,7 @@
     }
     S = Object.assign(blank(), { cfg: { nombre: S.cfg.nombre || 'Almacén La Esquina', cats: S.cfg.cats.length ? S.cfg.cats : CATS.slice() }, movs, clientes, cajas });
     HOOKS.demo.forEach((f) => f(r));
+    S.cfg.demo = true; // los datos de ejemplo nunca se suben a la nube
     save();
     toast('Listo: cargamos dos meses de ejemplo.');
     render();
@@ -605,9 +629,13 @@
       descargar(JSON.stringify(S, null, 1), `copia-mostrador-${hoyKey()}.json`, 'application/json');
       toast('Copia descargada. Guardala en un lugar seguro.');
     } else if (a === 'demo') {
-      if (S.movs.length && !(await confirmar('Esto reemplaza tus datos por datos de ejemplo. Bajá una copia antes si los querés guardar.'))) return;
+      if (tieneDatos(S) && !(await confirmar('Esto BORRA tus productos, clientes, proveedores y ventas y los reemplaza por datos de ejemplo. Bajá una copia antes si los querés guardar.'))) return;
       if ($('#dlgAjustes').open) $('#dlgAjustes').close();
       demo();
+    } else if (a === 'video') {
+      document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+      $('#dlgVideo').showModal();
+      const v = $('#viVideo'); try { v.currentTime = 0; v.play().catch(() => {}); } catch (err) {}
     } else if (a === 'reset') {
       if (!(await confirmar('Se borran todas las ventas, gastos y clientes de este dispositivo. No se puede deshacer.'))) return;
       S = blank(); save(); $('#dlgAjustes').close(); render(); toast('Se borró todo.');
@@ -654,7 +682,7 @@
       try { d = JSON.parse(txt); } catch { return toast('Ese archivo no es una copia válida.'); }
       if (!d || !Array.isArray(d.movs) || !Array.isArray(d.clientes)) return toast('Ese archivo no es una copia válida.');
       if (!(await confirmar(`Se reemplazan tus datos por la copia (${d.movs.length} movimientos, ${d.clientes.length} clientes).`))) return;
-      S = Object.assign(blank(), d); save(); $('#dlgAjustes').close(); render(); toast('Copia cargada.');
+      const b = blank(); S = Object.assign(b, d, { cfg: Object.assign(b.cfg, d.cfg) }); save(); $('#dlgAjustes').close(); render(); toast('Copia cargada.');
     }).finally(() => { e.target.value = ''; });
   });
   $('#cajaDia').addEventListener('change', (e) => { if (e.target.value) { cajaDia = e.target.value; renderCaja(); } });
@@ -729,7 +757,7 @@
   // Lo que usan los módulos
   window.DDM = {
     get S() { return S; }, save, render, route, toast, uid, $, $$, esc, money, short, pct, nf, dayKey, hoyKey, fromKey, addDays,
-    fechaLarga, hora, localInput, parseMonto, kpi, vacio, movsRango, totales, confirmar, descargar, abrirMov, vista,
+    fechaLarga, hora, localInput, parseMonto, parseCant, cent, tieneDatos, kpi, vacio, movsRango, totales, confirmar, descargar, abrirMov, vista,
     rangoPeriodo, waLink, HOOKS, RENDER, TITULOS, TIPOS, MEDIOS,
   };
   // Cuando hay una versión nueva de la app, recargar una vez
@@ -740,6 +768,9 @@
       recargado = true; location.reload();
     });
   }
+  // Pedirle al navegador que no borre los datos del comercio cuando le falta espacio
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then((p) => p || navigator.storage.persist()).catch(() => {}); } catch (err) {}
+  $('#dlgVideo').addEventListener('close', () => { try { $('#viVideo').pause(); } catch (err) {} });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', route);
   else setTimeout(route);
 })();

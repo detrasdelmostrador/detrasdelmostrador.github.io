@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12281f">
+<title>Instalá la app en tu celular · Detrás del Mostrador</title>
+<meta name="description" content="Caja, fiado y stock de tu comercio en el celular. Instalala en un minuto, sin Play Store.">
+<meta property="og:title" content="Instalá la app de tu comercio">
+<meta property="og:description" content="Caja, fiado y stock en el celular. Se instala en un minuto, sin Play Store. 14 días gratis.">
+<meta property="og:image" content="https://detrasdelmostrador.github.io/app/como-se-usa.jpg">
+<link rel="icon" href="../app/icons/favicon-32.png">
+<link rel="apple-touch-icon" href="../app/icons/apple-touch-icon.png">
+<style>
+:root{--bg:#12281f;--ink:#fdf8ec;--mut:#bfcdc3;--gold:#e9a61a;--card:#fdf8ec;--cink:#14201a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 18px 40px}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800;letter-spacing:.02em;text-transform:uppercase;font-size:16px;line-height:1.1}
+.brand img{width:44px;height:44px;border-radius:10px}
+h1{font-size:34px;line-height:1.1;margin:22px 0 8px}
+p{margin:0 0 14px;color:var(--mut)}
+.btn{display:block;text-align:center;background:var(--gold);color:var(--cink);font-weight:800;text-decoration:none;padding:16px;border-radius:12px;font-size:20px;margin:18px 0}
+.card{background:var(--card);color:var(--cink);border-radius:16px;padding:18px 18px 8px;margin:16px 0}
+.card h2{margin:0 0 8px;font-size:20px}
+.card ol{padding-left:1.2em;margin:0 0 12px}.card li{margin-bottom:8px}
+.card p{color:#4d5c54}
+.tag{display:inline-block;background:#fff3cf;border-radius:6px;padding:0 6px;font-weight:700}
+video{display:block;width:100%;max-width:340px;margin:8px auto 4px;aspect-ratio:9/16;border-radius:14px;background:#0c1c15}
+.qr{display:none;text-align:center}
+.qr img{width:200px;height:200px;border-radius:12px;background:#fff;padding:8px}
+@media (min-width:800px){.qr{display:block}}
+small{color:var(--mut)}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+  <div class="brand"><img src="../app/icons/icon-192.png" alt="" width="44" height="44"><span>Detrás del<br>Mostrador</span></div>
+  <h1>Tu comercio en el celular</h1>
+  <p>Caja, fiado, stock, compras y reportes. Anda sin internet. Se instala en un minuto, sin Play Store, y arrancás con 14 días gratis.</p>
+  <a class="btn" href="../app/" id="abrir">Abrir la app</a>
+
+  <div class="qr"><p>¿Estás en la compu? Escaneá este código con el celular:</p><img src="qr.png" alt="Código QR para abrir esta página en el celular" width="200" height="200"></div>
+
+  <div class="card" id="android">
+    <h2>En Android (Chrome)</h2>
+    <ol>
+      <li>Tocá <b>Abrir la app</b>.</li>
+      <li>Entrá con tu email (te llega un código).</li>
+      <li>Tocá <span class="tag">Instalar</span> en el cartel de abajo, o en el menú ⋮ de Chrome elegí <b>Agregar a la pantalla principal</b>.</li>
+    </ol>
+  </div>
+  <div class="card" id="iphone">
+    <h2>En iPhone (Safari)</h2>
+    <ol>
+      <li>Abrí esta página en <b>Safari</b>.</li>
+      <li>Tocá <b>Abrir la app</b> y entrá con tu email.</li>
+      <li>Tocá el botón <b>Compartir</b> (el cuadrado con la flecha) y después <b>Agregar a inicio</b>.</li>
+    </ol>
+    <p>Importante en iPhone: usala desde el ícono de inicio. Así el teléfono no borra tus datos si pasás unos días sin abrirla.</p>
+  </div>
+
+  <div class="card">
+    <h2>Mirá cómo se usa (1 minuto)</h2>
+    <video src="../app/como-se-usa.mp4" poster="../app/como-se-usa.jpg" controls playsinline preload="none"></video>
+    <p>Adentro de la app, cada pantalla tiene su botón <b>?</b> con la explicación.</p>
+  </div>
+
+  <p><small>Tus datos son tuyos: se guardan en tu celular y en tu cuenta, no los vendemos ni los publicamos. <a href="/legal/#privacidad">Política de privacidad</a>. ¿Dudas? <a href="https://wa.me/5492616975549?text=Hola%2C%20quiero%20ayuda%20para%20instalar%20la%20app">Escribinos por WhatsApp</a>.</small></p>
+</main>
+<script>
+  // Mostrar primero las instrucciones del celular que se está usando
+  (function () {
+    var ua = navigator.userAgent || '';
+    var ios = /iPhone|iPad|iPod/.test(ua);
+    var a = document.getElementById('android'), i = document.getElementById('iphone');
+    if (ios) a.parentNode.insertBefore(i, a);
+  })();
+</script>
+</body>
+</html>

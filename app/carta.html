@@ -68,8 +68,10 @@ footer { color:var(--muted); font-size:13px; padding:22px 0 40px; }
     return JSON.parse(new TextDecoder().decode(raw));
   }
   const fmt = (n, m) => {
+    n = Number(n); // el link puede venir modificado: solo se muestran números
+    if (!Number.isFinite(n) || !SIM[m]) return '';
     const dec = m === 'ars' ? 0 : n < 100 ? 2 : 0;
-    return SIM[m] + ' ' + n.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    return esc(SIM[m] + ' ' + n.toLocaleString('es-AR', { minimumFractionDigits: dec, maximumFractionDigits: dec }));
   };
   function pintar() {
     const t = T[lang];
@@ -85,7 +87,7 @@ footer { color:var(--muted); font-size:13px; padding:22px 0 40px; }
     const keys = Object.keys(cats).sort((a, b) => (a ? 0 : 1) - (b ? 0 : 1) || a.localeCompare(b, 'es'));
     $('#lista').innerHTML = keys.map((k) => `${keys.length > 1 ? `<h2>${esc(k || t.otros)}</h2>` : ''}<ul>${cats[k].map((x) => {
       const main = mon === 'ars' ? x.precio : x.precio / data.r[mon];
-      const u = x.uni ? ` ${t.kg}` : '';
+      const u = x.uni ? ` ${esc(t.kg)}` : '';
       return `<li><span class="nm">${esc(x.tr || x.es)}${x.tr ? `<span class="es">${esc(x.es)}</span>` : ''}</span>
         <span class="pr">${fmt(main, mon)}${u}${mon !== 'ars' ? `<small>${fmt(x.precio, 'ars')}${u}</small>` : ''}</span></li>`;
     }).join('')}</ul>`).join('');

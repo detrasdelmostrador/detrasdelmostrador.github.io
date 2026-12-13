@@ -83,18 +83,29 @@
   }
 
   // ---------- Subir copia ----------
-  let timer = null, subiendo = false;
+  let timer = null, subiendo = false, pendiente = false;
+  const LISTAS = ['movs', 'clientes', 'productos', 'proveedores', 'compras', 'stock', 'pedidos', 'turnos', 'servicios'];
+  const cuenta = (x) => LISTAS.reduce((n, k) => n + (x && Array.isArray(x[k]) ? x[k].length : 0), 0);
   function programarSubida(ms = 4000) { clearTimeout(timer); timer = setTimeout(subir, ms); }
+  // Devuelve true solo si la copia de la nube quedó igual a lo que hay en el celular.
   async function subir() {
-    if (!comercio || subiendo || !navigator.onLine) return;
-    const S = leerLocal(); if (!S) return;
-    subiendo = true;
+    if (!comercio || !navigator.onLine) return false;
+    if (subiendo) { pendiente = true; return false; }
+    const S = leerLocal(); if (!S) return false;
+    // Nunca pisar la copia de la nube con datos de ejemplo ni con un celular vacío (después de "Borrar todo")
+    if (S.cfg && S.cfg.demo) return false;
+    if (!cuenta(S)) return false;
+    subiendo = true; pendiente = false;
+    let ok = false;
     try {
       await api.subir(comercio.id, S, kpis(S));
       localStorage.setItem(KS, new Date().toISOString());
       pintarEstadoNube();
+      ok = true;
     } catch (e) { /* se reintenta en el próximo guardado o al volver internet */ }
     subiendo = false;
+    if (pendiente) { pendiente = false; programarSubida(500); }
+    return ok;
   }
   // Detecta cada vez que la app guarda (sin tocar app.js)
   const setItem = Storage.prototype.setItem;
@@ -140,7 +151,7 @@
       </form>
       <ul class="gate-pts">
         <li><b>${C.diasPrueba || 14} días gratis</b>, sin tarjeta.</li>
-        <li>Después, un <b>abono mensual según el servicio</b> que elijas. Pagás con Mercado Pago, transferencia o efectivo.</li>
+        <li>Después, un <b>abono mensual según el servicio</b> que elijas. Pagás ${conMP() ? 'con Mercado Pago, transferencia o efectivo' : 'por transferencia o en efectivo'}.</li>
         <li>Tus datos quedan guardados en la nube aunque pierdas el celular.</li>
       </ul>
       ${modo === 'demo' ? '<p class="gate-demo">Modo prueba: no se manda ningún email. Poné cualquier código de 6 números.</p>' : ''}`);
@@ -342,7 +353,16 @@
   }
   async function salir() {
     if (!confirm('¿Salir de la cuenta en este celular? Tus datos quedan guardados en la nube.')) return;
-    await subir().catch(() => {});
+    const local = leerLocal();
+    if (local && cuenta(local) && !(local.cfg && local.cfg.demo)) {
+      // Antes de borrar el celular, esperar a que termine cualquier subida y confirmar que la nube tiene lo último
+      for (let i = 0; i < 20 && subiendo; i++) await new Promise((r) => setTimeout(r, 300));
+      const ok = await subir().catch(() => false);
+      if (!ok) {
+        alert('No pudimos guardar tus últimos datos en la nube (¿hay internet?). Para no perder nada, no cerramos la sesión. Probá de nuevo con internet o bajá una copia desde Ajustes.');
+        return;
+      }
+    }
     await api.salir().catch(() => {});
     try { localStorage.removeItem(KC); localStorage.removeItem(KS); localStorage.removeItem(KEY); } catch {}
     location.reload();
@@ -362,12 +382,14 @@
   async function sincronizarAlEntrar() {
     const remoto = await api.bajar(comercio.id).catch(() => null);
     const local = leerLocal();
-    const localVacio = !local || !(local.movs && local.movs.length);
-    const remotoTiene = remoto && remoto.estado && remoto.estado.movs && remoto.estado.movs.length;
+    const localVacio = !local || !cuenta(local) || !!(local.cfg && local.cfg.demo);
+    const remotoTiene = remoto && remoto.estado && cuenta(remoto.estado);
     if (remotoTiene && localVacio) { reemplazarLocal(remoto.estado); localStorage.setItem(KS, remoto.actualizado); }
     else if (remotoTiene && !localStorage.getItem(KS) && remoto.actualizado) {
       // Primera vez en este celular, y hay datos en los dos lados
-      if (confirm(`Encontramos una copia en la nube (${remoto.estado.movs.length} movimientos). ¿La traemos a este celular? Si cancelás, se usa lo que hay acá.`)) {
+      const r = remoto.estado, l = local;
+      const n = (x, k) => (Array.isArray(x[k]) ? x[k].length : 0);
+      if (confirm(`Hay datos en la nube (${n(r, 'movs')} movimientos, ${n(r, 'productos')} productos, ${n(r, 'clientes')} clientes) y también en este celular (${n(l, 'movs')} movimientos, ${n(l, 'productos')} productos, ${n(l, 'clientes')} clientes).\n\nAceptar: traer los de la nube a este celular (se reemplaza lo de acá).\nCancelar: quedarte con los de este celular (se reemplaza la copia de la nube).`)) {
         reemplazarLocal(remoto.estado); localStorage.setItem(KS, remoto.actualizado);
       } else programarSubida(500);
     } else programarSubida(500);

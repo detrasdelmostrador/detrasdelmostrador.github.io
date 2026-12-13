@@ -2,15 +2,15 @@
    Guarda la app en el celular para que abra sin internet.
    Con internet trae siempre la última versión; sin internet usa la copia guardada.
    Los datos del negocio NO pasan por acá: quedan en el teléfono (localStorage). */
-const VERSION = 'mostrador-v14';
+const VERSION = 'mostrador-v15';
 const SHELL = [
-  './', './index.html', './app.css?v=6', './app.js?v=2', './stock.js?v=6', './escaner.js?v=1', './ayuda.js?v=2', './vendor/zxing.min.js?v=1', './pedidos.js?v=2', './turista.js?v=1', './peluqueria.js?v=1', './carta.html', './nube.css?v=5', './nube-config.js?v=5', './nube-api.js?v=6', './nube.js?v=5', './manifest.webmanifest',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
-  './icons/apple-touch-icon.png', './icons/favicon-32.png',
+  './', './index.html', './app.css?v=7', './app.js?v=3', './surtidos.js?v=1', './stock.js?v=7', './escaner.js?v=2', './ayuda.js?v=3', './vendor/zxing.min.js?v=1', './pedidos.js?v=3', './turista.js?v=1', './peluqueria.js?v=2', './carta.html', './nube.css?v=5', './nube-config.js?v=5', './nube-api.js?v=6', './nube.js?v=6', './manifest.webmanifest',
+  './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png',
+  './icons/apple-touch-icon.png', './icons/favicon-32.png', './como-se-usa.jpg?v=1',
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -29,6 +29,7 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   const fonts = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (url.origin !== location.origin && !fonts) return;
+  if (url.pathname.endsWith('.mp4')) return; // los videos van directo (el navegador los pide por partes)
 
   // Tipografías: la copia guardada, y si no hay, internet.
   if (fonts) {

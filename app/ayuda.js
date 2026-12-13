@@ -254,7 +254,7 @@
     box.hidden = false;
     box.innerHTML = `<div class="crow"><h2 class="ctitle">Para arrancar · ${n} de ${h.length}</h2><button class="link" type="button" data-action="guia-ok">Ocultar</button></div>
       <ol class="guia-pasos">${CORTO.map((c, i) => `<li class="${h[i] ? 'hecho' : ''}"><span>${h[i] ? '✓' : i + 1}</span><b>${c}</b>${h[i] ? '' : ACC[i]}</li>`).join('')}</ol>
-      <button class="link" type="button" data-action="guia-ver">¿Cómo se hace cada paso?</button>`;
+      <p class="crow"><button class="btn sm main" type="button" data-action="video">▶ Mirá el video (1 minuto)</button><button class="link" type="button" data-action="guia-ver">¿Cómo se hace cada paso?</button></p>`;
   });
 
   // ---------- App simple: herramientas extra que se prenden y apagan ----------

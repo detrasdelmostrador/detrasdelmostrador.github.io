@@ -53,7 +53,7 @@
   }
 
   function hacer(p, yaConStock) {
-    let q = st.num($('#escCant').value);
+    let q = st.numC($('#escCant').value);
     if (!(q > 0)) q = 1;
     $('#escCant').value = '1';
     if (modo === 'vender') {
@@ -72,6 +72,36 @@
     } else tarjeta(p);
   }
 
+  // Código nuevo: buscamos el nombre en Open Food Facts (base pública y gratuita de productos con código
+  // de barras). Solo se manda el código del producto, nada del comercio. Si no hay internet o no está, no pasa nada.
+  const sinTildes = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  async function completarDesdeBase(codigo) {
+    if (!/^\d{8,14}$/.test(codigo) || !navigator.onLine) return;
+    let nombre = '';
+    try {
+      const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 4000);
+      const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${codigo}.json?fields=product_name,product_name_es,brands,quantity`, { signal: ctl.signal });
+      clearTimeout(tm);
+      const j = await r.json();
+      const pr = j && j.status === 1 && j.product;
+      if (pr) nombre = [pr.product_name_es || pr.product_name, (pr.brands || '').split(',')[0], pr.quantity].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+    } catch (e) { return; }
+    const f = $('#formProd');
+    if (!nombre || !$('#dlgProd').open || f.codigo.value !== codigo || f.elements.vincular.value || f.nombre.value.trim()) return;
+    f.nombre.value = nombre.slice(0, 80);
+    // Si se parece a un producto de la lista sin código, lo dejamos elegido para que solo confirmes
+    const pal = sinTildes(nombre).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+    let mejor = null, pts = 0;
+    for (const o of f.elements.vincular.options) {
+      if (!o.value) continue;
+      const n = sinTildes(o.textContent);
+      const p2 = pal.filter((w) => n.includes(w)).length;
+      if (p2 > pts) { pts = p2; mejor = o.value; }
+    }
+    if (mejor && pts >= 2) { f.elements.vincular.value = mejor; f.elements.vincular.dispatchEvent(new Event('change')); toast('Lo encontramos en tu lista: revisá y guardá.'); }
+    else toast(`Encontramos: ${nombre}. Poné el precio y guardá.`);
+  }
+
   function procesar(txt) {
     const t = String(txt || '').trim();
     if (!t) return;
@@ -88,6 +118,7 @@
       });
       st.abrirProd(null, { codigo: t.replace(/\s/g, '') });
       $('#dlgProd').addEventListener('close', () => { pausa = false; }, { once: true });
+      completarDesdeBase(t.replace(/\s/g, ''));
     } else toast('No encontramos ese producto. Probá con el código.');
   }
 
