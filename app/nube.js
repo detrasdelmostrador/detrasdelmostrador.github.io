@@ -13,7 +13,8 @@
   const nf = new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 });
   const money = (n) => '$ ' + nf.format(Math.round(n || 0));
   const fecha = (iso) => new Date(iso).toLocaleDateString('es-AR', { day: 'numeric', month: 'long' });
-  const leerLocal = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
+  // Los datos los tiene la app en memoria (y en IndexedDB); localStorage puede no tenerlos si no entran
+  const leerLocal = () => { if (window.DDM) return window.DDM.S || null; try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch { return null; } };
   const cache = { get: () => { try { return JSON.parse(localStorage.getItem(KC)); } catch { return null; } }, set: (c) => { try { localStorage.setItem(KC, JSON.stringify(c)); } catch {} } };
   // El servicio y el precio de cada comercio los pone Detrás del Mostrador desde el panel
   const abono = (c) => ({ nombre: (c && c.servicio) || '', precio: Number(c && c.precio) || 0 });
@@ -148,6 +149,7 @@
   // Devuelve true solo si la copia de la nube quedó igual a lo que hay en el celular.
   async function subir() {
     if (!comercio || !navigator.onLine) return false;
+    if (window.DDM && window.DDM.listo && !window.DDM.listo()) return false; // todavía abriendo los datos
     if (subiendo) { pendiente = true; return false; }
     let S = leerLocal(); if (!S) return false;
     // Nunca pisar la copia de la nube con datos de ejemplo ni con un celular vacío (después de "Borrar todo")
@@ -184,12 +186,14 @@
     if (pendiente) { pendiente = false; programarSubida(500); }
     return ok;
   }
-  // Detecta cada vez que la app guarda (sin tocar app.js)
+  // Cada vez que la app guarda, programar la subida. Con mucho movimiento se sube más espaciado
+  // (y siempre al salir de la app), para no gastar datos del celular.
   const setItem = Storage.prototype.setItem;
-  Storage.prototype.setItem = function (k, v) { setItem.call(this, k, v); if (this === localStorage && k === KEY) programarSubida(); };
+  const espera = () => { const n = ((leerLocal() || {}).movs || []).length; return n > 20000 ? 180000 : n > 5000 ? 60000 : 4000; };
+  window.addEventListener('ddm-guardado', () => programarSubida(espera()));
   window.addEventListener('online', () => programarSubida(500));
   // Al volver a la app, traer lo que haya cargado el otro celular
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') programarSubida(800); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') programarSubida(800); else { clearTimeout(timer); subir(); } });
 
   function reemplazarLocal(estado) {
     if (window.DDM && typeof window.DDM.reemplazar === 'function') return window.DDM.reemplazar(estado);
@@ -366,7 +370,7 @@
       <div class="gate-foot"><button class="link" type="button" id="bCopia">Bajar una copia de mis datos</button><button class="link" type="button" id="bSalir">Salir</button></div>
       ${linksLegales()}`);
     if (conPrecio && conMP()) $('#bPagar').onclick = (e) => irAPagar(e.currentTarget);
-    $('#bCopia').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([localStorage.getItem(KEY) || '{}'], { type: 'application/json' })); a.download = 'copia-mostrador.json'; a.click(); };
+    $('#bCopia').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(leerLocal() || {})], { type: 'application/json' })); a.download = 'copia-mostrador.json'; a.click(); };
     $('#bSalir').onclick = salir;
   }
 
@@ -443,7 +447,8 @@
       }
     }
     await api.salir().catch(() => {});
-    try { localStorage.removeItem(KC); localStorage.removeItem(KS); localStorage.removeItem(KEY); localStorage.removeItem(KR); localStorage.removeItem(KB); localStorage.removeItem(KH); } catch {}
+    try { localStorage.removeItem(KC); localStorage.removeItem(KS); localStorage.removeItem(KEY); localStorage.removeItem(KR); localStorage.removeItem(KB); localStorage.removeItem(KH); localStorage.removeItem('ddm-en-idb'); localStorage.removeItem('ddm-guardado-ts'); } catch {}
+    try { if (window.DDMAlmacen) { await window.DDMAlmacen.del(KEY); await window.DDMAlmacen.del(KB); } } catch {}
     location.reload();
   }
   document.addEventListener('click', async (e) => {
@@ -486,6 +491,7 @@
     if (!comercio) return pantallaAlta();
     cache.set(comercio);
     aplicarEstado();
+    if (window.DDM && window.DDM.cargado) await window.DDM.cargado;
     if (!c0 || c0.id !== comercio.id) await sincronizarAlEntrar(); else programarSubida(1500);
   }
 
@@ -493,6 +499,15 @@
   if (/preapproval_id|status=/.test(location.search)) {
     setTimeout(() => arrancar(), 4000); setTimeout(() => arrancar(), 12000);
   }
+  // Aviso en Inicio si hay cambios que no llegaron a la nube hace más de un día
+  if (window.DDM && window.DDM.HOOKS) window.DDM.HOOKS.alertas.push((al) => {
+    if (!comercio) return;
+    const S = leerLocal(); if (!S || !cuenta(S) || (S.cfg && S.cfg.demo)) return;
+    const ult = localStorage.getItem(KS), t = ult ? Date.parse(ult) : 0;
+    if ((S._ts || 0) > t && Date.now() - (t || S._ts || Date.now()) > 864e5) {
+      al.push(['bad', t ? `Tu última copia en la nube es del ${fecha(ult)}. Abrí la app con internet para que se guarde lo nuevo.` : 'Todavía no hay copia de tus datos en la nube. Abrí la app con internet.']);
+    }
+  });
   window.DDMNube = { kpis, subir, estado: () => comercio && estadoDe(comercio) };
   arrancar();
 })();
