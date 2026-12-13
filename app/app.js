@@ -190,14 +190,15 @@
     $('#hoyFecha').textContent = fechaLarga(new Date());
     const tH = totales(movsRango(hoy, hoy));
     const semAnt = dayKey(addDays(new Date(), -7));
-    const tS = totales(movsRango(semAnt, semAnt));
+    const ahoraMs = Date.now() - 7 * 864e5; // misma hora, hace una semana
+    const tS = totales(movsRango(semAnt, semAnt).filter((m) => new Date(m.fecha).getTime() <= ahoraMs));
     const deuda = S.clientes.reduce((a, c) => a + Math.max(0, saldoCliente(c.id).saldo), 0);
     const deudores = S.clientes.filter((c) => saldoCliente(c.id).saldo > 0).length;
 
     let dif = '';
     if (tS.ventas > 0) {
       const p = (tH.ventas - tS.ventas) / tS.ventas;
-      dif = `<span class="${p >= 0 ? 'up' : 'down'}">${pct(p)}</span> vs. el ${DIAS_L[new Date().getDay()]} pasado`;
+      dif = `<span class="${p >= 0 ? 'up' : 'down'}">${pct(p)}</span> vs. el ${DIAS_L[new Date().getDay()]} pasado a esta hora`;
     } else dif = `${tH.nVentas} ${tH.nVentas === 1 ? 'venta' : 'ventas'}`;
 
     $('#kpis').innerHTML =

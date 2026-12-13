@@ -11,7 +11,8 @@
   const lista = () => (D.S.pedidos || (D.S.pedidos = []));
   const num = (v) => { const n = parseMonto(v); return Number.isFinite(n) ? n : NaN; };
   const ped = (id) => lista().find((p) => p.id === id);
-  const saldo = (p) => Math.max(0, (p.total || 0) - (p.cobrado || 0));
+  const cobradoDe = (p) => { const ms = D.S.movs.filter((m) => m.pedidoId === p.id && m.tipo === 'venta'); return ms.reduce((a, m) => a + m.monto, 0); };
+  const saldo = (p) => Math.max(0, (p.total || 0) - cobradoDe(p));
   const fechaCorta = (k) => fromKey(k).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' });
   const MEDIOS_PD = ['efectivo', 'transferencia'];
 
@@ -106,7 +107,7 @@
       f.cliente.value = edit.cliente; f.tel.value = edit.tel || ''; f.detalle.value = edit.detalle;
       f.total.value = String(edit.total); f.entrega.value = edit.entrega;
       f.sena.value = ''; f.sena.placeholder = 'Sumar otro pago';
-      $('#pdInfo').innerHTML = `Ya cobraste ${money(edit.cobrado || 0)}. Si te pagó algo más, ponelo en Seña.`;
+      $('#pdInfo').innerHTML = `Ya cobraste ${money(cobradoDe(edit))}. Si te pagó algo más, ponelo en Seña.`;
     } else {
       f.entrega.value = dayKey(addDays(new Date(), 2));
       f.sena.placeholder = '0';
@@ -148,7 +149,7 @@
   function abrirEntrega(id) {
     entPd = ped(id); if (!entPd) return;
     const s = saldo(entPd), f = $('#formEntrega'); f.reset();
-    $('#enInfo').innerHTML = `<b>${esc(entPd.cliente)}</b>: ${esc(entPd.detalle)}.<br>Total ${money(entPd.total)}, ya pagó ${money(entPd.cobrado || 0)}.`;
+    $('#enInfo').innerHTML = `<b>${esc(entPd.cliente)}</b>: ${esc(entPd.detalle)}.<br>Total ${money(entPd.total)}, ya pagó ${money(cobradoDe(entPd))}.`;
     f.monto.value = s > 0 ? String(Math.round(s * 100) / 100).replace('.', ',') : '';
     entMedio = 'efectivo';
     segMedio('#enMedio', entMedio, 'data-enmedio');
