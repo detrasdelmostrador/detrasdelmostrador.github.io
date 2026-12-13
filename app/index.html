@@ -17,7 +17,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=6">
+<link rel="stylesheet" href="app.css?v=7">
 <link rel="stylesheet" href="nube.css?v=5">
 </head>
 <body>
@@ -460,6 +460,7 @@
     <label>Nombre del comercio <input name="nombre" maxlength="40" autocomplete="off"></label>
     <label>Categorías de gasto <span class="opt">(separadas por coma)</span><input name="cats" autocomplete="off"></label>
     <button class="btn wide-btn" type="button" data-action="instalar" id="btnInstAj">📲 Instalar en el celular</button>
+    <button class="btn wide-btn" type="button" data-action="video">▶ Video: cómo se usa (1 minuto)</button>
     <a class="btn wide-btn" href="../capacitacion/" style="text-align:center;text-decoration:none">📘 Aprendé a usar la app</a>
     <div class="note-box">
       <p><b>Inteligencia artificial</b>. Con tu cuenta, la IA viene incluida en el abono: lee fotos de facturas y remitos, carga listas de productos, responde preguntas y te dice qué mirar primero. Si preferís usar tu propia clave de Claude, cargala acá (opcional).</p>
@@ -467,7 +468,7 @@
       <p>La sacás en <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Queda solo en este teléfono y no va en las copias. Cada factura leída cuesta unos centavos de dólar.</p>
     </div>
     <div class="note-box">
-      <p>Tus datos se guardan solo en este dispositivo y en este navegador. Bajá una copia seguido y guardala en tu Drive o mandátela por WhatsApp.</p>
+      <p>Tus datos se guardan en este celular y, con tu cuenta, también en la nube. Igual bajá una copia cada tanto y guardala en tu Drive o mandátela por WhatsApp.</p>
       <div class="row-btns">
         <button class="btn" type="button" data-action="backup">Bajar copia</button>
         <label class="btn filebtn">Cargar copia<input type="file" accept="application/json,.json" id="inRestore" hidden></label>
@@ -525,6 +526,8 @@
 <dialog id="dlgProd" aria-labelledby="prT">
   <form method="dialog" id="formProd">
     <h2 id="prT">Nuevo producto</h2>
+    <label id="prVincular" hidden>¿Es un producto de tu lista? <span class="opt">(le guardamos este código)</span>
+      <select name="vincular"><option value="">No, es un producto nuevo</option></select></label>
     <label>Nombre <input name="nombre" required maxlength="80" autocomplete="off" placeholder="Ej: Yerba Playadito 1 kg"></label>
     <div class="two">
       <label>Código de barras <span class="opt">(opcional)</span>
@@ -726,7 +729,13 @@
 <dialog id="dlgLista" class="wide" aria-labelledby="liT">
   <form method="dialog" id="formLista">
     <div class="fhead"><h2 id="liT">Cargar lista de productos</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
-    <p class="hint">Pegá tu lista desde Excel, WhatsApp o escribila, un producto por renglón. Por ejemplo: <code>Coca Cola 1,5 L; 2800; 12</code> (nombre; precio; stock). Con IA también podés sacarle una foto a una lista de precios.</p>
+    <div class="surtido-box">
+      <label>¿Arrancás de cero? Cargá los productos más comunes de tu rubro
+        <span class="inrow"><select id="liRubro" aria-label="Rubro"><option value="">Elegí tu rubro…</option></select>
+        <button class="btn" type="button" data-action="li-surtido">Ver productos</button></span></label>
+      <p class="hint">Vienen sin precio y sin código. Destildá lo que no vendés y después poné tus precios. La primera vez que escanees cada uno, elegilo de tu lista y queda guardado el código.</p>
+    </div>
+    <p class="hint">O pegá tu lista desde Excel, WhatsApp o escribila, un producto por renglón. Por ejemplo: <code>Coca Cola 1,5 L; 2800; 12</code> (nombre; precio; stock). Con IA también podés sacarle una foto a una lista de precios.</p>
     <textarea id="liTexto" rows="7" placeholder="Yerba Playadito 1 kg; 5400; 10&#10;Azúcar Ledesma 1 kg; 1500; 20"></textarea>
     <div class="row-btns">
       <button class="btn" type="button" data-action="li-leer">Revisar lista</button>
@@ -799,12 +808,24 @@
   </form>
 </dialog>
 
+<!-- Video: cómo se usa -->
+<dialog id="dlgVideo" class="video-dlg" aria-labelledby="viT">
+  <form method="dialog">
+    <div class="fhead"><h2 id="viT">Cómo se usa la app</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <video id="viVideo" src="como-se-usa.mp4?v=1" poster="como-se-usa.jpg?v=1" controls playsinline preload="none"></video>
+    <p class="hint">Un minuto, sin sonido: podés mirarlo en el mostrador. Cada pantalla tiene su botón “?” con la explicación.</p>
+    <div class="factions"><span></span><span></span><span></span>
+      <button class="btn main" type="button" data-close>Listo</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- Ayuda -->
 <dialog id="dlgAyuda" class="ayuda" aria-labelledby="ayT">
   <form method="dialog">
     <div class="ay-head"><img src="icons/icon-192.png" alt="Detrás del Mostrador" width="40" height="40"><h2 id="ayT">Ayuda</h2></div>
     <div id="ayBody"></div>
-    <p class="ay-links"><button class="link" type="button" data-action="guia-ver" id="ayArranque">Guía para arrancar</button> · <a class="link" href="../guia/" target="_blank" rel="noopener">Guía completa para imprimir</a></p>
+    <p class="ay-links"><button class="link" type="button" data-action="video">▶ Video de cómo se usa</button> · <button class="link" type="button" data-action="guia-ver" id="ayArranque">Guía para arrancar</button> · <a class="link" href="../guia/" target="_blank" rel="noopener">Guía completa para imprimir</a></p>
     <div class="factions"><span></span><span></span><span></span>
       <button class="btn main" type="button" data-close>Entendido</button>
     </div>
@@ -821,6 +842,7 @@
     <a href="#clientes" data-close>👥 Clientes y fiado</a>
     <a href="#reportes" data-close>📊 Reportes</a>
     <button type="button" data-action="preguntar">✨ Preguntale a la IA</button>
+    <button type="button" data-action="video">▶ Video: cómo se usa</button>
     <button type="button" data-action="guia-ver">❓ Guía para arrancar</button>
     <button type="button" data-action="ajustes">⚙️ Ajustes y copia</button>
     <button type="button" data-close class="cerrar">Cerrar</button>
@@ -842,15 +864,16 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="app.js?v=2"></script>
-<script src="stock.js?v=6"></script>
-<script src="pedidos.js?v=2"></script>
+<script src="app.js?v=3"></script>
+<script src="surtidos.js?v=1"></script>
+<script src="stock.js?v=7"></script>
+<script src="pedidos.js?v=3"></script>
 <script src="turista.js?v=1"></script>
-<script src="peluqueria.js?v=1"></script>
-<script src="escaner.js?v=1"></script>
-<script src="ayuda.js?v=2"></script>
+<script src="peluqueria.js?v=2"></script>
+<script src="escaner.js?v=2"></script>
+<script src="ayuda.js?v=3"></script>
 <script src="nube-config.js?v=5"></script>
 <script src="nube-api.js?v=6"></script>
-<script src="nube.js?v=5"></script>
+<script src="nube.js?v=6"></script>
 </body>
 </html>

@@ -14,6 +14,8 @@
   const r2 = (n) => Math.round(n * 100) / 100;
   const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
   const num = (v) => { const n = parseMonto(v); return Number.isFinite(n) ? n : NaN; };
+  // Para cantidades: "0.250" es un cuarto kilo (no 250)
+  const numC = (v) => { const n = D.parseCant(v); return Number.isFinite(n) ? n : NaN; };
   const prod = (id) => D.S.productos.find((p) => p.id === id);
   const prov = (id) => D.S.proveedores.find((p) => p.id === id);
   const provNombre = (id) => prov(id)?.nombre || 'Sin proveedor';
@@ -26,7 +28,7 @@
     let n = String(tel || '').replace(/\D/g, '');
     if (!n) return '';
     n = n.replace(/^0/, '');
-    if (!n.startsWith('54')) n = '549' + n.replace(/^(\d{2,4})15/, '$1');
+    if (!n.startsWith('54')) n = '549' + (n.length === 12 ? n.replace(/^(\d{2,4})15/, '$1') : n);
     return n;
   }
 
@@ -34,6 +36,7 @@
     const m = {};
     for (const x of D.S.stock) m[x.productoId] = (m[x.productoId] || 0) + x.cant;
     for (const v of D.S.movs) if (v.tipo === 'venta' && v.items) for (const it of v.items) m[it.productoId] = (m[it.productoId] || 0) - it.cant;
+    for (const k in m) m[k] = Math.round(m[k] * 1000) / 1000; // gramos: evita "quedan 0,0000001 kg"
     return m;
   }
   function vendidos(desde, hasta = hoyKey()) {
@@ -55,7 +58,7 @@
     let comprado = 0, pagado = 0;
     for (const c of D.S.compras) if (c.proveedorId === id && c.estado === 'recibido') comprado += c.total;
     for (const m of D.S.movs) if (m.tipo === 'gasto' && m.proveedorId === id) pagado += m.monto;
-    return { comprado, pagado, saldo: comprado - pagado };
+    return { comprado, pagado, saldo: D.cent(comprado - pagado) };
   }
 
   // Pedido sugerido: cubrir lo que se vende hasta la próxima visita del proveedor, más el mínimo.
@@ -393,7 +396,7 @@
       const s = sm[p.id] || 0;
       rows.push([p.nombre, p.codigo || '', p.categoria || '', p.unidad || 'u', s, p.minimo || 0, p.costo || 0, p.precio || 0,
         p.precio && p.costo ? Math.round(((p.precio - p.costo) / p.precio) * 100) : '', Math.round(Math.max(0, s) * (p.costo || 0)), provNombre(p.proveedorId)]
-        .map((c) => String(c).replace('.', ',')));
+        .map((c) => (typeof c === 'number' ? String(c).replace('.', ',') : String(c))));
     });
     const csv = '﻿' + rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(';')).join('\r\n');
     descargar(csv, `stock_${hoyKey()}.csv`, 'text/csv;charset=utf-8');
@@ -421,6 +424,10 @@
     $('#prStockTxt').hidden = !editProd;
     if (editProd) $('#prStockTxt').innerHTML = `Stock actual: <b>${cant(s, p.unidad)}</b>. Para cambiarlo usá “Ajustar stock”.`;
     $('#prBorrar').hidden = $('#prAjustar').hidden = !editProd;
+    // Código nuevo escaneado: ofrecer engancharlo a un producto de la lista que todavía no tiene código
+    const sinCod = !editProd && preset.codigo ? D.S.productos.filter((x) => !x.codigo).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')) : [];
+    $('#prVincular').hidden = !sinCod.length;
+    f.elements.vincular.innerHTML = '<option value="">No, es un producto nuevo</option>' + sinCod.map((x) => `<option value="${x.id}">${esc(x.nombre)}</option>`).join('');
     margen();
     $('#dlgProd').showModal();
   }
@@ -436,9 +443,26 @@
   function guardarProd(e) {
     e.preventDefault();
     const f = $('#formProd');
+    const codigo = f.codigo.value.replace(/\s/g, '');
+    const vinc = !editProd && f.elements.vincular.value ? prod(f.elements.vincular.value) : null;
+    if (vinc) {
+      // Le guardamos el código escaneado al producto de la lista (y el precio/costo si los pusiste)
+      if (D.S.productos.find((x) => x.codigo === codigo && x !== vinc)) { toast('Ese código ya es de otro producto.'); return; }
+      vinc.codigo = codigo;
+      const c2 = num(f.costo.value), p2 = num(f.precio.value);
+      if (c2 > 0) vinc.costo = c2;
+      if (p2 > 0) vinc.precio = p2;
+      D.save();
+      const volver = prodVolver; prodVolver = null;
+      $('#dlgProd').close();
+      toast(`Código guardado en ${vinc.nombre}.`);
+      llenarListas();
+      if (volver) volver(vinc);
+      D.render();
+      return;
+    }
     const nombre = f.nombre.value.trim();
     if (!nombre) return;
-    const codigo = f.codigo.value.replace(/\s/g, '');
     const dup = codigo && D.S.productos.find((x) => x.codigo === codigo && x !== editProd);
     if (dup) { toast(`Ese código ya es de ${dup.nombre}.`); return; }
     const p = editProd || { id: uid(), creado: new Date().toISOString() };
@@ -449,14 +473,15 @@
     });
     if (!editProd) {
       D.S.productos.push(p);
-      const st = num(f.stock.value);
+      const st = numC(f.stock.value);
       if (st > 0) D.S.stock.push({ id: uid(), fecha: new Date().toISOString(), productoId: p.id, cant: st, tipo: 'inicial' });
     }
     D.save();
+    const volver = prodVolver; prodVolver = null;
     $('#dlgProd').close();
     toast(editProd ? 'Producto actualizado.' : `${nombre} agregado.`);
     llenarListas();
-    if (prodVolver) { const cb = prodVolver; prodVolver = null; cb(p); }
+    if (volver) volver(p);
     D.render();
   }
 
@@ -478,7 +503,7 @@
   }
   function guardarAjuste(e) {
     e.preventDefault();
-    const f = $('#formAjuste'), n = num(f.cant.value);
+    const f = $('#formAjuste'), n = numC(f.cant.value);
     if (!(n >= 0) || (ajTipo !== 'conteo' && !(n > 0))) { toast('Poné una cantidad válida.'); return; }
     const actual = stockMap()[ajProd.id] || 0;
     const delta = ajTipo === 'conteo' ? n - actual : ajTipo === 'merma' ? -n : n;
@@ -540,7 +565,8 @@
     coPago = coEdit?.pago || 'cuenta';
     llenarListas();
     $('#coProv').innerHTML = opcionesProv(coEdit?.proveedorId ?? provId);
-    $('#coFecha').value = dayKey(coEdit ? coEdit.fechaRecepcion || coEdit.fecha : new Date());
+    // Un pedido que se recibe hoy entra con fecha de hoy (no la del día que se pidió)
+    $('#coFecha').value = coEdit && coEdit.estado === 'pedido' ? hoyKey() : dayKey(coEdit ? coEdit.fechaRecepcion || coEdit.fecha : new Date());
     $('#coComp').value = coEdit?.comprobante || '';
     $('#coNota').value = coEdit?.nota || '';
     $('#coErr').textContent = '';
@@ -605,13 +631,13 @@
     return $$('#coLineas .linea').map((div) => {
       const nombre = div.querySelector('.l-prod').value.trim();
       const p = buscarProd(nombre);
-      return { div, nombre: p ? p.nombre : nombre, productoId: p?.id || '', codigo: div.dataset.codigo || '', cant: num(div.querySelector('.l-cant').value), costo: num(div.querySelector('.l-costo').value) };
+      return { div, nombre: p ? p.nombre : nombre, productoId: p?.id || '', codigo: div.dataset.codigo || '', cant: numC(div.querySelector('.l-cant').value), costo: num(div.querySelector('.l-costo').value) };
     }).filter((l) => l.nombre);
   }
   function actualizarCompra() {
     let tot = 0;
     $$('#coLineas .linea').forEach((div) => {
-      const c = num(div.querySelector('.l-cant').value), u = num(div.querySelector('.l-costo').value);
+      const c = numC(div.querySelector('.l-cant').value), u = num(div.querySelector('.l-costo').value);
       const sub = c > 0 && u > 0 ? c * u : 0;
       tot += sub;
       div.querySelector('.l-sub').textContent = money(sub);
@@ -899,7 +925,7 @@
     if (raw.startsWith('$')) {
       if (!(p.precio > 0)) { toast(`${p.nombre} no tiene precio: poné la cantidad.`); return false; }
       q = Math.round((num(raw.slice(1)) / p.precio) * 1000) / 1000;
-    } else q = num(raw === '' ? '1' : raw);
+    } else q = numC(raw === '' ? '1' : raw);
     if (!(q > 0)) q = 1;
     const ya = vItems.find((x) => x.productoId === p.id);
     if (ya) ya.cant = Math.round((ya.cant + q) * 1000) / 1000;
@@ -986,7 +1012,7 @@
   }
   function guardarMerma(e) {
     e.preventDefault();
-    const f = $('#formMerma'), p = buscarProd(f.prod.value), n = num(f.cant.value);
+    const f = $('#formMerma'), p = buscarProd(f.prod.value), n = numC(f.cant.value);
     if (!p) { toast('No encontramos ese producto.'); return; }
     if (!(n > 0)) { toast('Poné cuánto se perdió.'); return; }
     D.S.stock.push({ id: uid(), fecha: new Date().toISOString(), productoId: p.id, cant: -Math.round(n * 1000) / 1000, tipo: 'merma', nota: f.nota.value });
@@ -1353,7 +1379,26 @@
         break;
       }
       case 'prov-nuevo': abrirProv(); break;
-      case 'lista': liItems = []; $('#liTexto').value = ''; pintarLista(); $('#dlgLista').showModal(); break;
+      case 'lista': {
+        liItems = []; $('#liTexto').value = '';
+        const SU = window.DDM_SURTIDOS || {}, sel = $('#liRubro');
+        sel.innerHTML = '<option value="">Elegí tu rubro…</option>' + Object.entries(SU).map(([k, v]) => `<option value="${k}">${esc(v.nombre)}</option>`).join('');
+        // Si la cuenta tiene rubro, lo dejamos elegido
+        let rubro = '';
+        try { rubro = (JSON.parse(localStorage.getItem('ddm-nube-comercio')) || {}).rubro || ''; } catch {}
+        const mapa = { 'Almacén': 'almacen', 'Kiosco': 'kiosco', 'Verdulería': 'verduleria', 'Carnicería': 'carniceria', 'Panadería': 'panaderia' };
+        if (mapa[rubro]) sel.value = mapa[rubro];
+        $('.surtido-box').hidden = !Object.keys(SU).length;
+        pintarLista(); $('#dlgLista').showModal(); break;
+      }
+      case 'li-surtido': {
+        const su = (window.DDM_SURTIDOS || {})[$('#liRubro').value];
+        if (!su) { toast('Elegí tu rubro primero.'); break; }
+        liItems = su.items.map((x) => ({ nombre: x.nombre, codigo: '', categoria: x.categoria, unidad: x.unidad, precio: 0, costo: 0, stock: 0, minimo: 0 }));
+        pintarLista();
+        toast(`${liItems.length} productos. Destildá los que no vendés y tocá Agregar.`);
+        break;
+      }
       case 'li-leer': liItems = parseLocal($('#liTexto').value); pintarLista(); if (!liItems.length) toast('Escribí o pegá al menos un producto.'); break;
       case 'li-ia': case 'li-foto': {
         let content;
@@ -1429,8 +1474,16 @@
   $('#vCant').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sumarItem($('#vBuscar').value, $('#vCant').value); $('#vBuscar').focus(); } });
   $('#stBuscar').addEventListener('input', renderStock);
   $('#stFiltro').addEventListener('change', renderStock);
+  $('#formProd').elements.vincular.addEventListener('change', (e) => {
+    const x = e.target.value ? prod(e.target.value) : null;
+    const f = $('#formProd');
+    if (x) { f.nombre.value = x.nombre; f.categoria.value = x.categoria || ''; f.unidad.value = x.unidad || 'u'; }
+    else f.nombre.value = '';
+  });
   $('#coFiltro').addEventListener('change', renderCompras);
   $('#pvBuscar').addEventListener('input', renderProveedores);
+  // Si se cierra el producto sin guardar, se olvida lo que iba a hacer el escáner después
+  $('#dlgProd').addEventListener('close', () => { prodVolver = null; });
   ['#dlgCompra', '#dlgFichaProv', '#dlgLista', '#dlgPreg', '#dlgProd', '#dlgProv', '#dlgPagoProv', '#dlgAjuste', '#dlgInfo', '#dlgMas', '#dlgScan']
     .forEach((s) => $(s).addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }));
 
@@ -1444,7 +1497,7 @@
 
   // Para el modo escáner (escaner.js)
   D.st = {
-    buscarProd, stockMap, abrirProd, abrirAjuste, prod, cant, num, crearLector, abrirCamara, bip,
+    buscarProd, stockMap, abrirProd, abrirAjuste, prod, cant, num, numC, crearLector, abrirCamara, bip,
     alCrear: (cb) => { prodVolver = cb; },
     ventaConItems(items) {
       D.abrirMov({ tipo: 'venta' });

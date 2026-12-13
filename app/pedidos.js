@@ -21,7 +21,7 @@
     let n = String(tel || '').replace(/\D/g, '');
     if (!n) return '';
     n = n.replace(/^0/, '');
-    if (!n.startsWith('54')) n = '549' + n.replace(/^(\d{2,4})15/, '$1');
+    if (!n.startsWith('54')) n = '549' + (n.length === 12 ? n.replace(/^(\d{2,4})15/, '$1') : n);
     return n;
   }
   function waListo(p) {

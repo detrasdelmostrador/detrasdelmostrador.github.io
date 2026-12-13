@@ -443,3 +443,8 @@ dialog.con-ayuda h2, dialog.esc h2 { padding-right: 52px; }
 .ia-pasos { margin: 4px 0 14px; padding-left: 22px; display: grid; gap: 14px; max-width: 70ch; }
 .ia-pasos p { margin: 4px 0 0; }
 .ia-pasos .tag { margin-left: 6px; white-space: nowrap; }
+
+/* Video de cómo se usa + surtido por rubro */
+.video-dlg video{display:block;width:100%;max-height:70vh;aspect-ratio:9/16;object-fit:contain;background:#12281f;border-radius:12px;margin:8px 0}
+.surtido-box{border:1px dashed currentColor;border-radius:12px;padding:10px 12px;margin:6px 0 12px}
+.surtido-box select{flex:1}
