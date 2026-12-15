@@ -274,7 +274,7 @@
       <form id="fAlta" class="gate-form">
         <label>Nombre del negocio<input name="nombre" required maxlength="60" value="${esc(S?.cfg?.nombre || '')}" placeholder="Almacén La Esquina"></label>
         <label>Rubro<select name="rubro">
-          ${['Almacén', 'Kiosco', 'Verdulería', 'Carnicería', 'Panadería', 'Ferretería', 'Librería', 'Dietética', 'Otro'].map((r) => `<option>${r}</option>`).join('')}
+          ${['Almacén', 'Kiosco', 'Verdulería', 'Carnicería', 'Panadería', 'Ferretería', 'Librería', 'Dietética', 'Emprendimiento por redes', 'Otro'].map((r) => `<option>${r}</option>`).join('')}
         </select></label>
         <label>Barrio y departamento<input name="barrio" maxlength="60" placeholder="Ej. Barrio Bombal, Godoy Cruz"></label>
         <label>WhatsApp<input name="telefono" inputmode="tel" maxlength="30" placeholder="261 15..."></label>

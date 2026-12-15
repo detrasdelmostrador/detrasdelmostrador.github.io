@@ -109,9 +109,11 @@
       pasos: [
         'Tocá “+ Pedido”, poné el cliente, qué lleva, el día de entrega y la seña.',
         'La seña entra a la caja en el momento.',
-        'Cuando lo retira, abrí el pedido y tocá entregar: se cobra el resto.',
+        'Si ponés lo que te cuesta (materiales, envío), la app te dice cuánto ganás con cada pedido.',
+        'Cuando está hecho, tocá “Avisar que está listo” (le manda un WhatsApp) o “Marcar listo”.',
+        'Cuando lo retira, tocá entregar: se cobra el resto.',
       ],
-      ojo: [],
+      ojo: ['Si el cliente no viene más, abrí el pedido y tocá “Se canceló”. La seña queda en la caja.'],
     },
     turistas: {
       t: 'Turistas',
@@ -169,8 +171,18 @@
     merma: {
       t: 'Anotar merma',
       que: 'Lo que se pierde: vencido, roto o tirado.',
-      pasos: ['Elegí el producto, poné cuánto se perdió y Guardar.', 'En Reportes ves cuánta plata se pierde por mes.'],
+      pasos: ['Elegí el producto, poné cuánto se perdió (1,5 o 300 g) y tocá Anotar.', 'Abajo ves lo que se tiró hoy y cuánta plata es.', 'En Reportes ves cuánta plata se pierde por mes.'],
       ojo: [],
+    },
+    precios: {
+      t: 'Precios del día',
+      que: 'Cambiar de corrido los precios que se movieron y mandarle la lista a tus clientes.',
+      pasos: [
+        'En Stock tocá “Precios del día”. Arranca con lo que vendés por kilo.',
+        'Escribí el precio nuevo y apretá Enter para pasar al siguiente.',
+        'Tocá “Guardar y mandar por WhatsApp” para compartir la lista.',
+      ],
+      ojo: ['Si un precio queda por debajo del costo, la app te avisa.'],
     },
     cierre: {
       t: 'Abrir o cerrar la caja',
@@ -209,7 +221,7 @@
     if (!q) { q = document.createElement('div'); q.className = 'quick'; head.appendChild(q); }
     q.insertAdjacentHTML('beforeend', `<button class="btn ayuda-btn" type="button" data-ayuda="${k}" aria-label="Ayuda: cómo usar ${esc(AYUDA[k].t)}">? Ayuda</button>`);
   });
-  const DLG = { dlgMov: 'venta', dlgProd: 'producto', dlgAjuste: 'ajuste', dlgMerma: 'merma', dlgCierre: 'cierre', dlgCompra: 'compras', dlgPedido: 'pedidos' };
+  const DLG = { dlgMov: 'venta', dlgProd: 'producto', dlgAjuste: 'ajuste', dlgMerma: 'merma', dlgPreciosDia: 'precios', dlgCierre: 'cierre', dlgCompra: 'compras', dlgPedido: 'pedidos' };
   for (const [id, k] of Object.entries(DLG)) {
     const h = $(`#${id} h2`);
     if (h) h.insertAdjacentHTML('afterend', `<button class="ayuda-mini" type="button" data-ayuda="${k}" aria-label="Ayuda">?</button>`);
@@ -272,8 +284,11 @@
     if (m) return m;
     // Primera vez: se ve lo que ya tiene datos, lo demás queda apagado.
     const S = D.S, c = S.cfg.cambio || {};
+    // Quien vende por Instagram o WhatsApp arranca con Pedidos a la vista
+    let rubro = '';
+    try { rubro = (JSON.parse(localStorage.getItem('ddm-nube-comercio')) || {}).rubro || ''; } catch {}
     return {
-      pedidos: !!(S.pedidos && S.pedidos.length),
+      pedidos: !!(S.pedidos && S.pedidos.length) || /emprend/i.test(rubro),
       turistas: !!(c.usd || c.brl || c.eur),
       turnos: !!((S.turnos && S.turnos.length) || (S.servicios && S.servicios.length)),
       proveedores: S.proveedores.length > 0,

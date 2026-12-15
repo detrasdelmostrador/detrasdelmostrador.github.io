@@ -18,7 +18,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=9">
+<link rel="stylesheet" href="app.css?v=10">
 <link rel="stylesheet" href="nube.css?v=5">
 </head>
 <body>
@@ -188,6 +188,7 @@
         <div class="quick">
           <button class="btn main" type="button" data-action="esc">📷 Escanear</button>
           <button class="btn" type="button" data-action="prod-nuevo">+ Producto</button>
+          <button class="btn" type="button" data-action="st-precios-dia">Precios del día</button>
           <button class="btn" type="button" data-action="st-merma">Anotar merma</button>
           <button class="btn" type="button" data-action="lista">Cargar lista</button>
           <button class="btn" type="button" data-action="preguntar">✨ Preguntar</button>
@@ -366,6 +367,7 @@
           <select id="pdFiltro" aria-label="Filtrar">
             <option value="pend">Por entregar</option>
             <option value="entr">Entregados</option>
+            <option value="canc">Cancelados</option>
             <option value="todos">Todos</option>
           </select>
         </div>
@@ -390,7 +392,7 @@
         <input id="vCant" inputmode="decimal" value="1" aria-label="Cantidad, kilos o $ de producto" autocomplete="off">
         <button class="btn sm" type="button" data-action="v-add">Sumar</button>
       </div>
-      <p class="opt small">Por kilo: 0,5 son 500 g, o poné $2000 y calcula los kilos.</p>
+      <p class="opt small">Por kilo: poné 0,5 o 500 g (medio kilo), o $2000 y calcula los kilos.</p>
       <ul class="vitems" id="vItems"></ul>
     </div>
     <div class="f-medio">
@@ -662,10 +664,11 @@
     <h2 id="mmT">Anotar merma</h2>
     <p class="hint">Lo que se tiró, se pudrió, venció o rompió. Se descuenta del stock y lo ves en Reportes.</p>
     <label>Producto<input name="prod" list="dlProds" autocomplete="off" required></label>
-    <label>Cuánto se perdió <span class="opt">(unidades o kilos, ej. 1,5)</span><input name="cant" inputmode="decimal" autocomplete="off" required></label>
+    <label>Cuánto se perdió <span class="opt">(unidades, kilos o gramos: 1,5 o 300 g)</span><input name="cant" inputmode="decimal" autocomplete="off" required></label>
     <label>Motivo <span class="opt">(opcional)</span>
       <select name="nota"><option value="">Sin motivo</option><option>Se pudrió</option><option>Venció</option><option>Se rompió</option><option>Recorte o hueso</option><option>Otro</option></select>
     </label>
+    <p class="hint" id="mmHoy" aria-live="polite"></p>
     <div class="factions"><span></span><span></span>
       <button class="btn" type="button" data-close>Listo</button>
       <button class="btn main" type="submit">Anotar</button>
@@ -687,6 +690,7 @@
       <label class="amount">Seña <input name="sena" inputmode="decimal" autocomplete="off" placeholder="0"></label>
     </div>
     <div class="seg" role="radiogroup" aria-label="Cómo pagó la seña" id="pdMedio"></div>
+    <label class="amount">Lo que te cuesta <span class="opt">(opcional: materiales, envío, packaging)</span><input name="costo" inputmode="decimal" autocomplete="off" placeholder="0"></label>
     <div class="grid2">
       <label><span id="pdFechaLbl">Fecha de entrega</span><input name="entrega" type="date" required></label>
       <label>Hora <span class="opt">(opcional)</span><input name="hora" type="time"></label>
@@ -694,9 +698,26 @@
     <label>Idioma del mensaje de WhatsApp<select name="idioma"><option value="es">Español</option><option value="pt">Português</option><option value="en">English</option></select></label>
     <p class="hint" id="pdInfo"></p>
     <div class="factions">
-      <button class="btn danger" type="button" data-action="pd-borrar" id="pdBorrar" hidden>Borrar</button><span></span>
+      <button class="btn danger" type="button" data-action="pd-borrar" id="pdBorrar" hidden>Borrar</button><button class="btn" type="button" data-action="pd-cancelado" id="pdCancelado" hidden>Se canceló</button><span></span>
       <button class="btn" type="button" data-close>Cancelar</button>
       <button class="btn main" type="submit">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Precios del día -->
+<dialog id="dlgPreciosDia" class="wide" aria-labelledby="pzT">
+  <form method="dialog" id="formPreciosDia">
+    <div class="fhead"><h2 id="pzT">Precios del día</h2><button class="x" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="crow">
+      <input type="search" id="pzBuscar" placeholder="Buscar producto…" aria-label="Buscar producto">
+      <select id="pzFiltro" aria-label="Qué productos"></select>
+    </div>
+    <ul class="list pzlist" id="pzLista"></ul>
+    <p class="hint" id="pzInfo" aria-live="polite"></p>
+    <div class="factions"><span></span><span></span>
+      <button class="btn" type="submit">Guardar</button>
+      <button class="btn main" type="button" data-action="pz-wa">Guardar y mandar por WhatsApp</button>
     </div>
   </form>
 </dialog>
@@ -870,14 +891,14 @@
 <script src="almacen.js?v=1"></script>
 <script src="app.js?v=6"></script>
 <script src="surtidos.js?v=1"></script>
-<script src="stock.js?v=7"></script>
-<script src="pedidos.js?v=4"></script>
+<script src="stock.js?v=8"></script>
+<script src="pedidos.js?v=5"></script>
 <script src="turista.js?v=2"></script>
 <script src="peluqueria.js?v=2"></script>
 <script src="escaner.js?v=2"></script>
-<script src="ayuda.js?v=3"></script>
+<script src="ayuda.js?v=4"></script>
 <script src="nube-config.js?v=5"></script>
 <script src="nube-api.js?v=7"></script>
-<script src="nube.js?v=8"></script>
+<script src="nube.js?v=9"></script>
 </body>
 </html>
