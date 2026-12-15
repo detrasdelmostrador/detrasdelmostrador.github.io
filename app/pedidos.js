@@ -13,6 +13,9 @@
   const ped = (id) => lista().find((p) => p.id === id);
   const cobradoDe = (p) => { const ms = D.S.movs.filter((m) => m.pedidoId === p.id && m.tipo === 'venta'); return ms.reduce((a, m) => a + m.monto, 0); };
   const saldo = (p) => Math.max(0, (p.total || 0) - cobradoDe(p));
+  // Estados: pendiente → listo (hecho, falta que lo retiren) → entregado. También puede cancelarse.
+  const abierto = (p) => p.estado !== 'entregado' && p.estado !== 'cancelado';
+  const ganancia = (p) => (p.costo > 0 ? (p.total || 0) - p.costo : null);
   const fechaCorta = (k) => fromKey(k).toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' });
   const MEDIOS_PD = ['efectivo', 'transferencia'];
 
@@ -50,7 +53,7 @@
   // ---------- Vista ----------
   function renderPedidos() {
     const hoy = hoyKey(), ps = lista();
-    const pend = ps.filter((p) => p.estado !== 'entregado');
+    const pend = ps.filter(abierto);
     const atras = pend.filter((p) => p.entrega < hoy);
     const semana = dayKey(addDays(new Date(), 7));
     const ini = dayKey(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
@@ -60,27 +63,33 @@
       kpi('Para entregar hoy', String(pend.filter((p) => p.entrega === hoy).length), atras.length ? `<span class="down">${atras.length} atrasado${atras.length === 1 ? '' : 's'}</span>` : 'al día') +
       kpi('Esta semana', String(pend.filter((p) => p.entrega <= semana).length), 'pedidos para entregar') +
       kpi('Cobrado este mes', money(senasMes), 'señas y saldos');
+    // Ganancia: solo de los pedidos entregados este mes que tienen el costo cargado
+    const conCosto = ps.filter((p) => p.estado === 'entregado' && p.costo > 0 && dayKey(p.entregado || p.entrega) >= ini);
+    if (conCosto.length) $('#pdKpis').innerHTML += kpi('Ganaste este mes', money(conCosto.reduce((a, p) => a + ganancia(p), 0)), `en ${conCosto.length} ${conCosto.length === 1 ? 'pedido entregado' : 'pedidos entregados'} con costo`);
 
     const f = $('#pdFiltro').value, q = $('#pdBuscar').value.trim().toLowerCase();
-    let l = f === 'pend' ? pend : f === 'entr' ? ps.filter((p) => p.estado === 'entregado') : ps.slice();
+    let l = f === 'pend' ? pend : f === 'entr' ? ps.filter((p) => p.estado === 'entregado') : f === 'canc' ? ps.filter((p) => p.estado === 'cancelado') : ps.slice();
     if (q) l = l.filter((p) => (p.cliente + ' ' + p.detalle).toLowerCase().includes(q));
-    l.sort((a, b) => (f === 'entr' ? b.entrega.localeCompare(a.entrega) : a.entrega.localeCompare(b.entrega)));
+    l.sort((a, b) => (f === 'entr' || f === 'canc' ? b.entrega.localeCompare(a.entrega) : a.entrega.localeCompare(b.entrega)));
     $('#pdLista').innerHTML = l.length ? l.map((p) => item(p, hoy)).join('')
       : vacio(ps.length ? 'No hay pedidos con ese filtro.' : 'Anotá acá cada pedido que te hacen por WhatsApp o Instagram: quién, qué, la seña y para cuándo.');
   }
 
   function item(p, hoy) {
-    const entregado = p.estado === 'entregado', s = saldo(p);
-    const tag = entregado ? ['venta', 'Entregado'] : p.entrega < hoy ? ['gasto', 'Atrasado'] : p.entrega === hoy ? ['cobro', 'Hoy'] : ['cobro', 'Pendiente'];
-    const det = [fechaCorta(p.entrega) + (p.hora ? ` ${p.hora}` : ''), p.tipo === 'reserva' ? 'Reserva' : '', p.detalle, !entregado && s > 0 ? `resta ${money(s)}` : s > 0 ? `debe ${money(s)}` : 'pagado'].filter(Boolean).map(esc).join(' · ');
+    const cancelado = p.estado === 'cancelado', listo = p.estado === 'listo';
+    const entregado = p.estado === 'entregado' || cancelado, s = saldo(p), g = ganancia(p);
+    const tag = cancelado ? ['gasto', 'Cancelado'] : p.estado === 'entregado' ? ['venta', 'Entregado'] : p.entrega < hoy ? ['gasto', listo ? 'Listo, atrasado' : 'Atrasado'] : listo ? ['venta', 'Listo'] : p.entrega === hoy ? ['cobro', 'Hoy'] : ['cobro', 'Pendiente'];
+    const plata = cancelado ? `cancelado, cobraste ${money(cobradoDe(p))}` : !entregado && s > 0 ? `resta ${money(s)}` : s > 0 ? `debe ${money(s)}` : 'pagado';
+    const det = [fechaCorta(p.entrega) + (p.hora ? ` ${p.hora}` : ''), p.tipo === 'reserva' ? 'Reserva' : '', p.detalle, plata, g != null && !cancelado ? `ganás ${money(g)}` : ''].filter(Boolean).map(esc).join(' · ');
     const wa = !entregado ? waListo(p) : '';
+    const marcar = !entregado && !listo && p.tipo !== 'reserva';
     return `<li><button class="mov" type="button" data-pd="${p.id}">
         <span class="tag ${tag[0]}">${tag[1]}</span>
         <span class="desc"><b>${esc(p.cliente)}</b><small>${det}</small></span>
         <span class="amt">${money(p.total)}</span>
       </button>
       ${entregado ? '' : `<div class="crow tight" style="justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:2px 0 12px">
-        ${wa ? `<a class="btn sm" href="${wa}" target="_blank" rel="noopener">${p.tipo === 'reserva' ? 'Confirmar por WhatsApp' : 'Avisar que está listo'}</a>` : ''}
+        ${wa ? `<a class="btn sm" href="${wa}" target="_blank" rel="noopener"${marcar ? ` data-pdlisto="${p.id}"` : ''}>${p.tipo === 'reserva' ? 'Confirmar por WhatsApp' : listo ? 'Avisar de nuevo' : 'Avisar que está listo'}</a>` : marcar ? `<button class="btn sm" type="button" data-pdlisto="${p.id}">Marcar listo</button>` : ''}
         <button class="btn sm main" type="button" data-pdentregar="${p.id}">${p.tipo === 'reserva' ? 'Cumplida' : 'Entregar'}${s > 0 ? ' y cobrar' : ''}</button></div>`}</li>`;
   }
 
@@ -99,13 +108,16 @@
     const f = $('#formPedido'); f.reset();
     $('#pdT').textContent = edit ? 'Editar pedido' : 'Nuevo pedido';
     $('#pdBorrar').hidden = !edit;
+    $('#pdCancelado').hidden = !edit;
+    $('#pdCancelado').textContent = edit?.estado === 'cancelado' ? 'Reabrir' : 'Se canceló';
     $('#dlClisPd').innerHTML = [...new Set([...D.S.clientes.map((c) => c.nombre), ...lista().map((p) => p.cliente)])].sort()
       .map((n) => `<option value="${esc(n)}"></option>`).join('');
     medio = 'efectivo'; tipo = edit?.tipo || 'pedido';
     f.idioma.value = edit?.idioma || 'es'; f.hora.value = edit?.hora || '';
     if (edit) {
       f.cliente.value = edit.cliente; f.tel.value = edit.tel || ''; f.detalle.value = edit.detalle;
-      f.total.value = String(edit.total); f.entrega.value = edit.entrega;
+      f.total.value = String(edit.total).replace('.', ','); f.entrega.value = edit.entrega;
+      f.costo.value = edit.costo > 0 ? String(edit.costo).replace('.', ',') : '';
       f.sena.value = ''; f.sena.placeholder = 'Sumar otro pago';
       $('#pdInfo').innerHTML = `Ya cobraste ${money(cobradoDe(edit))}. Si te pagó algo más, ponelo en Seña.`;
     } else {
@@ -122,11 +134,13 @@
     e.preventDefault();
     const f = $('#formPedido');
     const total = num(f.total.value), sena = f.sena.value.trim() ? num(f.sena.value) : 0;
+    const costo = f.costo.value.trim() ? num(f.costo.value) : 0;
+    if (!(costo >= 0)) { toast('Lo que te cuesta no es un número.'); return; }
     if (!(total > 0)) { toast('Poné el total del pedido.'); return; }
     if (!(sena >= 0)) { toast('La seña no es un número.'); return; }
     if (!f.entrega.value) { toast('Elegí la fecha de entrega.'); return; }
     const p = edit || { id: uid(), creado: new Date().toISOString(), estado: 'pendiente', cobrado: 0 };
-    Object.assign(p, { cliente: f.cliente.value.trim(), tel: f.tel.value.trim(), detalle: f.detalle.value.trim(), total, entrega: f.entrega.value, tipo, hora: f.hora.value, idioma: f.idioma.value });
+    Object.assign(p, { cliente: f.cliente.value.trim(), tel: f.tel.value.trim(), detalle: f.detalle.value.trim(), total, costo, entrega: f.entrega.value, tipo, hora: f.hora.value, idioma: f.idioma.value });
     if (sena > 0) cobrar(p, sena, medio, edit ? 'Pago pedido' : 'Seña');
     if (!edit) lista().push(p);
     D.save();
@@ -142,6 +156,27 @@
     $('#dlgPedido').close();
     toast('Pedido borrado.');
     D.render();
+  }
+
+  // Cancelado: lo cobrado queda en la caja (la seña, si no se devuelve, es plata tuya).
+  async function cancelar() {
+    if (!edit) return;
+    if (edit.estado === 'cancelado') {
+      edit.estado = 'pendiente'; delete edit.cancelado;
+      D.save(); $('#dlgPedido').close(); toast(`El pedido de ${edit.cliente} vuelve a estar abierto.`); D.render(); return;
+    }
+    const c = cobradoDe(edit);
+    if (!(await confirmar(`El pedido de ${edit.cliente} queda como cancelado.${c > 0 ? ` Los ${money(c)} que cobraste quedan en la caja. Si le devolvés la seña, anotala como gasto.` : ''}`))) return;
+    edit.estado = 'cancelado'; edit.cancelado = new Date().toISOString();
+    D.save(); $('#dlgPedido').close(); toast('Pedido cancelado.'); D.render();
+  }
+  function marcarListo(id, desdeLink) {
+    const p = ped(id);
+    if (!p || !abierto(p) || p.estado === 'listo') return;
+    p.estado = 'listo'; p.listo = new Date().toISOString();
+    D.save();
+    // Desde el link de WhatsApp: se redibuja después, para no cortar la apertura del chat
+    if (desdeLink) setTimeout(() => D.render(), 400); else D.render();
   }
 
   // ---------- Entrega ----------
@@ -171,7 +206,7 @@
 
   // ---------- Alertas en Inicio ----------
   HOOKS.alertas.push((al) => {
-    const hoy = hoyKey(), pend = lista().filter((p) => p.estado !== 'entregado');
+    const hoy = hoyKey(), pend = lista().filter(abierto);
     const atras = pend.filter((p) => p.entrega < hoy), hoyL = pend.filter((p) => p.entrega === hoy);
     if (atras.length) al.push(['bad', `${atras.length} ${atras.length === 1 ? 'pedido atrasado' : 'pedidos atrasados'}: ${atras.slice(0, 3).map((p) => esc(p.cliente)).join(', ')}. <a href="#pedidos">Ver pedidos</a>`]);
     if (hoyL.length) al.push(['', `Hoy entregás ${hoyL.length} ${hoyL.length === 1 ? 'pedido' : 'pedidos'}. <a href="#pedidos">Ver pedidos</a>`]);
@@ -185,12 +220,14 @@
     const t = e.target.closest('button, a');
     if (!t) return;
     if (t.dataset.pd) { abrir(t.dataset.pd); return; }
+    if (t.dataset.pdlisto) { const esLink = t.tagName === 'A'; marcarListo(t.dataset.pdlisto, esLink); if (!esLink) toast('Marcado como listo.'); return; }
     if (t.dataset.pdentregar) { abrirEntrega(t.dataset.pdentregar); return; }
     if (t.dataset.pdtipo) { tipo = t.dataset.pdtipo; segTipo(); return; }
     if (t.dataset.pdmedio) { medio = t.dataset.pdmedio; segMedio('#pdMedio', medio, 'data-pdmedio'); return; }
     if (t.dataset.enmedio) { entMedio = t.dataset.enmedio; segMedio('#enMedio', entMedio, 'data-enmedio'); return; }
     if (t.dataset.action === 'pd-nuevo') abrir();
     else if (t.dataset.action === 'pd-borrar') borrar();
+    else if (t.dataset.action === 'pd-cancelado') cancelar();
   });
   $('#formPedido').addEventListener('submit', guardar);
   $('#formEntrega').addEventListener('submit', guardarEntrega);

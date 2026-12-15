@@ -17,6 +17,19 @@
   // Para cantidades: "0.250" es un cuarto kilo (no 250)
   const numC = (v) => { const n = D.parseCant(v); return Number.isFinite(n) ? n : NaN; };
   const prod = (id) => D.S.productos.find((p) => p.id === id);
+  // Cantidad de un producto: acepta "500 g", "1,5 kg" y, si se vende por kilo, "250" sin coma se toma como gramos
+  // (nadie lleva 250 kilos de tomate en el mostrador). Devuelve { q, aviso }.
+  function cantDe(raw, p) {
+    const s = String(raw ?? '').trim().toLowerCase();
+    const g = s.match(/^([\d.,]+)\s*(g|gr|grs|gramos?)\.?$/), k = s.match(/^([\d.,]+)\s*(k|kg|kgs|kilos?)\.?$/);
+    if (g) return { q: Math.round(numC(g[1])) / 1000, aviso: '' };
+    if (k) return { q: Math.round(numC(k[1]) * 1000) / 1000, aviso: '' };
+    let q = numC(s === '' ? '1' : s);
+    if (p?.unidad === 'kg' && Number.isInteger(q) && q >= 50 && !/[.,]/.test(s)) {
+      return { q: q / 1000, aviso: `Tomé ${nq.format(q)} g de ${p.nombre}. Para kilos usá coma, ej. 1,5.` };
+    }
+    return { q: Math.round(q * 1000) / 1000, aviso: '' };
+  }
   const prov = (id) => D.S.proveedores.find((p) => p.id === id);
   const provNombre = (id) => prov(id)?.nombre || 'Sin proveedor';
   const fechaCorta = (d) => new Date(d).toLocaleDateString('es-AR', { day: 'numeric', month: 'short' });
@@ -909,7 +922,8 @@
     $('#vItems').innerHTML = vItems.map((it, i) => {
       const p = prod(it.productoId);
       const queda = (sm[it.productoId] || 0) - it.cant + (it.yaContado || 0);
-      return `<li><span class="desc"><b>${nq.format(it.cant)} × ${esc(p ? p.nombre : '(borrado)')}</b><small>${money(it.precio)} c/u${queda < 0 ? ' · <span class="down">no alcanza el stock</span>' : ` · quedan ${cant(queda, p?.unidad)}`}</small></span>
+      const kg = p?.unidad === 'kg';
+      return `<li><span class="desc"><b>${kg ? cant(it.cant, 'kg') + ' de' : nq.format(it.cant) + ' ×'} ${esc(p ? p.nombre : '(borrado)')}</b><small>${money(it.precio)} ${kg ? 'el kg' : 'c/u'}${queda < 0 ? ' · <span class="down">no alcanza el stock</span>' : ` · quedan ${cant(queda, p?.unidad)}`}</small></span>
         <span class="amt">${money(it.cant * it.precio)}</span><button class="x" type="button" data-vdel="${i}" aria-label="Quitar">×</button></li>`;
     }).join('');
   }
@@ -925,7 +939,7 @@
     if (raw.startsWith('$')) {
       if (!(p.precio > 0)) { toast(`${p.nombre} no tiene precio: poné la cantidad.`); return false; }
       q = Math.round((num(raw.slice(1)) / p.precio) * 1000) / 1000;
-    } else q = numC(raw === '' ? '1' : raw);
+    } else { const r = cantDe(raw, p); q = r.q; if (r.aviso) toast(r.aviso); }
     if (!(q > 0)) q = 1;
     const ya = vItems.find((x) => x.productoId === p.id);
     if (ya) ya.cant = Math.round((ya.cant + q) * 1000) / 1000;
@@ -1007,26 +1021,44 @@
     if (!D.S.productos.length) { toast('Primero cargá productos en Stock.'); return; }
     llenarListas();
     const f = $('#formMerma'); f.reset();
+    mermaHoy();
     $('#dlgMerma').showModal();
     setTimeout(() => f.prod.focus(), 30);
   }
   function guardarMerma(e) {
     e.preventDefault();
-    const f = $('#formMerma'), p = buscarProd(f.prod.value), n = numC(f.cant.value);
+    const f = $('#formMerma'), p = buscarProd(f.prod.value);
     if (!p) { toast('No encontramos ese producto.'); return; }
+    const n = f.cant.value.trim() ? cantDe(f.cant.value, p).q : NaN;
     if (!(n > 0)) { toast('Poné cuánto se perdió.'); return; }
     D.S.stock.push({ id: uid(), fecha: new Date().toISOString(), productoId: p.id, cant: -Math.round(n * 1000) / 1000, tipo: 'merma', nota: f.nota.value });
     D.save();
     toast(`Anotado: ${cant(n, p.unidad)} de ${p.nombre}${p.costo ? `, ${money(n * p.costo)} perdidos` : ''}.`);
     f.prod.value = ''; f.cant.value = ''; f.prod.focus();
+    mermaHoy();
     D.render();
+  }
+  // Lo que se tiró hoy, para que el verdulero o el carnicero vea la cuenta antes de cerrar
+  function mermaHoy() {
+    const hoy = hoyKey(), m = {};
+    for (const x of D.S.stock) {
+      if (x.tipo !== 'merma' || dayKey(x.fecha) !== hoy) continue;
+      m[x.productoId] = (m[x.productoId] || 0) - x.cant;
+    }
+    const e = Object.entries(m);
+    const box = $('#mmHoy');
+    if (!box) return;
+    if (!e.length) { box.innerHTML = ''; return; }
+    let tot = 0, sinCosto = 0;
+    const l = e.map(([id, c]) => { const p = prod(id); if (p?.costo) tot += c * p.costo; else sinCosto++; return `${cant(c, p?.unidad)} de ${esc(p ? p.nombre : '(borrado)')}`; });
+    box.innerHTML = `<b>Hoy se tiró:</b> ${l.join(', ')}.${tot ? ` Son <b>${money(tot)}</b> a precio de costo.` : ''}${sinCosto ? ` ${sinCosto === 1 ? 'Un producto no tiene' : sinCosto + ' productos no tienen'} costo cargado.` : ''}`;
   }
 
   // ---------- Lista de precios por WhatsApp ----------
-  function listaPreciosWA() {
-    const f = $('#stFiltro').value;
+  function listaPreciosWA(f = $('#stFiltro').value) {
     let ps = D.S.productos.filter((p) => p.precio > 0);
     if (f.startsWith('c:')) ps = ps.filter((p) => p.categoria === f.slice(2));
+    else if (f === 'kg') ps = ps.filter((p) => p.unidad === 'kg');
     if (!ps.length) { toast('No hay productos con precio para mandar.'); return; }
     ps.sort((a, b) => (a.categoria || '').localeCompare(b.categoria || '', 'es') || a.nombre.localeCompare(b.nombre, 'es'));
     const hoy = new Date().toLocaleDateString('es-AR', { day: 'numeric', month: 'numeric' });
@@ -1036,6 +1068,61 @@
       txt += `${p.nombre}: ${money(p.precio)}${p.unidad === 'kg' ? ' el kg' : p.unidad === 'lt' ? ' el litro' : ''}\n`;
     }
     window.open('https://wa.me/?text=' + encodeURIComponent(txt.slice(0, 3500)), '_blank', 'noopener');
+  }
+
+  // ---------- Precios del día ----------
+  // Para verdulerías y carnicerías: los precios cambian casi todos los días. Una pantalla para cambiarlos
+  // de corrido y mandar la lista por WhatsApp a los clientes.
+  let pzCambios = {};
+  function abrirPreciosDia() {
+    if (!D.S.productos.length) { toast('Primero cargá productos en Stock.'); return; }
+    pzCambios = {};
+    const sel = $('#pzFiltro');
+    const cats = [...new Set(D.S.productos.map((p) => p.categoria).filter(Boolean))].sort();
+    const hayKg = D.S.productos.some((p) => p.unidad === 'kg');
+    sel.innerHTML = (hayKg ? '<option value="kg">Los que vendés por kilo</option>' : '') + '<option value="">Todos</option>' +
+      cats.map((c) => `<option value="c:${esc(c)}">${esc(c)}</option>`).join('');
+    sel.value = hayKg ? 'kg' : '';
+    $('#pzBuscar').value = '';
+    pintarPreciosDia();
+    $('#dlgPreciosDia').showModal();
+  }
+  function pzLista() {
+    const f = $('#pzFiltro').value, q = norm($('#pzBuscar').value);
+    let ps = D.S.productos.slice();
+    if (f === 'kg') ps = ps.filter((p) => p.unidad === 'kg');
+    else if (f.startsWith('c:')) ps = ps.filter((p) => p.categoria === f.slice(2));
+    if (q) ps = ps.filter((p) => norm(p.nombre).includes(q));
+    return ps.sort((a, b) => (a.categoria || '').localeCompare(b.categoria || '', 'es') || a.nombre.localeCompare(b.nombre, 'es'));
+  }
+  function pintarPreciosDia() {
+    const ps = pzLista();
+    $('#pzLista').innerHTML = ps.length ? ps.map((p) => {
+      const v = pzCambios[p.id] ?? (p.precio ? String(p.precio).replace('.', ',') : '');
+      const por = p.unidad === 'kg' ? 'el kg' : p.unidad === 'lt' ? 'el litro' : 'c/u';
+      const det = [p.precio ? `antes ${money(p.precio)} ${por}` : 'sin precio', p.costo ? `costo ${money(p.costo)}` : '', p.precioFecha ? `cambiado el ${fechaCorta(p.precioFecha)}` : ''].filter(Boolean).join(' · ');
+      return `<li><span class="desc"><b>${esc(p.nombre)}</b><small>${det}</small></span>
+        <input inputmode="decimal" autocomplete="off" data-pzid="${p.id}" value="${esc(v)}" placeholder="$" aria-label="Precio de ${esc(p.nombre)} ${por}"${pzCambios[p.id] !== undefined ? ' class="cambio"' : ''}></li>`;
+    }).join('') : '<li class="empty">No hay productos con ese filtro.</li>';
+    pzInfo();
+  }
+  function pzInfo() {
+    const n = Object.keys(pzCambios).length;
+    $('#pzInfo').textContent = n ? `${n} ${n === 1 ? 'precio cambiado' : 'precios cambiados'} sin guardar.` : 'Tocá un precio, escribí el nuevo y pasá al siguiente.';
+  }
+  function guardarPreciosDia() {
+    let n = 0;
+    const bajo = [];
+    for (const [id, v] of Object.entries(pzCambios)) {
+      const p = prod(id), x = num(v);
+      if (!p || !(x > 0) || x === p.precio) continue;
+      p.precio = r2(x); p.precioFecha = new Date().toISOString(); n++;
+      if (p.costo && x < p.costo) bajo.push(p.nombre);
+    }
+    pzCambios = {};
+    if (n) { D.save(); D.render(); }
+    toast(n ? `Guardaste ${n} ${n === 1 ? 'precio' : 'precios'}.${bajo.length ? ` Ojo: ${bajo.slice(0, 2).join(', ')} ${bajo.length === 1 ? 'quedó' : 'quedaron'} por debajo del costo.` : ''}` : 'No cambiaste ningún precio.');
+    return n;
   }
 
   // ---------- Cargar lista de productos ----------
@@ -1352,6 +1439,8 @@
       case 'st-merma': abrirMerma(); break;
       case 'ia-plan': armarPlan(); break;
       case 'st-precios': listaPreciosWA(); break;
+      case 'st-precios-dia': abrirPreciosDia(); break;
+      case 'pz-wa': { guardarPreciosDia(); const f = $('#pzFiltro').value; $('#dlgPreciosDia').close(); listaPreciosWA(f); break; }
       case 'st-scan': { const c = await escanear(); if (c) { const p = buscarProd(c); if (p) abrirProd(p.id); else { toast('Código nuevo: cargá el producto.'); abrirProd(null, { codigo: c }); } } break; }
       case 'pr-scan': { const c = await escanear(); if (c) $('#formProd').codigo.value = c; break; }
       case 'v-scan': { const c = await escanear(); if (c) sumarItem(c, 1); break; }
@@ -1436,6 +1525,23 @@
   $('#prAjustar').addEventListener('click', () => { if (editProd) abrirAjuste(editProd.id); });
   $('#formAjuste').addEventListener('submit', guardarAjuste);
   $('#formMerma').addEventListener('submit', guardarMerma);
+  $('#formPreciosDia').addEventListener('submit', (e) => { e.preventDefault(); guardarPreciosDia(); $('#dlgPreciosDia').close(); });
+  $('#pzLista').addEventListener('input', (e) => {
+    const id = e.target.dataset.pzid;
+    if (!id) return;
+    const p = prod(id), x = num(e.target.value);
+    if (p && x === p.precio) delete pzCambios[id]; else pzCambios[id] = e.target.value;
+    e.target.classList.toggle('cambio', pzCambios[id] !== undefined);
+    pzInfo();
+  });
+  $('#pzLista').addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || !e.target.dataset.pzid) return;
+    e.preventDefault();
+    const ins = [...$('#pzLista').querySelectorAll('input')], i = ins.indexOf(e.target);
+    if (ins[i + 1]) { ins[i + 1].focus(); ins[i + 1].select(); } else e.target.blur();
+  });
+  $('#pzFiltro').addEventListener('change', pintarPreciosDia);
+  $('#pzBuscar').addEventListener('input', pintarPreciosDia);
   $('#formCompra').addEventListener('submit', guardarCompra);
   $('#formCompra').addEventListener('input', (e) => {
     const div = e.target.closest('.linea');
