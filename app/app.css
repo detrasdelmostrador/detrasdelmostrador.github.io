@@ -3,12 +3,13 @@
   --bg: #12281f;
   --bg-2: #1b3a2d;
   --line-d: #2f5646;
-  --paper: #f6efdc;
+  --paper: #fff7e8;
   --paper-2: #fffaf0;
   --ink: #17261f;
   --ink-2: #4a5a52;
   --rule: #d9cfb5;
-  --gold: #e8a317;
+  --gold: #ffc233;
+  --coral: #ff6b4a;
   --gold-ink: #7a5205;
   --green: #2f7a52;
   --red: #b23a22;
@@ -75,8 +76,8 @@ h1 {
   min-height: 42px; white-space: nowrap;
 }
 .btn:hover { background: #fff; }
-.btn.main { background: var(--bg); color: var(--text); border-color: var(--bg); }
-.btn.main:hover { background: var(--bg-2); }
+.btn.main { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+.btn.main:hover { background: #f5b51c; }
 .btn.danger { border-color: var(--red); color: var(--red); }
 .btn.sm { min-height: 34px; padding: 5px 11px; font-size: 14px; }
 .link { background: none; border: 0; padding: 4px 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: 15px; color: var(--ink-2); }
@@ -244,7 +245,7 @@ dialog label input, dialog label select { width: 100%; font-weight: 400; }
 .smov { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 9px 4px; }
 .smov .amt { font-family: var(--mono); white-space: nowrap; }
 .amt.pos { color: var(--green); }
-.tag.pedido { background: #fbefd2; border-color: #f0d79a; color: var(--gold-ink); }
+.tag.pedido { background: #ffe4dc; border-color: var(--coral); color: #8a2b14; }
 .tag.recibido { background: #e3f0e7; border-color: #bcd9c6; color: #1f5a3a; }
 
 .ia-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--bg); color: var(--text); padding: 10px 12px; border-radius: 6px; }
