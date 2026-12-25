@@ -376,7 +376,7 @@
     porDia.forEach(([v, g], i) => {
       const x = L + i * iw + iw / 2;
       svg += `<rect x="${x - bw - 1}" y="${y(v)}" width="${bw}" height="${H - B - y(v)}" fill="#12281f"><title>${fechaLarga(fromKey(dias[i]))}: ventas ${money(v)}</title></rect>`;
-      svg += `<rect x="${x + 1}" y="${y(g)}" width="${bw}" height="${H - B - y(g)}" fill="#e8a317"><title>${fechaLarga(fromKey(dias[i]))}: gastos ${money(g)}</title></rect>`;
+      svg += `<rect x="${x + 1}" y="${y(g)}" width="${bw}" height="${H - B - y(g)}" fill="#ffc233"><title>${fechaLarga(fromKey(dias[i]))}: gastos ${money(g)}</title></rect>`;
       if (i % step === 0) svg += `<text x="${x}" y="${H - 6}" text-anchor="middle">${fromKey(dias[i]).getDate()}/${fromKey(dias[i]).getMonth() + 1}</text>`;
     });
     $('#repChart').innerHTML = svg + '</svg>';
